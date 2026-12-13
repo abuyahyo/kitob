@@ -46,6 +46,7 @@
     filterCategory: '',
     filterStatus: '',
     sortBy: 'newest',
+    view: localStorage.getItem('kitob-view') || 'grid',
   };
 
   function dbOpen() {
@@ -79,8 +80,30 @@
 
   const dbGetAll = (store) => tx(store, 'readonly', (s) => s.getAll());
   const dbGet = (store, key) => tx(store, 'readonly', (s) => s.get(key));
-  const dbPut = (store, val) => tx(store, 'readwrite', (s) => s.put(val));
-  const dbDelete = (store, key) => tx(store, 'readwrite', (s) => s.delete(key));
+  const tabId = Math.random().toString(36).slice(2);
+  let syncChannel = null;
+  try { syncChannel = new BroadcastChannel('kitob-sync'); } catch {}
+
+  function notifyDataChanged() {
+    if (syncChannel) syncChannel.postMessage({ tabId });
+  }
+
+  if (syncChannel) {
+    syncChannel.onmessage = (e) => {
+      if (e.data && e.data.tabId !== tabId) render();
+    };
+  }
+
+  const dbPut = async (store, val) => {
+    const r = await tx(store, 'readwrite', (s) => s.put(val));
+    notifyDataChanged();
+    return r;
+  };
+  const dbDelete = async (store, key) => {
+    const r = await tx(store, 'readwrite', (s) => s.delete(key));
+    notifyDataChanged();
+    return r;
+  };
 
   function trackUrl(url) {
     objectUrls.push(url);
@@ -223,14 +246,18 @@
       </section>
       <h2 class="section-title">Турқумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
       <div class="sec-grid">
-        ${topCats.map((c, i) => `
+        ${topCats.map((c, i) => {
+          const kids = cats.filter((k) => k.parent === c.id);
+          return `
           <a class="sec-card" href="#/category/${c.id}">
             <span class="sec-num">${i + 1}</span>
             <span class="sec-info">
               <span class="sec-name">${esc(c.name)}</span><br>
               <span class="sec-count">${counts[c.id] || 0} китоб</span>
+              ${kids.length ? `<span class="sec-chips">${kids.map((k) => `<span class="sec-chip">${esc(k.name)} <b>${counts[k.id] || 0}</b></span>`).join('')}</span>` : ''}
             </span>
-          </a>`).join('')}
+          </a>`;
+        }).join('')}
       </div>
       <h2 class="section-title">Сўнгги қўшилганлар <span class="count-chip">${recent.length}</span></h2>
       ${recent.length
@@ -295,7 +322,59 @@
           <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Номи бўйича</option>
           <option value="author" ${state.sortBy === 'author' ? 'selected' : ''}>Муаллифи бўйича</option>
         </select>
+        <div class="view-toggle">
+          <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар">▦</button>
+          <button id="v-list" class="${state.view === 'list' ? 'active' : ''}" title="Зич рўйхат">☰</button>
+        </div>
       </div>`;
+  }
+
+  function bindViewToggle(rerender) {
+    const grid = document.getElementById('v-grid');
+    const list = document.getElementById('v-list');
+    if (grid) grid.addEventListener('click', () => { state.view = 'grid'; localStorage.setItem('kitob-view', 'grid'); rerender(); });
+    if (list) list.addEventListener('click', () => { state.view = 'list'; localStorage.setItem('kitob-view', 'list'); rerender(); });
+  }
+
+  function formatLabel(book) {
+    if ((book.fileType || '').includes('epub') || (book.fileName || '').endsWith('.epub')) return 'EPUB';
+    if (book.file) return 'PDF';
+    return '—';
+  }
+
+  function bookRow(book, cat) {
+    const dl = book.file ? trackUrl(URL.createObjectURL(book.file)) : null;
+    return `
+      <div class="book-row">
+        <a class="row-main" href="#/book/${book.id}">
+          <span class="row-format">${formatLabel(book)}</span>
+          <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
+          <span class="row-author">${esc(book.author || '')}</span>
+          <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
+        </a>
+        ${dl ? `<a class="row-dl" href="${dl}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">⭳</a>` : ''}
+        <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? '★' : '☆'}</button>
+      </div>`;
+  }
+
+  function bindBookRows(rerender) {
+    document.querySelectorAll('.row-fav').forEach((b) => b.addEventListener('click', async () => {
+      const book = await dbGet('books', Number(b.dataset.id));
+      if (!book) return;
+      book.favorite = !book.favorite;
+      book.updatedAt = Date.now();
+      await dbPut('books', book);
+      toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
+      rerender();
+    }));
+  }
+
+  function booksAreaHtml(books, catMap) {
+    if (!books.length) return '';
+    if (state.view === 'list') {
+      return `<div class="book-list">${books.map((b) => bookRow(b, catMap.get(b.categoryId))).join('')}</div>`;
+    }
+    return `<div class="book-grid">${books.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`;
   }
 
   function bindFilterBar(rerender) {
@@ -334,11 +413,12 @@
           ${children.map((c) => `<a class="sub-chip" href="#/category/${c.id}">${esc(c.name)} <b>${childCounts[c.id] || 0}</b></a>`).join('')}
         </div>` : ''}
       ${filterBarHtml(cats, catId)}
-      ${list.length
-        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+      ${booksAreaHtml(list, catMap)}
         : emptyState('📭', 'Бу турқумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
     `;
     bindFilterBar(() => renderCategory(catId));
+    bindViewToggle(() => renderCategory(catId));
+    bindBookRows(() => renderCategory(catId));
   }
 
   async function renderFavorites() {
@@ -347,11 +427,12 @@
       <h1 class="page-title">🔖 Саҳифа белгиси</h1>
       <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
       ${filterBarHtml(cats, '')}
-      ${list.length
-        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+      ${booksAreaHtml(list, catMap)}
         : emptyState('🔖', 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасида ★ тугмаси билан китобни белгилаб қўйинг')}
     `;
     bindFilterBar(() => renderFavorites());
+    bindViewToggle(() => renderFavorites());
+    bindBookRows(() => renderFavorites());
   }
 
   async function renderAuthors() {
@@ -390,9 +471,10 @@
       <h1 class="page-title ${isArabic(decoded) ? 'arabic' : ''}">${esc(decoded)}</h1>
       <p class="page-sub">${books.length} китоб</p>
       ${books.length
-        ? `<div class="book-grid">${books.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        ? booksAreaHtml(books, catMap)
         : emptyState('📭', 'Китоб топилмади', 'Бу муаллифнинг китоблари олиб ташланган бўлиши мумкин')}
     `;
+    bindBookRows(() => renderAuthor(name));
   }
 
   async function renderReading() {
@@ -401,11 +483,12 @@
       <h1 class="page-title">📖 Ўқилаётган китоблар</h1>
       <p class="page-sub">Ўқишни давом эттириш учун китобни танланг</p>
       ${filterBarHtml(cats, '')}
-      ${list.length
-        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+      ${booksAreaHtml(list, catMap)}
         : emptyState('📖', 'Ҳозирча ўқилаётган китоб йўқ', 'Китоб ҳолатини «Ўқилаётган» деб белгиланг')}
     `;
     bindFilterBar(() => renderReading());
+    bindViewToggle(() => renderReading());
+    bindBookRows(() => renderReading());
   }
 
   async function renderSearch(query) {
@@ -415,9 +498,10 @@
       <h1 class="page-title">Излаш натижалари</h1>
       <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
       ${list.length
-        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        ? booksAreaHtml(list, catMap)
         : emptyState('🔍', 'Ҳеч нарса топилмади', 'Бошқа сўз билан излаб кўринг')}
     `;
+    bindBookRows(() => renderSearch(query));
   }
 
   async function renderBook(id) {
@@ -795,12 +879,7 @@
     revokeUrls();
     const hash = location.hash || '#/';
     state.route = hash;
-
-    document.querySelectorAll('.tab').forEach((t) => {
-      const raw = hash === '#/' ? 'home' : hash.replace('#/', '').split('/')[0];
-      const key = raw === 'author' ? 'authors' : raw;
-      t.classList.toggle('active', t.dataset.tab === key || (key === 'category' && t.dataset.tab === 'home') || (key === 'book' && t.dataset.tab === 'home') || (key === 'search' && t.dataset.tab === 'home'));
-    });
+    syncNavActive();
 
     if (hash === '#/' || hash === '') await renderHome();
     else if (hash.startsWith('#/category/')) await renderCategory(hash.split('/')[2]);
@@ -857,25 +936,68 @@
     attachVoice(modal.querySelector('#qs-mic'), input);
     let timer = null;
 
+    const commands = async () => {
+      const cats = await getCategories();
+      const parents = cats.filter((c) => !c.parent);
+      return [
+        { label: '☰ Феҳрист (бош саҳифа)', hash: '#/' },
+        { label: '✍ Муаллифлар', hash: '#/authors' },
+        { label: '🔖 Саҳифа белгилари', hash: '#/favorites' },
+        { label: '📖 Ўқилаётганлар', hash: '#/reading' },
+        { label: '⚙ Созламалар', hash: '#/settings' },
+        ...parents.map((c) => ({ label: `📚 ${c.name}`, hash: `#/category/${c.id}` })),
+      ];
+    };
+
     const run = async () => {
       const q = input.value.trim().toLowerCase();
-      if (q.length < 1) { results.innerHTML = ''; return; }
+      const cmds = await commands();
+      const matchedCmds = q
+        ? cmds.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 4)
+        : cmds;
+
+      if (q.length < 1) {
+        results.innerHTML = matchedCmds.length
+          ? matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join('')
+          : '';
+        bindCmdLinks();
+        return;
+      }
+
       const books = await dbGetAll('books');
       const hits = books
         .filter((b) =>
           (b.title || '').toLowerCase().includes(q) ||
           (b.author || '').toLowerCase().includes(q))
         .sort((a, b) => b.addedAt - a.addedAt)
-        .slice(0, 8);
-      results.innerHTML = hits.length
-        ? hits.map((b) => `
+        .slice(0, 6);
+      const authorHits = [...new Set(books
+        .map((b) => (b.author || '').trim())
+        .filter((a) => a && a.toLowerCase().includes(q)))].slice(0, 3);
+
+      const parts = [];
+      if (matchedCmds.length) {
+        parts.push(matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join(''));
+      }
+      if (authorHits.length) {
+        parts.push(authorHits.map((a) => `<a class="qs-cmd" href="#/author/${encodeURIComponent(a)}"><span class="qs-title ${isArabic(a) ? 'arabic' : ''}">${esc(a)}</span><span class="qs-meta">муаллиф</span></a>`).join(''));
+      }
+      if (hits.length) {
+        parts.push(hits.map((b) => `
             <a class="qs-item" href="#/book/${b.id}">
               <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
               <span class="qs-meta">${esc(b.author || '')}</span>
-            </a>`).join('')
+            </a>`).join(''));
+      }
+      results.innerHTML = parts.length
+        ? parts.join('')
         : '<div class="qs-empty">Ҳеч нарса топилмади</div>';
-      results.querySelectorAll('.qs-item').forEach((a) => a.addEventListener('click', closeModal));
+      bindCmdLinks();
     };
+
+    function bindCmdLinks() {
+      results.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeModal));
+    }
 
     input.addEventListener('input', () => {
       clearTimeout(timer);
@@ -898,23 +1020,31 @@
   }
 
   function initDrawer() {
-    const drawer = document.getElementById('drawer');
+    const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('drawer-overlay');
     const open = () => {
-      drawer.classList.add('open');
+      sidebar.classList.add('open');
       overlay.classList.add('open');
-      drawer.querySelectorAll('[data-drawer-link]').forEach((a) => {
-        a.classList.toggle('active', a.getAttribute('href') === (location.hash || '#/'));
-      });
+      syncNavActive();
     };
     const close = () => {
-      drawer.classList.remove('open');
+      sidebar.classList.remove('open');
       overlay.classList.remove('open');
     };
     document.getElementById('btn-menu').addEventListener('click', open);
     document.getElementById('btn-drawer-close').addEventListener('click', close);
     overlay.addEventListener('click', close);
-    drawer.querySelectorAll('[data-drawer-link]').forEach((a) => a.addEventListener('click', close));
+    sidebar.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', close));
+    document.getElementById('btn-quick').addEventListener('click', openQuickSearch);
+  }
+
+  function syncNavActive() {
+    const hash = location.hash || '#/';
+    const raw = hash === '#/' ? 'home' : hash.replace('#/', '').split('/')[0];
+    const key = raw === 'author' ? 'authors' : (raw === 'category' || raw === 'book' || raw === 'search') ? 'home' : raw;
+    document.querySelectorAll('[data-nav]').forEach((a) => {
+      a.classList.toggle('active', a.dataset.key === key);
+    });
   }
 
   function initInstall() {
