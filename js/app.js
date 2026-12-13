@@ -76,7 +76,7 @@
     filterStatus: '',
     sortBy: 'newest',
     view: localStorage.getItem('kitob-view') || 'list',
-    libTab: localStorage.getItem('kitob-libtab') || 'all',
+    libTab: ['all', 'fav', 'offline', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
   };
 
   function getSearchHistory() {
@@ -472,7 +472,7 @@
     const authors = uniqueAuthors(allBooks);
 
     $app.innerHTML = `
-      <a href="#/" class="back-link">← Феҳрист</a>
+      <a href="#/" class="back-link">← Кутубхона</a>
       <h1 class="page-title">${esc(cat.name)}</h1>
       <p class="page-sub">${list.length} китоб</p>
       ${children.length ? `
@@ -567,14 +567,12 @@
     const counts = {
       all: books.length,
       fav: books.filter((b) => b.favorite).length,
-      reading: books.filter((b) => b.status === 'reading').length,
       offline: books.filter((b) => b.file).length,
     };
     const tab = state.libTab;
     const tabs = [
       { id: 'all', label: 'Барчаси', count: counts.all },
       { id: 'fav', label: 'Сараланганлар', count: counts.fav },
-      { id: 'reading', label: 'Ўқилаётганлар', count: counts.reading },
       { id: 'offline', label: 'Офлайн', count: counts.offline },
       { id: 'authors', label: 'Муаллифлар' },
       { id: 'cats', label: 'Туркумлар' },
@@ -629,13 +627,13 @@
           }).join('')}</div>`
         : emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
     } else {
-      const opts = { status: tab === 'reading' ? 'reading' : state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory };
+      const opts = { status: state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory };
       if (tab === 'fav') opts.favorite = true;
       if (tab === 'offline') opts.offline = true;
       const { list } = await renderList(opts);
       const authors = uniqueAuthors(books);
       body = `
-        ${filterBarHtml(cats, state.filterCategory, authors, tab === 'reading')}
+        ${filterBarHtml(cats, state.filterCategory, authors)}
         ${list.length ? booksAreaHtml(list, catMap)
           : tab === 'offline'
             ? emptyState(ICO.down, 'Офлайн юкланган китоб йўқ', 'Китоб файлини қурилмага юклаб олсангиз, интернетсиз ўқиш мумкин')
@@ -666,7 +664,7 @@
     if (query) pushSearchHistory(query);
     const { list, catMap } = await renderList({ query });
     $app.innerHTML = `
-      <a href="#/" class="back-link">← Феҳрист</a>
+      <a href="#/" class="back-link">← Кутубхона</a>
       <h1 class="page-title">Излаш натижалари</h1>
       <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
       ${list.length
@@ -1184,10 +1182,9 @@
       const cats = await getCategories();
       const parents = cats.filter((c) => !c.parent);
       return [
-        { label: 'Феҳрист (бош саҳифа)', hash: '#/' },
+        { label: 'Кутубхона', hash: '#/' },
         { label: 'Муаллифлар', hash: '#/authors' },
         { label: 'Саҳифа белгилари', hash: '#/favorites' },
-        { label: 'Ўқилаётганлар', hash: '#/reading' },
         { label: 'Созламалар', hash: '#/settings' },
         ...parents.map((c) => ({ label: c.name, hash: `#/category/${c.id}` })),
       ];
