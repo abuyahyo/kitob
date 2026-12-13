@@ -374,7 +374,7 @@
             return `<div class="recent-item">
               <a class="recent-link" href="#/book/${b.id}">
                 <span class="recent-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
-                <span class="recent-meta">${b.author ? esc(b.author) + ',' : ''} <span class="cat">${cat ? esc(cat.name) : 'Турқумсиз'}</span></span>
+                <span class="recent-meta">${b.author ? esc(b.author) + ',' : ''} <span class="cat">${cat ? esc(cat.name) : 'Туркумсиз'}</span></span>
               </a>
             </div>`;
           }).join('')}</div>`
@@ -416,7 +416,7 @@
     return { list, catMap, cats };
   }
 
-  function filterBarHtml(cats, selectedCat, authors) {
+  function filterBarHtml(cats, selectedCat, authors, noStatus) {
     return `
       <div class="filters">
         <select id="f-cat">
@@ -427,10 +427,11 @@
           <option value="">Барча муаллифлар</option>
           ${(authors || []).map((a) => `<option value="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
         </select>
+        ${noStatus ? '' : `
         <select id="f-status">
           <option value="">Барча ҳолатлар</option>
           ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${state.filterStatus === k ? 'selected' : ''}>${v}</option>`).join('')}
-        </select>
+        </select>`}
         <select id="f-sort">
           <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>Аввало янгилари</option>
           <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Номи бўйича</option>
@@ -468,7 +469,7 @@
           <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
           <span class="row-author">${esc(book.author || '')}</span>
           <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
-          ${book.file && book.file.size ? `<span class="row-size">${sizeLabel(book.file.size)}</span>` : ''}
+          ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
         </a>
         ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
         <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? ICO.star : ICO.starOff}</button>
@@ -535,7 +536,7 @@
         </div>` : ''}
       ${filterBarHtml(cats, catId, authors)}
       ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState(ICO.inbox, 'Бу туркумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
+        : emptyState(ICO.inbox, 'Бу туркумда ҳозирча китоб йўқ', 'Туркум ичидаги китоблар шу ерда кўринади')}
     `;
     bindFilterBar(() => renderCategory(catId));
     bindViewToggle(() => renderCategory(catId));
@@ -543,12 +544,12 @@
   }
 
   async function renderFavorites() {
-    const { list, catMap, cats } = await renderList({ favorite: true, status: state.filterStatus, author: state.filterAuthor });
+    const { list, catMap, cats } = await renderList({ favorite: true, status: state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory });
     const authors = uniqueAuthors(await dbGetAll('books'));
     $app.innerHTML = `
       <h1 class="page-title">${ICO.bookmark} Саҳифа белгиси</h1>
       <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
-      ${filterBarHtml(cats, '', authors)}
+      ${filterBarHtml(cats, state.filterCategory, authors)}
       ${list.length ? booksAreaHtml(list, catMap)
         : emptyState(ICO.bookmark, 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасидаги юлдузча тугмаси билан китобни белгилаб қўйинг')}
     `;
@@ -600,12 +601,12 @@
   }
 
   async function renderReading() {
-    const { list, catMap, cats } = await renderList({ status: 'reading', author: state.filterAuthor });
+    const { list, catMap, cats } = await renderList({ status: 'reading', author: state.filterAuthor, categoryId: state.filterCategory });
     const authors = uniqueAuthors(await dbGetAll('books'));
     $app.innerHTML = `
       <h1 class="page-title">${ICO.bookOpen} Ўқилаётган китоблар</h1>
       <p class="page-sub">Ўқишни давом эттириш учун китобни танланг</p>
-      ${filterBarHtml(cats, '', authors)}
+      ${filterBarHtml(cats, state.filterCategory, authors, true)}
       ${list.length ? booksAreaHtml(list, catMap)
         : emptyState(ICO.bookOpen, 'Ҳозирча ўқилаётган китоб йўқ', 'Китоб ҳолатини «Ўқилаётган» деб белгиланг')}
     `;
@@ -657,31 +658,36 @@
             </a>`).join('')}</div>`
         : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади');
     } else if (tab === 'cats') {
-      const childCounts = {};
-      books.forEach((b) => { childCounts[b.categoryId] = (childCounts[b.categoryId] || 0) + 1; });
+      const counts = {};
+      books.forEach((b) => {
+        const c = catMap.get(b.categoryId);
+        if (!c) return;
+        counts[c.id] = (counts[c.id] || 0) + 1;
+        if (c.parent) counts[c.parent] = (counts[c.parent] || 0) + 1;
+      });
       const parents = cats.filter((c) => !c.parent);
       body = parents.length
         ? `<div class="sec-grid">${parents.map((c) => {
             const kids = cats.filter((k) => k.parent === c.id);
             return `
             <a class="sec-card" href="#/category/${c.id}">
-              <span class="sec-num">${childCounts[c.id] || 0}</span>
+              <span class="sec-num">${counts[c.id] || 0}</span>
               <span class="sec-info">
                 <span class="sec-name">${esc(c.name)}</span><br>
-                <span class="sec-count">${childCounts[c.id] || 0} китоб</span>
-                ${kids.length ? `<span class="sec-chips">${kids.slice(0, 4).map((k) => `<span class="sec-chip">${esc(k.name)} <b>${childCounts[k.id] || 0}</b></span>`).join('')}${kids.length > 4 ? `<span class="sec-chip">+${kids.length - 4}</span>` : ''}</span>` : ''}
+                <span class="sec-count">${counts[c.id] || 0} китоб</span>
+                ${kids.length ? `<span class="sec-chips">${kids.slice(0, 4).map((k) => `<span class="sec-chip">${esc(k.name)} <b>${counts[k.id] || 0}</b></span>`).join('')}${kids.length > 4 ? `<span class="sec-chip">+${kids.length - 4}</span>` : ''}</span>` : ''}
               </span>
             </a>`;
           }).join('')}</div>`
         : emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
     } else {
-      const opts = { status: tab === 'reading' ? 'reading' : state.filterStatus, author: state.filterAuthor };
+      const opts = { status: tab === 'reading' ? 'reading' : state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory };
       if (tab === 'fav') opts.favorite = true;
       if (tab === 'offline') opts.offline = true;
       const { list } = await renderList(opts);
       const authors = uniqueAuthors(books);
       body = `
-        ${filterBarHtml(cats, '', authors)}
+        ${filterBarHtml(cats, state.filterCategory, authors, tab === 'reading')}
         ${list.length ? booksAreaHtml(list, catMap)
           : tab === 'offline'
             ? emptyState(ICO.down, 'Офлайн юкланган китоб йўқ', 'Китоб файлини қурилмага юклаб олсангиз, интернетсиз ўқиш мумкин')
@@ -708,7 +714,7 @@
 
   async function renderSearch(query) {
     if (query) pushSearchHistory(query);
-    const { list, catMap } = await renderList({ query, author: state.filterAuthor });
+    const { list, catMap } = await renderList({ query });
     $app.innerHTML = `
       <a href="#/" class="back-link">← Феҳрист</a>
       <h1 class="page-title">Излаш натижалари</h1>
@@ -873,7 +879,7 @@
             <input name="muhaqqiq" value="${esc(b.muhaqqiq || '')}">
           </div>
           <div class="field">
-            <label>Турқум</label>
+            <label>Туркум</label>
             <select name="categoryId">
               <option value="">— Танланмаган —</option>
               ${catSelectHtml(cats, b.categoryId)}

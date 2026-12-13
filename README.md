@@ -5,7 +5,7 @@ turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kito
 ## Imkoniyatlar
 
 - **Kutubxona sahifasi (#/library)** — turath.io uslubidagi chipli tablar: Барчаси · Сараланганлар · Ўқилаётганлар · Офлайн · Муаллифлар · Туркумлар
-- **Kutubxona katalogi** — kalligrafik hero panel, raqamlangan turkumlar fehmristi, so'nggi qo'shilganlar ro'yxati
+- **Kutubxona katalogi** — raqamlangan turkumlar fehristi, so'nggi qo'shilganlar va o'qilganlar ro'yxati
 - **Fayl hajmi va oflayn belgisi** — ro'yxatda har bir kitobning hajmi (MB) va qurilmaga yuklanganlar «офлайн» chipi bilan
 - **Turkumlar va subturkumlar** — Qur'on va tafsir, Hadis, Aqida, Fiqh (Hanafiy, Shofeiy, Hanbaliy, Molikiy) va boshqalar; o'zingiz ham qo'shishingiz mumkin
 - **Kitob qo'shish** — nomi, muallifi, yili, nashriyoti, muhaqqiqi, manbalari, tavsifi, muqova rasmi va PDF/EPUB fayli bilan (kitob pasporti)
