@@ -95,6 +95,15 @@
   let syncChannel = null;
   try { syncChannel = new BroadcastChannel('kitob-sync'); } catch {}
 
+  function safeUrl(u) {
+    if (!u) return null;
+    const v = String(u).trim();
+    if (!v) return null;
+    if (/^(https?:)?\/\//i.test(v)) return v;
+    if (/^[a-z][a-z0-9+.\-]*:/i.test(v)) return null;
+    return v;
+  }
+
   function notifyDataChanged() {
     if (syncChannel) syncChannel.postMessage({ tabId });
   }
@@ -105,14 +114,14 @@
     };
   }
 
-  const dbPut = async (store, val) => {
+  const dbPut = async (store, val, opts = {}) => {
     const r = await tx(store, 'readwrite', (s) => s.put(val));
-    notifyDataChanged();
+    if (!opts.silent) notifyDataChanged();
     return r;
   };
-  const dbDelete = async (store, key) => {
+  const dbDelete = async (store, key, opts = {}) => {
     const r = await tx(store, 'readwrite', (s) => s.delete(key));
-    notifyDataChanged();
+    if (!opts.silent) notifyDataChanged();
     return r;
   };
 
@@ -147,6 +156,11 @@
   function closeModal() {
     $modalRoot.innerHTML = '';
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if ($modalRoot.innerHTML) closeModal();
+  });
 
   function openModal(html) {
     $modalRoot.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
@@ -246,12 +260,12 @@
       <section class="hero">
         <h1 class="hero-title">كتاب</h1>
         <p class="hero-name">КИТОБ</p>
-        <p class="hero-sub">Очиқ кутубхона — китобларни турқумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг</p>
+        <p class="hero-sub">Очиқ кутубхона — китобларни туркумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг</p>
         <div class="hero-divider"></div>
         <div class="hero-stats">
           <div class="hero-stat"><div class="num">${stats.books}</div><div class="lbl">китоб</div></div>
           <div class="hero-stat"><div class="num">${stats.authors}</div><div class="lbl">муаллиф</div></div>
-          <div class="hero-stat"><div class="num">${stats.cats}</div><div class="lbl">турқум</div></div>
+          <div class="hero-stat"><div class="num">${stats.cats}</div><div class="lbl">туркум</div></div>
           <div class="hero-stat"><div class="num">${stats.read}</div><div class="lbl">ўқилган</div></div>
         </div>
       </section>
@@ -321,7 +335,7 @@
     return `
       <div class="filters">
         <select id="f-cat">
-          <option value="">Барча турқумлар</option>
+          <option value="">Барча туркумлар</option>
           ${cats.map((c) => `<option value="${c.id}" ${selectedCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
         </select>
         <select id="f-status">
@@ -354,7 +368,9 @@
   }
 
   function bookRow(book, cat) {
-    const dl = book.file ? trackUrl(URL.createObjectURL(book.file)) : null;
+    const dl = book.file
+      ? trackUrl(URL.createObjectURL(book.file))
+      : safeUrl(book.fileUrl);
     return `
       <div class="book-row">
         <a class="row-main" href="#/book/${book.id}">
@@ -363,7 +379,7 @@
           <span class="row-author">${esc(book.author || '')}</span>
           <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
         </a>
-        ${dl ? `<a class="row-dl" href="${dl}" download="${esc(book.fileName || book.title)}" title="Юуклаб олиш">${ICO.down}</a>` : ''}
+        ${dl ? `<a class="row-dl" href="${dl}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
         <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? '★' : '☆'}</button>
       </div>`;
   }
@@ -409,7 +425,7 @@
     if (!cat) { renderHome(); return; }
     const cats = await getCategories();
     const childIds = cats.filter((c) => c.parent === cat.id).map((c) => c.id);
-    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds] });
+    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds], status: state.filterStatus });
     const children = cats.filter((c) => c.parent === cat.id);
     const allBooks = await dbGetAll('books');
     const childCounts = {};
@@ -425,7 +441,7 @@
         </div>` : ''}
       ${filterBarHtml(cats, catId)}
       ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState('📭', 'Бу турқумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
+        : emptyState('📭', 'Бу туркумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
     `;
     bindFilterBar(() => renderCategory(catId));
     bindViewToggle(() => renderCategory(catId));
@@ -433,7 +449,7 @@
   }
 
   async function renderFavorites() {
-    const { list, catMap, cats } = await renderList({ favorite: true });
+    const { list, catMap, cats } = await renderList({ favorite: true, status: state.filterStatus });
     $app.innerHTML = `
       <h1 class="page-title">🔖 Саҳифа белгиси</h1>
       <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
@@ -521,10 +537,10 @@
     const cat = await getCategory(book.categoryId);
     const fileUrl = book.file
       ? trackUrl(URL.createObjectURL(book.file))
-      : (book.fileUrl || null);
+      : safeUrl(book.fileUrl);
 
     $app.innerHTML = `
-      <a href="javascript:history.back()" class="back-link">← Орқага</a>
+      <a href="#/" class="back-link">← Орқага</a>
       <div class="detail-card">
         <div>
           <div class="detail-cover">${coverHtml(book)}</div>
@@ -554,12 +570,12 @@
               <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
             </div>` : ''}
           <div class="detail-actions">
-            ${fileUrl ? `<a class="btn btn-primary" href="${fileUrl}" target="_blank" rel="noopener">📖 Ўқиш</a>` : ''}
+            ${fileUrl ? `<a class="btn btn-primary" href="#/read/${book.id}">📖 Ўқиш</a>` : ''}
             ${fileUrl ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>` : ''}
             <button class="btn btn-outline" id="btn-fav">${book.favorite ? '★ Белгиланган' : '☆ Белгилаш'}</button>
             <button class="btn btn-outline" id="btn-share">↗ Улашиш</button>
             <button class="btn btn-outline" id="btn-edit">✎ Таҳрирлаш</button>
-            <button class="btn btn-danger" id="btn-del">🗑 Очириш</button>
+            <button class="btn btn-danger" id="btn-del">🗑 Үчириш</button>
           </div>
         </div>
       </div>
@@ -610,7 +626,7 @@
           <p>«${esc(book.title)}» китобини чиндан ҳам очирасизми? Бу амални қайтариб бўлмайди.</p>
           <div class="modal-actions">
             <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
-            <button class="btn btn-danger" id="c-del">Очириш</button>
+            <button class="btn btn-danger" id="c-del">Үчириш</button>
           </div>
         </div>`);
       modal.querySelector('#c-cancel').addEventListener('click', closeModal);
@@ -839,13 +855,14 @@
 
   async function exportPublish() {
     const books = await dbGetAll('books');
-    const rows = books.map((b) => {
+    const rows = [];
+    for (const b of books) {
       let pid = b.pid;
       if (!pid) {
         pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        dbPut('books', { ...b, pid });
+        await dbPut('books', { ...b, pid }, { silent: true });
       }
-      return {
+      const row = {
         pid,
         title: b.title,
         author: b.author || '',
@@ -862,7 +879,8 @@
         fileUrl: b.fileUrl || '',
         fileName: b.fileName || '',
       };
-    });
+      rows.push(row);
+    }
     const data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: rows };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -921,7 +939,7 @@
 
   async function renderReader(id) {
     const book = await dbGet('books', Number(id));
-    if (!book || !book.file) { location.hash = `#/book/${id}`; return; }
+    if (!book) { location.hash = `#/book/${id}`; return; }
     book.lastOpenedAt = Date.now();
     if (book.status === 'unread') book.status = 'reading';
     await dbPut('books', book);
@@ -932,7 +950,7 @@
     if (readerTabs.length > 6) readerTabs = readerTabs.slice(-6);
 
     {
-      const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : book.fileUrl;
+      const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
       if (!url) { location.hash = `#/book/${book.id}`; return; }
       $app.innerHTML = `
         <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
@@ -1160,7 +1178,7 @@
       banner.innerHTML = `
         <div class="ib-text"><b>Китоб</b><br>${text}</div>
         <button class="btn btn-primary" id="ib-install">Ўрнатиш</button>
-        <button class="icon-btn" id="ib-close" style="background:var(--surface-2);color:var(--text)" aria-label="Юпиш">${ICO.close}</button>
+        <button class="icon-btn" id="ib-close" style="background:var(--surface-2);color:var(--text)" aria-label="Ёпиш">${ICO.close}</button>
       `;
       document.body.appendChild(banner);
       banner.querySelector('#ib-install').addEventListener('click', async () => {
@@ -1266,8 +1284,10 @@
       db = d;
       const cats = await dbGetAll('categories');
       const customOnly = cats.filter((c) => !c.preset);
-      PRESET_CATEGORIES.forEach((c) => dbPut('categories', { ...c }));
-      customOnly.forEach((c) => dbPut('categories', c));
+      await Promise.all([
+        ...PRESET_CATEGORIES.map((c) => dbPut('categories', { ...c }, { silent: true })),
+        ...customOnly.map((c) => dbPut('categories', c, { silent: true })),
+      ]);
       await syncPublishedCatalog();
       render();
     });
