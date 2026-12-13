@@ -792,7 +792,7 @@
     return parents.map((p) => {
       const kids = cats.filter((c) => c.parent === p.id);
       const opt = (c, indent) => `<option value="${esc(c.id)}" ${selected === c.id ? 'selected' : ''}>${indent ? '— ' : ''}${esc(c.name)}</option>`;
-      return `<optgroup label="${esc(p.name)}">${opt(p)}${kids.map((k) => opt(k, true)).join('')}</optgroup>`;
+      return `${opt(p)}${kids.map((k) => opt(k, true)).join('')}`;
     }).join('');
   }
 
