@@ -22,9 +22,11 @@
         <span class="brand-name">Китоб</span>
       </a>
       <div class="header-search">
-        <input type="search" id="global-search" placeholder="Китоблар ичида излаш…" autocomplete="off">
+        <input type="search" id="global-search" placeholder="Излаш… (Ctrl+K)" autocomplete="off">
+        <button id="header-mic" class="voice-btn" aria-label="Овозли қидирув" title="Овозли қидирув">🎤</button>
       </div>
       <div class="header-actions">
+        <button id="btn-menu" class="icon-btn btn-menu" aria-label="Меню">☰</button>
         <button id="btn-import" class="icon-btn" title="Захиррадан тиклаш" aria-label="Импорт">⭳</button>
         <button id="btn-export" class="icon-btn" title="Захиррага сақлаш" aria-label="Экспорт">⭱</button>
         <button id="btn-theme" class="icon-btn" title="Мавзуни алмаштириш" aria-label="Мавзу">◐</button>
@@ -35,6 +37,7 @@
 
   <nav class="tabbar">
     <a href="#/" class="tab active" data-tab="home">Феҳрист</a>
+    <a href="#/authors" class="tab" data-tab="authors">Муаллифлар</a>
     <a href="#/favorites" class="tab" data-tab="favorites">Саҳифа белгилари</a>
     <a href="#/reading" class="tab" data-tab="reading">Ўқилаётганлар</a>
     <a href="#/settings" class="tab" data-tab="settings">Созламалар</a>
@@ -46,6 +49,23 @@
     <div class="footer-ornament">۞</div>
     <p>Китоб — шахсий кутубхонангиз. Барча маълумотлар фақат сизнинг қурилмангизда сақланади.</p>
   </footer>
+
+  <div id="drawer-overlay" class="drawer-overlay"></div>
+  <aside id="drawer" class="drawer" aria-label="Меню">
+    <div class="drawer-head">
+      <span class="brand-calligraphy">كتاب</span>
+      <button id="btn-drawer-close" class="icon-btn drawer-close" aria-label="Ёпиш">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#/" data-drawer-link><span class="d-ico">☰</span> Феҳрист</a>
+      <a href="#/authors" data-drawer-link><span class="d-ico">✍</span> Муаллифлар</a>
+      <a href="#/favorites" data-drawer-link><span class="d-ico">🔖</span> Саҳифа белгилари</a>
+      <a href="#/reading" data-drawer-link><span class="d-ico">📖</span> Ўқилаётганлар</a>
+      <a href="#/settings" data-drawer-link><span class="d-ico">⚙</span> Созламалар</a>
+    </nav>
+    <button id="btn-install" class="btn btn-primary drawer-install" style="display:none">📲 Иловани ўрнатиш</button>
+    <p id="ios-install-hint" class="drawer-hint" style="display:none">iPhone'да ўрнатиш: Safari'да «Поделиться» → «Бош ekranga qo'shish»</p>
+  </aside>
 
   <div id="modal-root"></div>
   <div id="toast-root"></div>
