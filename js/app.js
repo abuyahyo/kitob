@@ -311,6 +311,47 @@
     bindFilterBar(() => renderFavorites());
   }
 
+  async function renderAuthors() {
+    const books = await dbGetAll('books');
+    const map = new Map();
+    books.forEach((b) => {
+      const a = (b.author || '').trim();
+      if (a) map.set(a, (map.get(a) || 0) + 1);
+    });
+    const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
+
+    $app.innerHTML = `
+      <h1 class="page-title">Муаллифлар</h1>
+      <p class="page-sub">${authors.length} та муаллиф — китоблар сони бўйича</p>
+      ${authors.length
+        ? `<div class="sec-grid">${authors.map(([name, count]) => `
+            <a class="sec-card" href="#/author/${encodeURIComponent(name)}">
+              <span class="sec-num">${count}</span>
+              <span class="sec-info">
+                <span class="sec-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span><br>
+                <span class="sec-count">${count} китоб</span>
+              </span>
+            </a>`).join('')}</div>`
+        : emptyState('✍️', 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади')}
+    `;
+  }
+
+  async function renderAuthor(name) {
+    const decoded = decodeURIComponent(name);
+    const books = (await dbGetAll('books')).filter((b) => (b.author || '').trim() === decoded);
+    const cats = await getCategories();
+    const catMap = new Map(cats.map((c) => [c.id, c]));
+
+    $app.innerHTML = `
+      <a href="#/authors" class="back-link">← Муаллифлар</a>
+      <h1 class="page-title ${isArabic(decoded) ? 'arabic' : ''}">${esc(decoded)}</h1>
+      <p class="page-sub">${books.length} китоб</p>
+      ${books.length
+        ? `<div class="book-grid">${books.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        : emptyState('📭', 'Китоб топилмади', 'Бу муаллифнинг китоблари олиб ташланган бўлиши мумкин')}
+    `;
+  }
+
   async function renderReading() {
     const { list, catMap, cats } = await renderList({ status: 'reading' });
     $app.innerHTML = `
@@ -615,12 +656,15 @@
     state.route = hash;
 
     document.querySelectorAll('.tab').forEach((t) => {
-      const key = hash === '#/' ? 'home' : hash.replace('#/', '').split('/')[0];
+      const raw = hash === '#/' ? 'home' : hash.replace('#/', '').split('/')[0];
+      const key = raw === 'author' ? 'authors' : raw;
       t.classList.toggle('active', t.dataset.tab === key || (key === 'category' && t.dataset.tab === 'home') || (key === 'book' && t.dataset.tab === 'home') || (key === 'search' && t.dataset.tab === 'home'));
     });
 
     if (hash === '#/' || hash === '') await renderHome();
     else if (hash.startsWith('#/category/')) await renderCategory(hash.split('/')[2]);
+    else if (hash === '#/authors') await renderAuthors();
+    else if (hash.startsWith('#/author/')) await renderAuthor(hash.slice(9));
     else if (hash === '#/favorites') await renderFavorites();
     else if (hash === '#/reading') await renderReading();
     else if (hash === '#/settings') renderSettings();
@@ -628,6 +672,53 @@
     else if (hash.startsWith('#/read/')) renderReader(hash.split('/')[2]);
     else if (hash.startsWith('#/search/')) await renderSearch(decodeURIComponent(hash.replace('#/search/', '')));
     else await renderHome();
+  }
+
+  function openQuickSearch() {
+    const modal = openModal(`
+      <div class="quick-search">
+        <input id="qs-input" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
+        <div id="qs-results" class="qs-results"></div>
+        <div class="qs-hint">Enter — излаш · Esc — ёпиш</div>
+      </div>
+    `);
+    const input = modal.querySelector('#qs-input');
+    const results = modal.querySelector('#qs-results');
+    input.focus();
+    let timer = null;
+
+    const run = async () => {
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 1) { results.innerHTML = ''; return; }
+      const books = await dbGetAll('books');
+      const hits = books
+        .filter((b) =>
+          (b.title || '').toLowerCase().includes(q) ||
+          (b.author || '').toLowerCase().includes(q))
+        .sort((a, b) => b.addedAt - a.addedAt)
+        .slice(0, 8);
+      results.innerHTML = hits.length
+        ? hits.map((b) => `
+            <a class="qs-item" href="#/book/${b.id}">
+              <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
+              <span class="qs-meta">${esc(b.author || '')}</span>
+            </a>`).join('')
+        : '<div class="qs-empty">Ҳеч нарса топилмади</div>';
+      results.querySelectorAll('.qs-item').forEach((a) => a.addEventListener('click', closeModal));
+    };
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(run, 150);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const q = input.value.trim();
+        closeModal();
+        if (q) location.hash = `#/search/${encodeURIComponent(q)}`;
+      }
+    });
+    run();
   }
 
   function initTheme() {
@@ -638,6 +729,13 @@
 
   function init() {
     initTheme();
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openQuickSearch();
+      }
+    });
 
     document.getElementById('btn-theme').addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
