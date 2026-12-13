@@ -721,6 +721,7 @@
             ${book.year ? `<span class="meta-chip">Йил: <b>${esc(book.year)}</b></span>` : ''}
             ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
             ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
+            ${book.tarjimon ? `<span class="meta-chip ${isArabic(book.tarjimon) ? 'arabic' : ''}">Таржимон: <b>${esc(book.tarjimon)}</b></span>` : ''}
             <span class="meta-chip">Ҳолат: <b>${STATUS[book.status] || '—'}</b></span>
             ${book.textQuality ? `<span class="meta-chip">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
             <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
@@ -847,6 +848,10 @@
             <input name="muhaqqiq" value="${esc(b.muhaqqiq || '')}">
           </div>
           <div class="field">
+            <label>Таржимон</label>
+            <input name="tarjimon" value="${esc(b.tarjimon || '')}">
+          </div>
+          <div class="field">
             <label>Туркум</label>
             <select name="categoryId">
               <option value="">— Танланмаган —</option>
@@ -922,6 +927,7 @@
       rec.year = fd.get('year').trim();
       rec.publisher = fd.get('publisher').trim();
       rec.muhaqqiq = fd.get('muhaqqiq').trim();
+      rec.tarjimon = fd.get('tarjimon').trim();
       rec.categoryId = fd.get('categoryId') || null;
       rec.status = fd.get('status');
       rec.pages = Number(fd.get('pages')) || null;
