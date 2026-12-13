@@ -521,6 +521,41 @@ img { max-width: 100%; }
   color: var(--ink);
 }
 
+.reader-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.rtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-bottom: 3px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: var(--surface);
+  color: var(--text-soft);
+  white-space: nowrap;
+  font-size: .85rem;
+  font-family: var(--font-head);
+  font-weight: 600;
+}
+.rtab.active {
+  color: var(--primary);
+  border-bottom-color: var(--accent);
+  background: var(--surface-2);
+}
+.rtab-close {
+  color: var(--text-soft);
+  padding: 0 2px;
+  font-size: 1rem;
+}
+.rtab-close:hover { color: var(--danger); }
+.reader-hint { font-size: .78rem; color: var(--text-soft); align-self: center; }
+
 .reader-wrap { margin-top: 6px; }
 .reader-tools {
   display: flex;
