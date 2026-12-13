@@ -27,7 +27,6 @@
     close: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
     focus: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
     theme: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>',
-    mic: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>',
     bookmark: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
     pen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     bookOpen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>',
@@ -1221,37 +1220,11 @@
     else await renderHome();
   }
 
-  function attachVoice(btn, input) {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { btn.style.display = 'none'; return; }
-    let rec = null;
-    btn.addEventListener('click', () => {
-      if (rec) { rec.stop(); return; }
-      rec = new SR();
-      rec.lang = 'uz-UZ';
-      rec.interimResults = false;
-      btn.classList.add('listening');
-      rec.onresult = (e) => {
-        input.value = e.results[0][0].transcript;
-        input.dispatchEvent(new Event('input'));
-        input.focus();
-      };
-      rec.onend = () => { btn.classList.remove('listening'); rec = null; };
-      rec.onerror = () => {
-        btn.classList.remove('listening');
-        rec = null;
-        toast('Овозни эшитиб бўлмади — мижроз рухсатини текширинг');
-      };
-      try { rec.start(); } catch { btn.classList.remove('listening'); rec = null; }
-    });
-  }
-
   function openQuickSearch() {
     const modal = openModal(`
       <div class="quick-search">
         <div class="qs-row">
           <input id="qs-input" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
-          <button id="qs-mic" class="qs-mic" type="button" aria-label="Овозли қидирув">${ICO.mic}</button>
         </div>
         <div id="qs-results" class="qs-results"></div>
         <div class="qs-hint">Enter — излаш · Esc — ёпиш</div>
@@ -1260,7 +1233,6 @@
     const input = modal.querySelector('#qs-input');
     const results = modal.querySelector('#qs-results');
     input.focus();
-    attachVoice(modal.querySelector('#qs-mic'), input);
     let timer = null;
 
     const commands = async () => {
@@ -1451,7 +1423,6 @@
     initInstall();
     updateAdminUi();
 
-    attachVoice(document.getElementById('header-mic'), document.getElementById('global-search'));
 
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
