@@ -416,8 +416,22 @@
     if (list) list.addEventListener('click', () => { state.view = 'list'; localStorage.setItem('kitob-view', 'list'); rerender(); });
   }
 
+  function isEpubBook(book) {
+    return (book.fileType || '').includes('epub')
+      || (book.fileName || '').toLowerCase().endsWith('.epub')
+      || (book.fileUrl || '').toLowerCase().endsWith('.epub');
+  }
+
+  function isWordBook(book) {
+    const type = book.fileType || '';
+    return type.includes('officedocument') || type === 'application/msword'
+      || ['.docx', '.doc'].some((e) => (book.fileName || '').toLowerCase().endsWith(e)
+        || (book.fileUrl || '').toLowerCase().endsWith(e));
+  }
+
   function formatLabel(book) {
-    if ((book.fileType || '').includes('epub') || (book.fileName || '').endsWith('.epub') || (book.fileUrl || '').endsWith('.epub')) return 'EPUB';
+    if (isEpubBook(book)) return 'EPUB';
+    if (isWordBook(book)) return 'DOCX';
     if (book.file || book.fileUrl) return 'PDF';
     return '—';
   }
@@ -894,8 +908,8 @@
             <input name="cover" type="file" accept="image/*">
           </div>
           <div class="field">
-            <label>Китоб файли (PDF / EPUB)</label>
-            <input name="file" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip">
+            <label>Китоб файли (PDF / EPUB / DOCX)</label>
+            <input name="file" type="file" accept=".pdf,.epub,.docx,.doc,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
           </div>
           <div class="field full">
             <label>Файл ҳаволаси (URL) — нашр этилган каталог учун</label>
@@ -971,7 +985,7 @@
     const adminTools = isAdmin() ? `
       <div class="settings-block">
         <h3>Захирага сақлаш</h3>
-        <p>Барча китоблар маълумотлари JSON файлга экспорт қилинади. Сақланган файллар (PDF/EPUB) браузер хотирасида қолади.</p>
+        <p>Барча китоблар маълумотлари JSON файлга экспорт қилинади. Сақланган файллар (PDF/EPUB/DOCX) браузер хотирасида қолади.</p>
         <button class="btn btn-primary" id="s-export">${ICO.up} Экспорт қилиш</button>
       </div>
       <div class="settings-block">
@@ -1145,10 +1159,13 @@
             <p class="reader-side-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</p>
           </aside>
           <div class="reader-main">
-            ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
+            ${isEpubBook(book)
               ? emptyState(ICO.book, 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
                 `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-              : `<iframe class="reader-frame" src="${esc(url)}" title="${esc(book.title)}"></iframe>`}
+              : isWordBook(book)
+                ? emptyState(ICO.book, 'Word (DOCX) файл', 'Word файллари браузерда тўғридан-тўғри очилмайди. Юклаб олиб, Word ёки мос ўқувчида очинг.',
+                  `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
+                : `<iframe class="reader-frame" src="${esc(url)}" title="${esc(book.title)}"></iframe>`}
           </div>
         </div>
         <div class="reader-bar">
