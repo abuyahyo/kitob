@@ -631,6 +631,42 @@ img { max-width: 100%; }
 }
 .modal h3 { margin: 0 0 18px; font-size: 1.25rem; font-family: var(--font-head); color: var(--ink); }
 
+.svg-ico { vertical-align: -0.18em; flex-shrink: 0; }
+.icon-btn .svg-ico { display: block; margin: auto; }
+.d-ico .svg-ico, .bn-ico .svg-ico { display: block; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field.full { grid-column: 1 / -1; }
+.field label {
+  font-family: var(--font-head);
+  font-size: .84rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: .95rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  outline: none;
+}
+.field textarea { resize: vertical; min-height: 74px; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus { border-color: var(--primary); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
 .quick-search input {
   width: 100%;
   padding: 13px 44px 13px 16px;
@@ -782,6 +818,10 @@ body.focus-mode .reader-frame { height: calc(100vh - 90px); }
 @media (min-width: 901px) {
   .sidebar { transform: none; }
   .app-shell { margin-left: var(--sidebar-w); }
+}
+
+@media (min-width: 900px) {
+  .app-header .brand { display: none; }
 }
 
 @media (max-width: 900px) {

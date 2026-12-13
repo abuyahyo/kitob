@@ -15,6 +15,17 @@
     ocr: 'OCR — сканерланган',
   };
 
+
+  const ICO = {
+    menu: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+    grid: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>',
+    list: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+    down: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 9l6 6 6-6M4 21h16"/></svg>',
+    up: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M6 15l6-6 6 6M4 3h16"/></svg>',
+    close: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+    focus: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
+    theme: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>',
+  };
   let readerTabs = [];
 
   const PRESET_CATEGORIES = [
@@ -323,8 +334,8 @@
           <option value="author" ${state.sortBy === 'author' ? 'selected' : ''}>Муаллифи бўйича</option>
         </select>
         <div class="view-toggle">
-          <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар">▦</button>
-          <button id="v-list" class="${state.view === 'list' ? 'active' : ''}" title="Зич рўйхат">☰</button>
+          <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар">${ICO.grid}</button>
+          <button id="v-list" class="${state.view === 'list' ? 'active' : ''}" title="Зич рўйхат">${ICO.list}</button>
         </div>
       </div>`;
   }
@@ -352,7 +363,7 @@
           <span class="row-author">${esc(book.author || '')}</span>
           <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
         </a>
-        ${dl ? `<a class="row-dl" href="${dl}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">⭳</a>` : ''}
+        ${dl ? `<a class="row-dl" href="${dl}" download="${esc(book.fileName || book.title)}" title="Юуклаб олиш">${ICO.down}</a>` : ''}
         <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? '★' : '☆'}</button>
       </div>`;
   }
@@ -405,7 +416,7 @@
     allBooks.forEach((b) => { childCounts[b.categoryId] = (childCounts[b.categoryId] || 0) + 1; });
 
     $app.innerHTML = `
-      <a href="#/" class="back-link">← Каталог</a>
+      <a href="#/" class="back-link">← Феҳрист</a>
       <h1 class="page-title">${esc(cat.name)}</h1>
       <p class="page-sub">${list.length} китоб</p>
       ${children.length ? `
@@ -413,7 +424,7 @@
           ${children.map((c) => `<a class="sub-chip" href="#/category/${c.id}">${esc(c.name)} <b>${childCounts[c.id] || 0}</b></a>`).join('')}
         </div>` : ''}
       ${filterBarHtml(cats, catId)}
-      ${booksAreaHtml(list, catMap)}
+      ${list.length ? booksAreaHtml(list, catMap)
         : emptyState('📭', 'Бу турқумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
     `;
     bindFilterBar(() => renderCategory(catId));
@@ -427,7 +438,7 @@
       <h1 class="page-title">🔖 Саҳифа белгиси</h1>
       <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
       ${filterBarHtml(cats, '')}
-      ${booksAreaHtml(list, catMap)}
+      ${list.length ? booksAreaHtml(list, catMap)
         : emptyState('🔖', 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасида ★ тугмаси билан китобни белгилаб қўйинг')}
     `;
     bindFilterBar(() => renderFavorites());
@@ -483,7 +494,7 @@
       <h1 class="page-title">📖 Ўқилаётган китоблар</h1>
       <p class="page-sub">Ўқишни давом эттириш учун китобни танланг</p>
       ${filterBarHtml(cats, '')}
-      ${booksAreaHtml(list, catMap)}
+      ${list.length ? booksAreaHtml(list, catMap)
         : emptyState('📖', 'Ҳозирча ўқилаётган китоб йўқ', 'Китоб ҳолатини «Ўқилаётган» деб белгиланг')}
     `;
     bindFilterBar(() => renderReading());
@@ -494,7 +505,7 @@
   async function renderSearch(query) {
     const { list, catMap } = await renderList({ query });
     $app.innerHTML = `
-      <a href="#/" class="back-link">← Каталог</a>
+      <a href="#/" class="back-link">← Феҳрист</a>
       <h1 class="page-title">Излаш натижалари</h1>
       <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
       ${list.length
@@ -544,7 +555,7 @@
             </div>` : ''}
           <div class="detail-actions">
             ${fileUrl ? `<a class="btn btn-primary" href="${fileUrl}" target="_blank" rel="noopener">📖 Ўқиш</a>` : ''}
-            ${fileUrl ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>` : ''}
+            ${fileUrl ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>` : ''}
             <button class="btn btn-outline" id="btn-fav">${book.favorite ? '★ Белгиланган' : '☆ Белгилаш'}</button>
             <button class="btn btn-outline" id="btn-share">↗ Улашиш</button>
             <button class="btn btn-outline" id="btn-edit">✎ Таҳрирлаш</button>
@@ -699,7 +710,7 @@
           </div>
           <div class="field full">
             <label>Файл ҳаволаси (URL) — нашр этилган каталог учун</label>
-            <input name="fileUrl" value="${esc(b.fileUrl || '')}" placeholder="masalan: files/kitob.pdf yoki https://…">
+            <input name="fileUrl" value="${esc(b.fileUrl || '')}" placeholder="Масалан: files/kitob.pdf ёки https://…">
           </div>
         </div>
         <div class="modal-actions">
@@ -758,15 +769,15 @@
       <h1 class="page-title">⚙️ Созламалар</h1>
       <p class="page-sub">Иловани бошқариш ва захирра</p>
       <div class="settings-block">
-        <h3>Захиррага сақлаш</h3>
+        <h3>Захирага сақлаш</h3>
         <p>Барча китоблар маълумотлари JSON файлга экспорт қилинади. Сақланган файллар (PDF/EPUB) браузер хотирасида қолади.</p>
-        <button class="btn btn-primary" id="s-export">⭱ Экспорт қилиш</button>
+        <button class="btn btn-primary" id="s-export">${ICO.up} Экспорт қилиш</button>
       </div>
       <div class="settings-block">
-        <h3>Захиррадан тиклаш</h3>
+        <h3>Захирадан тиклаш</h3>
         <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
         <input type="file" id="s-import" accept=".json,application/json" style="display:none">
-        <button class="btn btn-soft" id="s-import-btn">⭳ Импорт қилиш</button>
+        <button class="btn btn-soft" id="s-import-btn">${ICO.down} Импорт қилиш</button>
       </div>
       <div class="settings-block">
         <h3>Махфийлик ва офлайн</h3>
@@ -878,7 +889,7 @@
     a.download = `kitob-zaxira-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast('Захирра юклаб олинди');
+    toast('Захира юклаб олинди');
   }
 
   async function importData(file) {
@@ -935,21 +946,21 @@
                 </a>`).join('')}
             </div>` : ''}
           <div class="reader-tools">
-            <button class="btn btn-outline" id="btn-focus">⛶ Диққат режими</button>
+            <button class="btn btn-outline" id="btn-focus">${ICO.focus} Диққат режими</button>
             <a class="btn btn-soft" href="${url}" target="_blank" rel="noopener">↗ Янги ойнада очиш</a>
-            <a class="btn btn-soft" href="${url}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>
+            <a class="btn btn-soft" href="${url}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>
             <span class="reader-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</span>
           </div>
           ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
             ? emptyState('📘', 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
-              `<a class="btn btn-primary" href="${url}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>`)
+              `<a class="btn btn-primary" href="${url}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
             : `<iframe class="reader-frame" src="${url}" title="${esc(book.title)}"></iframe>`}
         </div>
       `;
 
       document.getElementById('btn-focus').addEventListener('click', (e) => {
         const on = document.body.classList.toggle('focus-mode');
-        e.target.textContent = on ? '✕ Режимдан чиқиш' : '⛶ Диққат режими';
+        e.currentTarget.innerHTML = on ? `${ICO.close} Режимдан чиқиш` : `${ICO.focus} Диққат режими`;
       });
 
       document.querySelectorAll('.rtab-close').forEach((x) => x.addEventListener('click', (e) => {
@@ -1028,7 +1039,7 @@
       const cats = await getCategories();
       const parents = cats.filter((c) => !c.parent);
       return [
-        { label: '☰ Феҳрист (бош саҳифа)', hash: '#/' },
+        { label: 'Феҳрист (бош саҳифа)', hash: '#/' },
         { label: '✍ Муаллифлар', hash: '#/authors' },
         { label: '🔖 Саҳифа белгилари', hash: '#/favorites' },
         { label: '📖 Ўқилаётганлар', hash: '#/reading' },
@@ -1149,7 +1160,7 @@
       banner.innerHTML = `
         <div class="ib-text"><b>Китоб</b><br>${text}</div>
         <button class="btn btn-primary" id="ib-install">Ўрнатиш</button>
-        <button class="icon-btn" id="ib-close" style="background:var(--surface-2);color:var(--text)">✕</button>
+        <button class="icon-btn" id="ib-close" style="background:var(--surface-2);color:var(--text)" aria-label="Юпиш">${ICO.close}</button>
       `;
       document.body.appendChild(banner);
       banner.querySelector('#ib-install').addEventListener('click', async () => {
@@ -1174,7 +1185,7 @@
       deferredPrompt = e;
       if (!isStandalone()) {
         drawerBtn.style.display = 'block';
-        setTimeout(() => showBanner('Кутубхонани телефонга оддий иловарсдек ўрнатиб, интернетсиз ўқинг'), 3000);
+        setTimeout(() => showBanner('Кутубхонани телефонга оддий иловадек ўрнатиб, интернетсиз ўқинг'), 3000);
       }
     });
 
