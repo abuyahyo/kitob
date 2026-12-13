@@ -4,7 +4,7 @@
   const DB_NAME = 'kitob-db';
   const DB_VERSION = 1;
 
-  const ADMIN_HASH = '8ae3c42362a18e45f8f5c99956ba624e11099a8ac7a6b89dbbbd13a745a7c264';
+  const ADMIN_HASH = '31f2a6b8c864f9ce0f0d787bd06e09ebb2280a2c53dc6343158c84c951ca51bb';
 
   const STATUS = {
     unread: 'Ўқилмаган',
