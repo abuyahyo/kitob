@@ -4,68 +4,76 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0d5b46">
-  <meta name="description" content="Kitob — shaxsiy kutubxonangizni jamlash va boshqarish ilovasi">
+  <meta name="description" content="Kitob — ochiq kitob kutubxonasi: turqumlar bo‘yicha ko‘rish, qidirish va ofline o‘qish">
+  <meta property="og:title" content="Китоб — Очиқ кутубхона">
+  <meta property="og:description" content="Китобларни турқумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг">
+  <meta property="og:type" content="website">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon.svg">
-  <title>Китоб — Шахсий кутубхона</title>
+  <title>Китоб — Очиқ кутубхона</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Golos+Text:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-inner">
-      <a href="#/" class="brand" aria-label="Bosh sahifa">
-        <span class="brand-calligraphy">كتاب</span>
-        <span class="brand-name">Китоб</span>
-      </a>
-      <div class="header-search">
-        <input type="search" id="global-search" placeholder="Излаш… (Ctrl+K)" autocomplete="off">
-        <button id="header-mic" class="voice-btn" aria-label="Овозли қидирув" title="Овозли қидирув">🎤</button>
-      </div>
-      <div class="header-actions">
-        <button id="btn-menu" class="icon-btn btn-menu" aria-label="Меню">☰</button>
-        <button id="btn-import" class="icon-btn" title="Захиррадан тиклаш" aria-label="Импорт">⭳</button>
-        <button id="btn-export" class="icon-btn" title="Захиррага сақлаш" aria-label="Экспорт">⭱</button>
-        <button id="btn-theme" class="icon-btn" title="Мавзуни алмаштириш" aria-label="Мавзу">◐</button>
-        <button id="btn-add" class="btn btn-primary btn-add">+ Китоб қўшиш</button>
-      </div>
+  <aside id="sidebar" class="sidebar" aria-label="Ён меню">
+    <div class="side-head">
+      <a href="#/" class="side-brand"><span class="brand-calligraphy">كتاب</span><span class="brand-name">Китоб</span></a>
+      <button id="btn-drawer-close" class="icon-btn side-close" aria-label="Ёпиш">✕</button>
     </div>
-  </header>
-
-  <nav class="tabbar">
-    <a href="#/" class="tab active" data-tab="home">Феҳрист</a>
-    <a href="#/authors" class="tab" data-tab="authors">Муаллифлар</a>
-    <a href="#/favorites" class="tab" data-tab="favorites">Саҳифа белгилари</a>
-    <a href="#/reading" class="tab" data-tab="reading">Ўқилаётганлар</a>
-    <a href="#/settings" class="tab" data-tab="settings">Созламалар</a>
-  </nav>
-
-  <main id="app" class="container"></main>
-
-  <footer class="app-footer">
-    <div class="footer-ornament">۞</div>
-    <p>Китоб — шахсий кутубхонангиз. Барча маълумотлар фақат сизнинг қурилмангизда сақланади.</p>
-  </footer>
-
-  <div id="drawer-overlay" class="drawer-overlay"></div>
-  <aside id="drawer" class="drawer" aria-label="Меню">
-    <div class="drawer-head">
-      <span class="brand-calligraphy">كتاب</span>
-      <button id="btn-drawer-close" class="icon-btn drawer-close" aria-label="Ёпиш">✕</button>
-    </div>
-    <nav class="drawer-nav">
-      <a href="#/" data-drawer-link><span class="d-ico">☰</span> Феҳрист</a>
-      <a href="#/authors" data-drawer-link><span class="d-ico">✍</span> Муаллифлар</a>
-      <a href="#/favorites" data-drawer-link><span class="d-ico">🔖</span> Саҳифа белгилари</a>
-      <a href="#/reading" data-drawer-link><span class="d-ico">📖</span> Ўқилаётганлар</a>
-      <a href="#/settings" data-drawer-link><span class="d-ico">⚙</span> Созламалар</a>
+    <nav class="side-nav">
+      <a href="#/" data-nav data-key="home"><span class="d-ico">☰</span> Феҳрист</a>
+      <a href="#/authors" data-nav data-key="authors"><span class="d-ico">✍</span> Муаллифлар</a>
+      <a href="#/favorites" data-nav data-key="favorites"><span class="d-ico">🔖</span> Саҳифа белгилари</a>
+      <a href="#/reading" data-nav data-key="reading"><span class="d-ico">📖</span> Ўқилаётганлар</a>
     </nav>
-    <button id="btn-install" class="btn btn-primary drawer-install" style="display:none">📲 Иловани ўрнатиш</button>
-    <p id="ios-install-hint" class="drawer-hint" style="display:none">iPhone'да ўрнатиш: Safari'да «Поделиться» → «Бош ekranga qo'shish»</p>
+    <div class="side-foot">
+      <button id="btn-quick" class="side-quick"><span class="d-ico">⌘</span> Тезкор ўтиш <kbd>Ctrl K</kbd></button>
+      <a href="#/settings" data-nav data-key="settings"><span class="d-ico">⚙</span> Созламалар</a>
+      <button id="btn-install" class="btn btn-primary side-install" style="display:none">📲 Иловани ўрнатиш</button>
+      <p id="ios-install-hint" class="drawer-hint" style="display:none">iPhone: Safari → «Поделиться» → «Бош ekranga qo'shish»</p>
+    </div>
   </aside>
+  <div id="drawer-overlay" class="drawer-overlay"></div>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <button id="btn-menu" class="icon-btn btn-menu" aria-label="Меню">☰</button>
+        <a href="#/" class="brand" aria-label="Bosh sahifa">
+          <span class="brand-calligraphy">كتاب</span>
+          <span class="brand-name">Китоб</span>
+        </a>
+        <div class="header-search">
+          <input type="search" id="global-search" placeholder="Излаш… (Ctrl+K)" autocomplete="off">
+          <button id="header-mic" class="voice-btn" aria-label="Овозли қидирув" title="Овозли қидирув">🎤</button>
+        </div>
+        <div class="header-actions">
+          <button id="btn-import" class="icon-btn" title="Захиррадан тиклаш" aria-label="Импорт">⭳</button>
+          <button id="btn-export" class="icon-btn" title="Захиррага сақлаш" aria-label="Экспорт">⭱</button>
+          <button id="btn-theme" class="icon-btn" title="Мавзуни алмаштириш" aria-label="Мавзу">◐</button>
+          <button id="btn-add" class="btn btn-primary btn-add">+ Китоб</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app" class="container"></main>
+
+    <footer class="app-footer">
+      <div class="footer-ornament">۞</div>
+      <p>Китоб — шахсий кутубхонангиз. Барча маълумотлар фақат сизнинг қурилмангизда сақланади.</p>
+    </footer>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Пастки меню">
+    <a href="#/" data-nav data-key="home"><span class="bn-ico">☰</span><span class="bn-lbl">Феҳрист</span></a>
+    <a href="#/authors" data-nav data-key="authors"><span class="bn-ico">✍</span><span class="bn-lbl">Муаллиф</span></a>
+    <a href="#/favorites" data-nav data-key="favorites"><span class="bn-ico">🔖</span><span class="bn-lbl">Белги</span></a>
+    <a href="#/reading" data-nav data-key="reading"><span class="bn-ico">📖</span><span class="bn-lbl">Ўқиш</span></a>
+    <a href="#/settings" data-nav data-key="settings"><span class="bn-ico">⚙</span><span class="bn-lbl">Созлаш</span></a>
+  </nav>
 
   <div id="modal-root"></div>
   <div id="toast-root"></div>
