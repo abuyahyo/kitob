@@ -907,16 +907,10 @@
         <p><b>Китоб</b> — аккаунтсиз ишлайдиган очиқ кутубхона PWA иловаси. Ташриф буюрувчилар китобларни кўриб чиқиши, излаши ва ўқиши мумкин; каталогга китоб қўшиш фақат администратор ҳуқуқида. Рўйхатдан ўтиш шарт эмас: ўқиш, қидириш, хатчўп қўйиш ва белгилаш тўлиқ ишлайди.
       </div>
       <div class="settings-block">
-        <h3>Каталогни нашр этиш</h3>
-        <p>Кутубхонани ташриф буюрувчиларга кўрсатиш учун: 1) PDF файлларни репозиторийдаги <b>files/</b> папкасага жойланг; 2) китоб формасида «Файл ҳаволаси» майдонига <b>files/файл-номи.pdf</b> ёзинг; 3) шу тугма билан <b>books.json</b> ни юклаб олиб, репозиторийдаги <b>data/books.json</b> ни алмаштиринг. Сайтдаги барча ташриф буюрувчилар каталогни кўради ва китобларни ўқийди.</p>
-        <button class="btn btn-primary" id="s-publish">${ICO.up} Нашр учун каталог (books.json)</button>
-      </div>
-      <div class="settings-block">
         <h3>Илова ҳақида</h3>
         <p>Матн сифатини фарқлаш учун китобга «Таҳқиқланган матн» ёки «OCR (сканерланган)» белгисини беринг — OCR китобларда имловий ноаниқликлар бўлиши мумкин. Ўқувчида бир нечта китобни табларда очиб солиштириш мумкин.</p>
       </div>
     `;
-    document.getElementById('s-publish').addEventListener('click', exportPublish);
     const adminLogin = document.getElementById('s-admin-login');
     if (adminLogin) adminLogin.addEventListener('click', openAdminLogin);
     const adminLogout = document.getElementById('s-logout');
@@ -970,46 +964,6 @@
         if (!keep.has(p.pid)) await dbDelete('books', p.id);
       }
     } catch {}
-  }
-
-  async function exportPublish() {
-    if (!requireAdmin()) return;
-    const books = await dbGetAll('books');
-    const rows = [];
-    for (const b of books) {
-      let pid = b.pid;
-      if (!pid) {
-        pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        await dbPut('books', { ...b, pid }, { silent: true });
-      }
-      const row = {
-        pid,
-        title: b.title,
-        author: b.author || '',
-        year: b.year || '',
-        publisher: b.publisher || '',
-        muhaqqiq: b.muhaqqiq || '',
-        categoryId: b.categoryId || null,
-        description: b.description || '',
-        sources: b.sources || '',
-        textQuality: b.textQuality || null,
-        pages: b.pages || null,
-        status: b.status || 'unread',
-        addedAt: b.addedAt || Date.now(),
-        fileUrl: b.fileUrl || '',
-        fileName: b.fileName || '',
-      };
-      rows.push(row);
-    }
-    const data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: rows };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'books.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('Каталог файл юклаб олинди — репозиторийдаги data/books.json алмаштиринг');
   }
 
   async function exportData() {
