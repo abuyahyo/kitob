@@ -71,6 +71,25 @@ Saytga kirganda ilova `data/books.json` ni yuklab, kitoblarni mahalliy bazaga si
 
 Shaxsiy fayllar (muqova rasmlari, yuklab olingan PDF'lar) faqat brauzerda qoladi va katalogga kirmaydi — katalogda faqat havolalar saqlanadi.
 
+## Admin rejimi (kitob yuklash huquqi)
+
+Ochiq katalogga kitob qo'shish, tahrirlash, o'chirish, import/eksport va nashr etish faqat **admin** uchun ochiq. Mehmonlar saytdan faqat o'qish, qidirish va shaxsiy sevimlilar/holatlar bilan foydalanadi.
+
+- **Kirish**: Sozlamalar → «Бошқарув» → «Админ сифатида кириш» (yoki «+ Китоб» tugmasi)
+- **Standart parol**: `kitob-admin-2026` — birinchi kirishdan keyin albatta o'zgartiring
+- **Chiqish**: Sozlamalar → «Админ режимидан чиқиш»
+
+Parolni o'zgartirish:
+
+1. Yangi parolning SHA-256 hashini hisoblang:
+   ```bash
+   node -e "require('crypto').subtle.digest('SHA-256', Buffer.from('YANGI-PAROL')).then(b => console.log(Buffer.from(b).toString('hex')))"
+   ```
+   (Node 20+ da `crypto.subtle` global mavjud; eskicha: `node -e "console.log(require('crypto').createHash('sha256').update('YANGI-PAROL').digest('hex'))"`)
+2. `js/app.js` boshidagi `ADMIN_HASH` konstantasini yangi hash bilan almashtiring va repoga push qiling.
+
+Eslatma: bu klient tomonidagi cheklov — uni texnik foydalanuvchi chetlab o'tishi mumkin. Katalogga haqiqiy yozish huquqi baribir GitHub repozitoriyasiga yozish huquqidan (`write access`) keladi, u faqat egada bo'ladi.
+
 ## Ma'lumotlar xavfsizligi
 
 Kitoblar, fayllar va sozlamalar faqat qurilmaning brauzer xotirasida saqlanadi. Brauzer ma'lumotlarini tozalash ilova ma'lumotlarini o'chiradi — shuning uchun muntazam ravishda **Zaxirraga saqlash** funksiyasidan foydalaning.

@@ -4,6 +4,8 @@
   const DB_NAME = 'kitob-db';
   const DB_VERSION = 1;
 
+  const ADMIN_HASH = '8ae3c42362a18e45f8f5c99956ba624e11099a8ac7a6b89dbbbd13a745a7c264';
+
   const STATUS = {
     unread: 'Ўқилмаган',
     reading: 'Ўқилаётган',
@@ -154,6 +156,64 @@
   const $app = document.getElementById('app');
   const $modalRoot = document.getElementById('modal-root');
   const $toastRoot = document.getElementById('toast-root');
+
+  function isAdmin() {
+    return localStorage.getItem('kitob-admin') === '1';
+  }
+
+  function requireAdmin() {
+    if (isAdmin()) return true;
+    toast('Бу амал фақат администратор учун');
+    return false;
+  }
+
+  function updateAdminUi() {
+    const on = isAdmin();
+    ['btn-add', 'btn-import', 'btn-export'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = on ? '' : 'none';
+    });
+  }
+
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function openAdminLogin() {
+    const modal = openModal(`
+      <div class="confirm-box">
+        <h3>Админ режими</h3>
+        <p>Китоб қўшиш, таҳрирлаш ва каталогни нашр этиш учун админ паролини киритинг.</p>
+        <div class="field full">
+          <label>Админ пароли</label>
+          <input type="password" id="admin-pass" autocomplete="off">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="a-cancel">Бекор қилиш</button>
+          <button type="button" class="btn btn-primary" id="a-login">Кириш</button>
+        </div>
+      </div>`);
+    const pass = modal.querySelector('#admin-pass');
+    pass.focus();
+    const tryLogin = async () => {
+      const h = await sha256Hex(pass.value);
+      if (h === ADMIN_HASH) {
+        localStorage.setItem('kitob-admin', '1');
+        closeModal();
+        updateAdminUi();
+        toast('Админ режими ёқилди');
+        render();
+      } else {
+        toast('Парол нотўғри');
+        pass.value = '';
+        pass.focus();
+      }
+    };
+    modal.querySelector('#a-cancel').addEventListener('click', closeModal);
+    modal.querySelector('#a-login').addEventListener('click', tryLogin);
+    pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
+  }
 
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({
@@ -309,8 +369,8 @@
               </a>
             </div>`;
           }).join('')}</div>`
-        : emptyState(ICO.library, 'Кутубхона ҳозирча бўш', 'Менюдаги «+ Китоб қўшиш» тугмаси ёки Созламалардаги импорт орқали китоблар қўшинг',
-          '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>')}
+        : emptyState(ICO.library, 'Кутубхона ҳозирча бўш', 'Китоблар администратор томонидан каталогга қўшиб борилади — тез орада янги китоблар пайдо бўлади',
+          isAdmin() ? '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>' : '')}
       ${recentlyRead.length ? `
         <h2 class="section-title">Сўнгги ўқилганлар <span class="count-chip">${recentlyRead.length}</span></h2>
         <div class="book-grid">${recentlyRead.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>
@@ -599,8 +659,8 @@
             ${fileUrl ? `<a class="btn btn-soft" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>` : ''}
             <button class="btn btn-outline" id="btn-fav">${book.favorite ? ICO.star + ' Белгиланган' : ICO.starOff + ' Белгилаш'}</button>
             <button class="btn btn-outline" id="btn-share">${ICO.share} Улашиш</button>
-            <button class="btn btn-outline" id="btn-edit">${ICO.pen} Таҳрирлаш</button>
-            <button class="btn btn-danger" id="btn-del">${ICO.trash} Ўчириш</button>
+            ${isAdmin() ? `<button class="btn btn-outline" id="btn-edit">${ICO.pen} Таҳрирлаш</button>
+            <button class="btn btn-danger" id="btn-del">${ICO.trash} Ўчириш</button>` : ''}
           </div>
         </div>
       </div>
@@ -642,9 +702,11 @@
       }
     });
 
-    document.getElementById('btn-edit').addEventListener('click', () => openBookForm(book));
+    const btnEdit = document.getElementById('btn-edit');
+    if (btnEdit) btnEdit.addEventListener('click', () => openBookForm(book));
 
-    document.getElementById('btn-del').addEventListener('click', () => {
+    const btnDel = document.getElementById('btn-del');
+    if (btnDel) btnDel.addEventListener('click', () => {
       const modal = openModal(`
         <div class="confirm-box">
           <h3>Китобни очириш</h3>
@@ -679,6 +741,7 @@
   }
 
   async function openBookForm(existing) {
+    if (!requireAdmin()) return;
     const cats = await getCategories();
     const b = existing || { status: 'unread', favorite: false };
     const modal = openModal(`
@@ -806,9 +869,7 @@
   }
 
   function renderSettings() {
-    $app.innerHTML = `
-      <h1 class="page-title">${ICO.gear} Созламалар</h1>
-      <p class="page-sub">Иловани бошқариш ва захирра</p>
+    const adminTools = isAdmin() ? `
       <div class="settings-block">
         <h3>Захирага сақлаш</h3>
         <p>Барча китоблар маълумотлари JSON файлга экспорт қилинади. Сақланган файллар (PDF/EPUB) браузер хотирасида қолади.</p>
@@ -819,10 +880,26 @@
         <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
         <input type="file" id="s-import" accept=".json,application/json" style="display:none">
         <button class="btn btn-soft" id="s-import-btn">${ICO.down} Импорт қилиш</button>
-      </div>
+      </div>` : '';
+    const adminBlock = isAdmin() ? `
+      <div class="settings-block">
+        <h3>Бошқарув</h3>
+        <p>Админ режими фаол — китоб қўшиш, таҳрирлаш ва нашр асбоблари очиқ.</p>
+        <button class="btn btn-outline" id="s-logout">Админ режимидан чиқиш</button>
+      </div>` : `
+      <div class="settings-block">
+        <h3>Бошқарув</h3>
+        <p>Китоб қўшиш ва каталогни нашр этиш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
+        <button class="btn btn-primary" id="s-admin-login">${ICO.gear} Админ сифатида кириш</button>
+      </div>`;
+    $app.innerHTML = `
+      <h1 class="page-title">${ICO.gear} Созламалар</h1>
+      <p class="page-sub">Очиқ кутубхона созламалари</p>
+      ${adminBlock}
+      ${adminTools}
       <div class="settings-block">
         <h3>Махфийлик ва офлайн</h3>
-        <p><b>Китоб</b> — аккаунтсиз ишлайдиган очиқ кутубхона PWA иловаси. Межмонлар китобларни кўриб чиқиши, излаши ва ўқиши мумкин, эгаси эса мақул кўрган китобларни қўшиб боради. Рўйхатдан ўтиш шарт эмас: ўқиш, қидириш, хатчўп қўйиш ва белгилаш тўлиқ ишлайди.
+        <p><b>Китоб</b> — аккаунтсиз ишлайдиган очиқ кутубхона PWA иловаси. Ташриф буюрувчилар китобларни кўриб чиқиши, излаши ва ўқиши мумкин; каталогга китоб қўшиш фақат администратор ҳуқуқида. Рўйхатдан ўтиш шарт эмас: ўқиш, қидириш, хатчўп қўйиш ва белгилаш тўлиқ ишлайди.
       </div>
       <div class="settings-block">
         <h3>Каталогни нашр этиш</h3>
@@ -835,9 +912,21 @@
       </div>
     `;
     document.getElementById('s-publish').addEventListener('click', exportPublish);
-    document.getElementById('s-export').addEventListener('click', exportData);
-    document.getElementById('s-import-btn').addEventListener('click', () => document.getElementById('s-import').click());
-    document.getElementById('s-import').addEventListener('change', (e) => {
+    const adminLogin = document.getElementById('s-admin-login');
+    if (adminLogin) adminLogin.addEventListener('click', openAdminLogin);
+    const adminLogout = document.getElementById('s-logout');
+    if (adminLogout) adminLogout.addEventListener('click', () => {
+      localStorage.removeItem('kitob-admin');
+      updateAdminUi();
+      toast('Админ режими ўчирилди');
+      render();
+    });
+    const sExport = document.getElementById('s-export');
+    if (sExport) sExport.addEventListener('click', exportData);
+    const sImportBtn = document.getElementById('s-import-btn');
+    if (sImportBtn) sImportBtn.addEventListener('click', () => document.getElementById('s-import').click());
+    const sImport = document.getElementById('s-import');
+    if (sImport) sImport.addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (f) importData(f);
     });
@@ -879,6 +968,7 @@
   }
 
   async function exportPublish() {
+    if (!requireAdmin()) return;
     const books = await dbGetAll('books');
     const rows = [];
     for (const b of books) {
@@ -918,6 +1008,7 @@
   }
 
   async function exportData() {
+    if (!requireAdmin()) return;
     const books = await dbGetAll('books');
     const data = {
       app: 'kitob',
@@ -936,6 +1027,7 @@
   }
 
   async function importData(file) {
+    if (!requireAdmin()) return;
     try {
       const text = await file.text();
       const data = JSON.parse(text);
@@ -1277,6 +1369,7 @@
     initTheme();
     initDrawer();
     initInstall();
+    updateAdminUi();
 
     attachVoice(document.getElementById('header-mic'), document.getElementById('global-search'));
 
