@@ -472,7 +472,7 @@
     const authors = uniqueAuthors(allBooks);
 
     $app.innerHTML = `
-      <a href="#/" class="back-link">← Феҳрист</a>
+      <a href="#/" class="back-link">← Кутубхона</a>
       <h1 class="page-title">${esc(cat.name)}</h1>
       <p class="page-sub">${list.length} китоб</p>
       ${children.length ? `
@@ -664,7 +664,7 @@
     if (query) pushSearchHistory(query);
     const { list, catMap } = await renderList({ query });
     $app.innerHTML = `
-      <a href="#/" class="back-link">← Феҳрист</a>
+      <a href="#/" class="back-link">← Кутубхона</a>
       <h1 class="page-title">Излаш натижалари</h1>
       <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
       ${list.length
@@ -1182,7 +1182,7 @@
       const cats = await getCategories();
       const parents = cats.filter((c) => !c.parent);
       return [
-        { label: 'Феҳрист (бош саҳифа)', hash: '#/' },
+        { label: 'Кутубхона', hash: '#/' },
         { label: 'Муаллифлар', hash: '#/authors' },
         { label: 'Саҳифа белгилари', hash: '#/favorites' },
         { label: 'Созламалар', hash: '#/settings' },
