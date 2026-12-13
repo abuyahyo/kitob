@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v8';
+const CACHE_NAME = 'kitob-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './icons/icon.svg',
   './icons/icon-maskable.svg',
   './data/books.json',
+  './files/namuna-kitob.pdf',
 ];
 
 self.addEventListener('install', (event) => {

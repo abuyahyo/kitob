@@ -65,6 +65,8 @@ Saytdagi katalog repozitoriydagi `data/books.json` faylidan keladi. Kitob qo'shi
 3. **Katalog eksportini oling** — Sozlamalar → «Catalogni nashr etish» → tugma bosilganda `books.json` yuklab olinadi
 4. **Repoga joylang** — yuklab olingan faylni `data/books.json` o'rniga qo'ying va repoga push qiling
 
+Hozirda katalogda ilovani sinab ko‘rish uchun bitta **namuna kitob** (`files/namuna-kitob.pdf`) turadi — uni `data/books.json` ro‘yxatidan olib tashlash orqali katalogdan yo‘q qilish mumkin.
+
 Saytga kirganda ilova `data/books.json` ni yuklab, kitoblarni mahalliy bazaga sinxronlaydi (`pid` orqali); mehmonlarning sevimlilar, o'qish holati va sahifa qaydlari saqlanib qoladi. Katalogdan olib tashlangan kitoblar avtomatik yo'qoladi.
 
 Shaxsiy fayllar (muqova rasmlari, yuklab olingan PDF'lar) faqat brauzerda qoladi va katalogga kirmaydi — katalogda faqat havolalar saqlanadi.

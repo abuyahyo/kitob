@@ -1,5 +1,24 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "books": []
+  "exportedAt": "2026-12-13T12:14:09+00:00",
+  "books": [
+    {
+      "pid": "demo-namuna-0001",
+      "title": "Намуна китоб (демо)",
+      "author": "Китоб жамоаси",
+      "year": "2025",
+      "publisher": "",
+      "muhaqqiq": "",
+      "categoryId": "quran",
+      "description": "Иловани синаб кўриш учун қўшилган кичик намуна нусха — ўқиш режими, фокус режим ва саҳифалар орасида сўришни текшириш мумкин. Эгаси уни data/books.json дан олиб ташлаши мумкин.",
+      "sources": "",
+      "textQuality": "verified",
+      "pages": 2,
+      "status": "unread",
+      "addedAt": 1700000000000,
+      "fileUrl": "files/namuna-kitob.pdf",
+      "fileName": "namuna-kitob.pdf"
+    }
+  ]
 }

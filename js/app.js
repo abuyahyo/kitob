@@ -758,12 +758,12 @@
       <h1 class="page-title">⚙️ Созламалар</h1>
       <p class="page-sub">Иловани бошқариш ва захирра</p>
       <div class="settings-block">
-        <h3>Захиррага сақлаш</h3>
+        <h3>Захирага сақлаш</h3>
         <p>Барча китоблар маълумотлари JSON файлга экспорт қилинади. Сақланган файллар (PDF/EPUB) браузер хотирасида қолади.</p>
         <button class="btn btn-primary" id="s-export">⭱ Экспорт қилиш</button>
       </div>
       <div class="settings-block">
-        <h3>Захиррадан тиклаш</h3>
+        <h3>Захирадан тиклаш</h3>
         <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
         <input type="file" id="s-import" accept=".json,application/json" style="display:none">
         <button class="btn btn-soft" id="s-import-btn">⭳ Импорт қилиш</button>
@@ -878,7 +878,7 @@
     a.download = `kitob-zaxira-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast('Захирра юклаб олинди');
+    toast('Захира юклаб олинди');
   }
 
   async function importData(file) {
