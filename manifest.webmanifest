@@ -4,6 +4,7 @@
   "description": "Очиқ китоб кутубхонаси: туркумлар бўйича кўриш, излаш ва офлайн ўқиш",
   "lang": "uz-Cyrl",
   "dir": "ltr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
