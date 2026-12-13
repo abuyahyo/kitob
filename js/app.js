@@ -1005,6 +1005,10 @@
           rec.status = existing.status || rec.status || 'unread';
           rec.currentPage = existing.currentPage || 0;
           rec.lastOpenedAt = existing.lastOpenedAt;
+          if (existing.file) rec.file = existing.file;
+          if (existing.cover) rec.cover = existing.cover;
+          rec.addedAt = existing.addedAt || rec.addedAt || Date.now();
+          rec.updatedAt = existing.updatedAt || rec.updatedAt;
         } else {
           delete rec.id;
           rec.addedAt = item.addedAt || Date.now();
