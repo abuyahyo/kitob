@@ -207,7 +207,7 @@
     const modal = openModal(`
       <div class="confirm-box">
         <h3>Админ режими</h3>
-        <p>Китоб қўшиш, таҳрирлаш ва каталогни нашр этиш учун админ паролини киритинг.</p>
+        <p>Китоб қўшиш ва таҳрирлаш учун админ паролини киритинг.</p>
         <div class="field full">
           <label>Админ пароли</label>
           <input type="password" id="admin-pass" autocomplete="off">
@@ -293,6 +293,10 @@
   function coverHtml(book, cls) {
     if (book.cover) {
       return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(book.title)}">`;
+    }
+    const coverUrl = safeUrl(book.coverUrl);
+    if (coverUrl) {
+      return `<img src="${esc(coverUrl)}" alt="${esc(book.title)}" loading="lazy">`;
     }
     return `<div class="no-cover">${esc(book.title)}</div>`;
   }
@@ -995,12 +999,12 @@
     const adminBlock = isAdmin() ? `
       <div class="settings-block">
         <h3>Бошқарув</h3>
-        <p>Админ режими фаол — китоб қўшиш, таҳрирлаш ва нашр асбоблари очиқ.</p>
+        <p>Админ режими фаол — китоб қўшиш ва таҳрирлаш асбоблари очиқ.</p>
         <button class="btn btn-outline" id="s-logout">Админ режимидан чиқиш</button>
       </div>` : `
       <div class="settings-block">
         <h3>Бошқарув</h3>
-        <p>Китоб қўшиш ва каталогни нашр этиш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
+        <p>Китоб қўшиш ва таҳрирлаш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
         <button class="btn btn-primary" id="s-admin-login">${ICO.gear} Админ сифатида кириш</button>
       </div>`;
     $app.innerHTML = `
