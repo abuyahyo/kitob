@@ -818,9 +818,6 @@ body.focus-mode .reader-frame { height: calc(100vh - 90px); }
 @media (min-width: 901px) {
   .sidebar { transform: none; }
   .app-shell { margin-left: var(--sidebar-w); }
-}
-
-@media (min-width: 900px) {
   .app-header .brand { display: none; }
 }
 

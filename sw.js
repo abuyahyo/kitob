@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v10';
+const CACHE_NAME = 'kitob-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,11 @@ const ASSETS = [
   './js/app.js',
   './icons/icon.svg',
   './icons/icon-maskable.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
   './data/books.json',
-  './files/namuna-kitob.pdf',
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,6 +37,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
+          if (!res || !res.ok || res.type !== 'basic') return res;
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put('./', copy));
           return res;
@@ -48,6 +52,7 @@ self.addEventListener('fetch', (event) => {
       caches.match(req).then((cached) => {
         const fetched = fetch(req)
           .then((res) => {
+            if (!res || !res.ok || res.type !== 'basic') return res;
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
             return res;
@@ -65,6 +70,7 @@ self.addEventListener('fetch', (event) => {
         (cached) =>
           cached ||
           fetch(req).then((res) => {
+            if (!res || !res.ok) return res;
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
             return res;
