@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v11';
+const CACHE_NAME = 'kitob-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,6 @@ const ASSETS = [
   './css/styles.css',
   './js/app.js',
   './icons/icon.svg',
-  './icons/icon-maskable.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',

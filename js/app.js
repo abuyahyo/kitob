@@ -97,7 +97,7 @@
 
   function safeUrl(u) {
     if (!u) return null;
-    const v = String(u).trim();
+    const v = String(u).replace(/[\u0000-\u001f\u007f]/g, '').trim();
     if (!v) return null;
     if (/^(https?:)?\/\//i.test(v)) return v;
     if (/^[a-z][a-z0-9+.\-]*:/i.test(v)) return null;
@@ -379,7 +379,7 @@
           <span class="row-author">${esc(book.author || '')}</span>
           <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
         </a>
-        ${dl ? `<a class="row-dl" href="${dl}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
+        ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
         <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? '★' : '☆'}</button>
       </div>`;
   }
@@ -540,7 +540,7 @@
       : safeUrl(book.fileUrl);
 
     $app.innerHTML = `
-      <a href="#/" class="back-link">← Орқага</a>
+      <a href="${routeHistory.length > 1 ? esc(routeHistory[routeHistory.length - 2]) : '#'}" class="back-link">← Орқага</a>
       <div class="detail-card">
         <div>
           <div class="detail-cover">${coverHtml(book)}</div>
@@ -571,11 +571,11 @@
             </div>` : ''}
           <div class="detail-actions">
             ${fileUrl ? `<a class="btn btn-primary" href="#/read/${book.id}">📖 Ўқиш</a>` : ''}
-            ${fileUrl ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>` : ''}
+            ${fileUrl ? `<a class="btn btn-soft" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>` : ''}
             <button class="btn btn-outline" id="btn-fav">${book.favorite ? '★ Белгиланган' : '☆ Белгилаш'}</button>
             <button class="btn btn-outline" id="btn-share">↗ Улашиш</button>
             <button class="btn btn-outline" id="btn-edit">✎ Таҳрирлаш</button>
-            <button class="btn btn-danger" id="btn-del">🗑 Үчириш</button>
+            <button class="btn btn-danger" id="btn-del">🗑 Ўчириш</button>
           </div>
         </div>
       </div>
@@ -623,10 +623,10 @@
       const modal = openModal(`
         <div class="confirm-box">
           <h3>Китобни очириш</h3>
-          <p>«${esc(book.title)}» китобини чиндан ҳам очирасизми? Бу амални қайтариб бўлмайди.</p>
+          <p>«${esc(book.title)}» китобини чиндан ҳам ўчирасизми? Бу амални қайтариб бўлмайди.</p>
           <div class="modal-actions">
             <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
-            <button class="btn btn-danger" id="c-del">Үчириш</button>
+            <button class="btn btn-danger" id="c-del">Ўчириш</button>
           </div>
         </div>`);
       modal.querySelector('#c-cancel').addEventListener('click', closeModal);
@@ -965,14 +965,14 @@
             </div>` : ''}
           <div class="reader-tools">
             <button class="btn btn-outline" id="btn-focus">${ICO.focus} Диққат режими</button>
-            <a class="btn btn-soft" href="${url}" target="_blank" rel="noopener">↗ Янги ойнада очиш</a>
-            <a class="btn btn-soft" href="${url}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>
+            <a class="btn btn-soft" href="${esc(url)}" target="_blank" rel="noopener">↗ Янги ойнада очиш</a>
+            <a class="btn btn-soft" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>
             <span class="reader-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</span>
           </div>
           ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
             ? emptyState('📘', 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
-              `<a class="btn btn-primary" href="${url}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-            : `<iframe class="reader-frame" src="${url}" title="${esc(book.title)}"></iframe>`}
+              `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
+            : `<iframe class="reader-frame" src="${esc(url)}" title="${esc(book.title)}"></iframe>`}
         </div>
       `;
 
@@ -992,9 +992,15 @@
     }
   }
 
+  let routeHistory = [];
+
   async function render() {
     revokeUrls();
     const hash = location.hash || '#/';
+    if (routeHistory[routeHistory.length - 1] !== hash) {
+      routeHistory.push(hash);
+      if (routeHistory.length > 20) routeHistory = routeHistory.slice(-20);
+    }
     state.route = hash;
     syncNavActive();
 
