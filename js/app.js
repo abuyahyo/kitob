@@ -641,12 +641,21 @@
       $app.innerHTML = `
         <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
         <div class="reader-wrap">
+          <div class="reader-tools">
+            <button class="btn btn-outline" id="btn-focus">⛶ Диққат режими</button>
+            <a class="btn btn-soft" href="${url}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>
+          </div>
           ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
             ? emptyState('📘', 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
               `<a class="btn btn-primary" href="${url}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>`)
             : `<iframe class="reader-frame" src="${url}" title="${esc(book.title)}"></iframe>`}
         </div>
       `;
+
+      document.getElementById('btn-focus').addEventListener('click', (e) => {
+        const on = document.body.classList.toggle('focus-mode');
+        e.target.textContent = on ? '✕ Режимдан чиқиш' : '⛶ Диққат режими';
+      });
     });
   }
 
@@ -674,10 +683,38 @@
     else await renderHome();
   }
 
+  function attachVoice(btn, input) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { btn.style.display = 'none'; return; }
+    let rec = null;
+    btn.addEventListener('click', () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR();
+      rec.lang = 'uz-UZ';
+      rec.interimResults = false;
+      btn.classList.add('listening');
+      rec.onresult = (e) => {
+        input.value = e.results[0][0].transcript;
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      };
+      rec.onend = () => { btn.classList.remove('listening'); rec = null; };
+      rec.onerror = () => {
+        btn.classList.remove('listening');
+        rec = null;
+        toast('Овозни эшитиб бўлмади — мижроз рухсатини текширинг');
+      };
+      try { rec.start(); } catch { btn.classList.remove('listening'); rec = null; }
+    });
+  }
+
   function openQuickSearch() {
     const modal = openModal(`
       <div class="quick-search">
-        <input id="qs-input" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
+        <div class="qs-row">
+          <input id="qs-input" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
+          <button id="qs-mic" class="qs-mic" type="button" aria-label="Овозли қидирув">🎤</button>
+        </div>
         <div id="qs-results" class="qs-results"></div>
         <div class="qs-hint">Enter — излаш · Esc — ёпиш</div>
       </div>
@@ -685,6 +722,7 @@
     const input = modal.querySelector('#qs-input');
     const results = modal.querySelector('#qs-results');
     input.focus();
+    attachVoice(modal.querySelector('#qs-mic'), input);
     let timer = null;
 
     const run = async () => {
@@ -727,8 +765,93 @@
     document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
   }
 
+  function initDrawer() {
+    const drawer = document.getElementById('drawer');
+    const overlay = document.getElementById('drawer-overlay');
+    const open = () => {
+      drawer.classList.add('open');
+      overlay.classList.add('open');
+      drawer.querySelectorAll('[data-drawer-link]').forEach((a) => {
+        a.classList.toggle('active', a.getAttribute('href') === (location.hash || '#/'));
+      });
+    };
+    const close = () => {
+      drawer.classList.remove('open');
+      overlay.classList.remove('open');
+    };
+    document.getElementById('btn-menu').addEventListener('click', open);
+    document.getElementById('btn-drawer-close').addEventListener('click', close);
+    overlay.addEventListener('click', close);
+    drawer.querySelectorAll('[data-drawer-link]').forEach((a) => a.addEventListener('click', close));
+  }
+
+  function initInstall() {
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const drawerBtn = document.getElementById('btn-install');
+    const iosHint = document.getElementById('ios-install-hint');
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    let deferredPrompt = null;
+
+    const showBanner = (text) => {
+      if (localStorage.getItem('kitob-install-dismissed') === '1') return;
+      const banner = document.createElement('div');
+      banner.className = 'install-banner';
+      banner.innerHTML = `
+        <div class="ib-text"><b>Китоб</b><br>${text}</div>
+        <button class="btn btn-primary" id="ib-install">Ўрнатиш</button>
+        <button class="icon-btn" id="ib-close" style="background:var(--surface-2);color:var(--text)">✕</button>
+      `;
+      document.body.appendChild(banner);
+      banner.querySelector('#ib-install').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') toast('Илова ўрнатилди');
+          deferredPrompt = null;
+        } else {
+          toast(iosHint.textContent);
+        }
+        banner.remove();
+      });
+      banner.querySelector('#ib-close').addEventListener('click', () => {
+        localStorage.setItem('kitob-install-dismissed', '1');
+        banner.remove();
+      });
+    };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone()) {
+        drawerBtn.style.display = 'block';
+        setTimeout(() => showBanner('Кутубхонани телефонга оддий иловарсдек ўрнатиб, интернетсиз ўқинг'), 3000);
+      }
+    });
+
+    drawerBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') toast('Илова ўрнатилди');
+        deferredPrompt = null;
+        drawerBtn.style.display = 'none';
+      }
+    });
+
+    if (isStandalone()) {
+      drawerBtn.style.display = 'none';
+    } else if (isIos) {
+      iosHint.style.display = 'block';
+      setTimeout(() => showBanner('Safari\'да «Поделиться» → «Бош ekranga qo\'shish» орқали ўрнатилади'), 3000);
+    }
+  }
+
   function init() {
     initTheme();
+    initDrawer();
+    initInstall();
+
+    attachVoice(document.getElementById('header-mic'), document.getElementById('global-search'));
 
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
