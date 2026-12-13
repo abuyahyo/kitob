@@ -912,7 +912,7 @@
     modal.querySelector('#book-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        await saveBookForm(e, existing);
+        await saveBookForm(e, existing, b);
       } catch (err) {
         console.error('Kitob saqlashda xatolik:', err);
         if (err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
@@ -924,7 +924,7 @@
     });
   }
 
-  async function saveBookForm(e, existing) {
+  async function saveBookForm(e, existing, b) {
       const fd = new FormData(e.target);
       const rec = { ...b };
       rec.title = fd.get('title').trim();
