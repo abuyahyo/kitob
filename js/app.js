@@ -294,9 +294,12 @@
       </a>`;
   }
 
+  const ORN_STAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/><path d="M12 7.5 13.4 12 12 16.5 10.6 12Z"/></svg>';
+
   function emptyState(icon, title, text, actionHtml) {
     return `
       <div class="empty-state">
+        <div class="empty-orn">${ORN_STAR}</div>
         <div class="big">${icon}</div>
         <h3>${esc(title)}</h3>
         <p>${esc(text)}</p>
@@ -334,7 +337,9 @@
 
     $app.innerHTML = `
       <section class="hero">
+        <p class="hero-overline">Шахсий кутубхона</p>
         <h1 class="hero-title">كتاب</h1>
+        <svg class="hero-flourish" width="120" height="12" viewBox="0 0 120 12" fill="none" aria-hidden="true"><path d="M3 8c22-6 46-6 62-2 14 3 30 3 52-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <p class="hero-name">КИТОБ</p>
         <p class="hero-sub">Очиқ кутубхона — китобларни туркумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг</p>
         <div class="hero-search">

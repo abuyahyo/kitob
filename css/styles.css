@@ -55,6 +55,22 @@
 
 * { box-sizing: border-box; }
 
+:root {
+  --pattern-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%230d5b46' stroke-width='1' stroke-opacity='0.05'%3E%3Cpath d='M36 4 44 28 68 36 44 44 36 68 28 44 4 36 28 28Z'/%3E%3Ccircle cx='36' cy='36' r='5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+::selection { background: var(--primary-soft); color: var(--primary-deep); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+html { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
 html, body {
   margin: 0;
   padding: 0;
@@ -251,8 +267,13 @@ img { max-width: 100%; }
   text-align: center;
   padding: 40px 24px 30px;
   margin-bottom: 32px;
+  background-image: var(--pattern-star);
+  animation: rise .4s ease both;
 }
-.hero-title { font-family: var(--font-ar); font-size: 3rem; margin: 0 0 4px; color: var(--primary); line-height: 1.2; }
+.hero-overline { font-family: var(--font-head); font-size: .7rem; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; font-weight: 600; }
+.hero-title { font-family: var(--font-ar); font-size: 3rem; margin: 0; color: var(--primary); line-height: 1.2; }
+.hero-flourish { display: block; margin: 8px auto 12px; color: var(--accent); }
+.hero-flourish path { stroke-dasharray: 130; stroke-dashoffset: 130; animation: draw .9s ease forwards .3s; }
 .hero-name { font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; letter-spacing: 3px; margin: 0 0 8px; color: var(--ink); }
 .hero-sub { color: var(--text-soft); font-size: .97rem; margin: 0 auto 22px; max-width: 480px; }
 .hero-search { position: relative; max-width: 560px; margin: 0 auto; }
@@ -285,11 +306,13 @@ img { max-width: 100%; }
 }
 .section-title::before {
   content: "";
-  width: 22px;
-  height: 3px;
+  width: 9px;
+  height: 9px;
   border-radius: 2px;
   background: var(--accent);
+  transform: rotate(45deg);
   display: inline-block;
+  flex: none;
 }
 .section-title .count-chip {
   font-size: .76rem;
@@ -507,7 +530,10 @@ img { max-width: 100%; }
   background: var(--surface);
   border: 1px dashed var(--border);
   border-radius: 12px;
+  background-image: var(--pattern-star);
 }
+.empty-orn { color: var(--accent); opacity: .55; margin-bottom: 12px; }
+.empty-orn svg { animation: rise .4s ease both; }
 .empty-state .big { margin-bottom: 10px; color: var(--text-soft); }
 .empty-state .big .svg-ico { width: 34px; height: 34px; }
 .empty-state h3 { font-family: var(--font-head); color: var(--ink); margin: 0 0 6px; }
@@ -859,6 +885,18 @@ img { max-width: 100%; }
 }
 .footer-ornament { font-size: 1.4rem; color: var(--accent); margin-bottom: 6px; }
 .app-footer p { font-size: .85rem; margin: 0; }
+.footer-colophon { font-style: italic; font-size: .8rem !important; color: var(--accent); margin-top: 6px !important; opacity: .9; }
+
+.sec-card, .book-card, .recent-item, .list-row { animation: rise .35s ease both; }
+.sec-card:nth-child(2), .book-card:nth-child(2), .recent-item:nth-child(2), .list-row:nth-child(2) { animation-delay: .04s; }
+.sec-card:nth-child(3), .book-card:nth-child(3), .recent-item:nth-child(3), .list-row:nth-child(3) { animation-delay: .08s; }
+.sec-card:nth-child(4), .book-card:nth-child(4), .recent-item:nth-child(4), .list-row:nth-child(4) { animation-delay: .12s; }
+.sec-card:nth-child(5), .book-card:nth-child(5), .recent-item:nth-child(5), .list-row:nth-child(5) { animation-delay: .16s; }
+.sec-card:nth-child(n+6), .book-card:nth-child(n+6), .recent-item:nth-child(n+6), .list-row:nth-child(n+6) { animation-delay: .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 .bottom-nav { display: none; }
 
