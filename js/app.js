@@ -743,6 +743,8 @@
             ${book.textQuality ? `<span class="meta-chip">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
             <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
             ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
+            ${(book.file || book.fileUrl) ? `<span class="meta-chip">Формат: <b>${formatLabel(book)}</b></span>` : ''}
+            ${sizeLabel((book.file && book.file.size) || book.fileSize) ? `<span class="meta-chip">Ҳажм: <b>${sizeLabel((book.file && book.file.size) || book.fileSize)}</b></span>` : ''}
           </div>
           ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
           ${book.sources ? `
@@ -750,15 +752,20 @@
               <h4>Манбалар</h4>
               <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
             </div>` : ''}
-          <div class="detail-actions">
-            ${fileUrl ? `<a class="btn btn-primary" href="#/read/${book.id}">${ICO.bookOpen} Ўқиш</a>` : ''}
-            ${fileUrl ? `<a class="btn btn-soft" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>` : ''}
-            <button class="btn btn-outline" id="btn-fav">${book.favorite ? ICO.star + ' Белгиланган' : ICO.starOff + ' Белгилаш'}</button>
-            <button class="btn btn-outline" id="btn-share">${ICO.share} Улашиш</button>
-            ${isAdmin() ? `<button class="btn btn-outline" id="btn-edit">${ICO.pen} Таҳрирлаш</button>
-            <button class="btn btn-danger" id="btn-del">${ICO.trash} Ўчириш</button>` : ''}
-          </div>
+
         </div>
+      </div>
+      <div class="detail-spacer"></div>
+      <div class="reader-bar detail-bar">
+        ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.bookOpen} <span>Ўқиш</span></a>
+        <span class="rb-sep"></span>` : ''}
+        ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
+        <span class="rb-sep"></span>` : ''}
+        <button class="rbtn" id="btn-fav">${book.favorite ? ICO.star + ' <span>Белгиланган</span>' : ICO.starOff + ' <span>Белгилаш</span>'}</button>
+        <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
+        ${isAdmin() ? `<span class="rb-sep"></span>
+        <button class="rbtn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
+        <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>` : ''}
       </div>
     `;
 
