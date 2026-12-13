@@ -11,12 +11,13 @@
       "publisher": "",
       "muhaqqiq": "",
       "categoryId": "quran",
-      "description": "Иловани синаб кўриш учун қўшилган кичик намуна нусха — ўқиш режими, фокус режим ва саҳифалар орасида сўришни текшириш мумкин. Эгаси уни data/books.json дан олиб ташлаши мумкин.",
+      "description": "Иловани синаб кўриш учун қўшилган кичик намуна нусха — ўқиш режими, фокус режим ва саҳифалар орасида суришни текшириш мумкин. Эгаси уни data/books.json дан олиб ташлаши мумкин.",
       "sources": "",
       "textQuality": "verified",
       "pages": 2,
       "status": "unread",
       "addedAt": 1700000000000,
+      "fileSize": 1592,
       "fileUrl": "files/namuna-kitob.pdf",
       "fileName": "namuna-kitob.pdf"
     }

@@ -465,6 +465,7 @@
       <div class="book-row">
         <a class="row-main" href="#/book/${book.id}">
           <span class="row-format">${formatLabel(book)}</span>
+          ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
           ${book.file ? '<span class="row-off">офлайн</span>' : ''}
           <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
           <span class="row-author">${esc(book.author || '')}</span>
