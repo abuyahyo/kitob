@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v23';
+const CACHE_NAME = 'kitob-v24';
 const ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          if (!res || !res.ok || res.type !== 'basic') return res;
+          if (!res || res.status !== 200 || res.type !== 'basic') return res;
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put('./', copy));
           return res;
@@ -47,11 +47,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin === location.origin) {
+    if (req.headers.has('range')) return;
     event.respondWith(
       caches.match(req).then((cached) => {
         const fetched = fetch(req)
           .then((res) => {
-            if (!res || !res.ok || res.type !== 'basic') return res;
+            if (!res || res.status !== 200 || res.type !== 'basic') return res;
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
             return res;
