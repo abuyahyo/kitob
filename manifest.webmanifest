@@ -1,0 +1,27 @@
+{
+  "name": "Kitob — Shaxsiy kutubxona",
+  "short_name": "Kitob",
+  "description": "Shaxsiy kitoblaringizni turkumlar bo'yicha jamlash, izlash va o'qish ilovasi",
+  "lang": "uz",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f4ef",
+  "theme_color": "#0e5c46",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
