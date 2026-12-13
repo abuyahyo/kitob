@@ -235,7 +235,7 @@
       <section class="hero">
         <h1 class="hero-title">كتاب</h1>
         <p class="hero-name">КИТОБ</p>
-        <p class="hero-sub">Шaxсий кутубхонангиз — китобларингизни турқумлар бўйича жойлаб боринг, изланг ва ўқинг</p>
+        <p class="hero-sub">Очиқ кутубхона — китобларни турқумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг</p>
         <div class="hero-divider"></div>
         <div class="hero-stats">
           <div class="hero-stat"><div class="num">${stats.books}</div><div class="lbl">китоб</div></div>
@@ -270,7 +270,7 @@
               </a>
             </div>`;
           }).join('')}</div>`
-        : emptyState('۞', 'Кутубхона ҳозирча бўш', 'Биринчи китобингизни қўшиш учун «+ Китоб қўшиш» тугмасини босинг',
+        : emptyState('۞', 'Кутубхона ҳозирча бўш', 'Менюдаги «+ Китоб қўшиш» тугмаси ёки Созламалардаги импорт орқали китоблар қўшинг',
           '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>')}
       ${recentlyRead.length ? `
         <h2 class="section-title">Сўнгги ўқилганлар <span class="count-chip">${recentlyRead.length}</span></h2>
@@ -338,7 +338,7 @@
 
   function formatLabel(book) {
     if ((book.fileType || '').includes('epub') || (book.fileName || '').endsWith('.epub')) return 'EPUB';
-    if (book.file) return 'PDF';
+    if (book.file || book.fileUrl) return 'PDF';
     return '—';
   }
 
@@ -508,7 +508,9 @@
     const book = await dbGet('books', Number(id));
     if (!book) { location.hash = '#/'; return; }
     const cat = await getCategory(book.categoryId);
-    const fileUrl = book.file ? trackUrl(URL.createObjectURL(book.file)) : null;
+    const fileUrl = book.file
+      ? trackUrl(URL.createObjectURL(book.file))
+      : (book.fileUrl || null);
 
     $app.innerHTML = `
       <a href="javascript:history.back()" class="back-link">← Орқага</a>
@@ -541,8 +543,8 @@
               <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
             </div>` : ''}
           <div class="detail-actions">
-            ${book.file ? `<a class="btn btn-primary" href="${fileUrl}" target="_blank" rel="noopener">📖 Ўқиш</a>` : ''}
-            ${book.file ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>` : ''}
+            ${fileUrl ? `<a class="btn btn-primary" href="${fileUrl}" target="_blank" rel="noopener">📖 Ўқиш</a>` : ''}
+            ${fileUrl ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>` : ''}
             <button class="btn btn-outline" id="btn-fav">${book.favorite ? '★ Белгиланган' : '☆ Белгилаш'}</button>
             <button class="btn btn-outline" id="btn-share">↗ Улашиш</button>
             <button class="btn btn-outline" id="btn-edit">✎ Таҳрирлаш</button>
@@ -695,6 +697,10 @@
             <label>Китоб файли (PDF / EPUB)</label>
             <input name="file" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip">
           </div>
+          <div class="field full">
+            <label>Файл ҳаволаси (URL) — нашр этилган каталог учун</label>
+            <input name="fileUrl" value="${esc(b.fileUrl || '')}" placeholder="masalan: files/kitob.pdf yoki https://…">
+          </div>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-outline" id="bf-cancel">Бекор қилиш</button>
@@ -721,7 +727,9 @@
       rec.description = fd.get('description').trim();
       rec.sources = fd.get('sources').trim();
       rec.textQuality = fd.get('textQuality') || null;
+      rec.fileUrl = fd.get('fileUrl').trim();
       rec.updatedAt = Date.now();
+      if (!existing && !rec.pid) rec.pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
       const coverFile = fd.get('cover');
       if (coverFile && coverFile.size) rec.cover = coverFile;
@@ -762,19 +770,97 @@
       </div>
       <div class="settings-block">
         <h3>Махфийлик ва офлайн</h3>
-        <p><b>Китоб</b> — аккаунтсиз ишлайдиган шахсий кутубхона PWA иловаси. Рўйхатдан ўтиш шарт эмас: ўқиш, қидириш, хатчўп қўйиш ва белгилаш тўлиқ ишлайди. Барча маълумотлар — китоблар, файдалар, қайдлар — фақат сизнинг браузерингиз хотирасида (IndexedDB) сақланади ва серверга узатилмайди. Бошқа қурилмага кўчириш учун юқоридаги экспорт/импортдан фойдаланинг.</p>
+        <p><b>Китоб</b> — аккаунтсиз ишлайдиган очиқ кутубхона PWA иловаси. Межмонлар китобларни кўриб чиқиши, излаши ва ўқиши мумкин, эгаси эса мақул кўрган китобларни қўшиб боради. Рўйхатдан ўтиш шарт эмас: ўқиш, қидириш, хатчўп қўйиш ва белгилаш тўлиқ ишлайди.
+      </div>
+      <div class="settings-block">
+        <h3>Каталогни нашр этиш</h3>
+        <p>Кутубхонани ташриф буюрувчиларга кўрсатиш учун: 1) PDF файлларни репозиторийдаги <b>files/</b> папкасага жойланг; 2) китоб формасида «Файл ҳаволаси» майдонига <b>files/файл-номи.pdf</b> ёзинг; 3) шу тугма билан <b>books.json</b> ни юклаб олиб, репозиторийдаги <b>data/books.json</b> ни алмаштиринг. Сайтдаги барча ташриф буюрувчилар каталогни кўради ва китобларни ўқийди.</p>
+        <button class="btn btn-primary" id="s-publish">📦 Нашр учун каталог (books.json)</button>
       </div>
       <div class="settings-block">
         <h3>Илова ҳақида</h3>
         <p>Матн сифатини фарқлаш учун китобга «Таҳқиқланган матн» ёки «OCR (сканерланган)» белгисини беринг — OCR китобларда имловий ноаниқликлар бўлиши мумкин. Ўқувчида бир нечта китобни табларда очиб солиштириш мумкин.</p>
       </div>
     `;
+    document.getElementById('s-publish').addEventListener('click', exportPublish);
     document.getElementById('s-export').addEventListener('click', exportData);
     document.getElementById('s-import-btn').addEventListener('click', () => document.getElementById('s-import').click());
     document.getElementById('s-import').addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (f) importData(f);
     });
+  }
+
+  async function syncPublishedCatalog() {
+    try {
+      const res = await fetch('data/books.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.app !== 'kitob-catalog' || !Array.isArray(data.books)) return;
+      const all = await dbGetAll('books');
+      const published = all.filter((b) => b.published);
+      const byPid = new Map(published.map((b) => [b.pid, b]));
+      const keep = new Set();
+      for (const item of data.books) {
+        if (!item.pid) continue;
+        keep.add(item.pid);
+        const existing = byPid.get(item.pid);
+        const rec = { ...item, published: true };
+        if (existing) {
+          rec.id = existing.id;
+          rec.favorite = existing.favorite || false;
+          rec.status = existing.status || rec.status || 'unread';
+          rec.currentPage = existing.currentPage || 0;
+          rec.lastOpenedAt = existing.lastOpenedAt;
+        } else {
+          delete rec.id;
+          rec.addedAt = item.addedAt || Date.now();
+          rec.favorite = false;
+          rec.status = rec.status || 'unread';
+        }
+        await dbPut('books', rec);
+      }
+      for (const p of published) {
+        if (!keep.has(p.pid)) await dbDelete('books', p.id);
+      }
+    } catch {}
+  }
+
+  async function exportPublish() {
+    const books = await dbGetAll('books');
+    const rows = books.map((b) => {
+      let pid = b.pid;
+      if (!pid) {
+        pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        dbPut('books', { ...b, pid });
+      }
+      return {
+        pid,
+        title: b.title,
+        author: b.author || '',
+        year: b.year || '',
+        publisher: b.publisher || '',
+        muhaqqiq: b.muhaqqiq || '',
+        categoryId: b.categoryId || null,
+        description: b.description || '',
+        sources: b.sources || '',
+        textQuality: b.textQuality || null,
+        pages: b.pages || null,
+        status: b.status || 'unread',
+        addedAt: b.addedAt || Date.now(),
+        fileUrl: b.fileUrl || '',
+        fileName: b.fileName || '',
+      };
+    });
+    const data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: rows };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'books.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Каталог файл юклаб олинди — репозиторийдаги data/books.json алмаштиринг');
   }
 
   async function exportData() {
@@ -835,7 +921,8 @@
     if (readerTabs.length > 6) readerTabs = readerTabs.slice(-6);
 
     {
-      const url = trackUrl(URL.createObjectURL(book.file));
+      const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : book.fileUrl;
+      if (!url) { location.hash = `#/book/${book.id}`; return; }
       $app.innerHTML = `
         <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
         <div class="reader-wrap">
@@ -849,6 +936,7 @@
             </div>` : ''}
           <div class="reader-tools">
             <button class="btn btn-outline" id="btn-focus">⛶ Диққат режими</button>
+            <a class="btn btn-soft" href="${url}" target="_blank" rel="noopener">↗ Янги ойнада очиш</a>
             <a class="btn btn-soft" href="${url}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>
             <span class="reader-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</span>
           </div>
@@ -1169,6 +1257,7 @@
       const customOnly = cats.filter((c) => !c.preset);
       PRESET_CATEGORIES.forEach((c) => dbPut('categories', { ...c }));
       customOnly.forEach((c) => dbPut('categories', c));
+      await syncPublishedCatalog();
       render();
     });
   }

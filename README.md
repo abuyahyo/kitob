@@ -1,6 +1,6 @@
-# Kitob — Shaxsiy kutubxona
+# Kitob — Ochiq kutubxona
 
-turath.io uslubidagi, lekin **o'z kitoblaringizni** joylab borish uchun mo'ljallangan PWA (Progressive Web App) ilova. Barcha ma'lumotlar faqat sizning brauzeringizda (IndexedDB) saqlanadi — hech qanday server kerak emas.
+turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kitoblarni jamlaydigan ommaviy katalog PWA (Progressive Web App) ilovasi. Mehmonlar kitoblarni ko'rib chiqadi, izlaydi va o'qiydi; egaligi esa yangi kitoblarni qo'shib boradi. Shaxsiy qaydlar faqat har bir foydalanuvchining brauzerida (IndexedDB) saqlanadi — hech qanday server kerak emas.
 
 ## Imkoniyatlar
 
@@ -52,7 +52,22 @@ sw.js               — Service Worker (offline kesh)
 css/styles.css      — uslublar (yorug'/tungi rejim)
 js/app.js           — barcha mantiq: IndexedDB, router, UI
 icons/              — SVG ikonkalar
+data/books.json     — ommaviy katalog (nashr etilgan kitoblar ro'yxati)
+files/              — nashr etilgan kitob fayllari (PDF/EPUB)
 ```
+
+## Catalogni nashr etish (ommaviy katalog)
+
+Saytdagi katalog repozitoriydagi `data/books.json` faylidan keladi. Kitob qo'shish va nashr etish tartibi:
+
+1. **PDF fayllarni repozitoriyga joylang** — `files/` papkasiga (masalan, `files/sahih-buxoriy.pdf`)
+2. **Ilovada kitob qo'shing** — «Fayl havolasi (URL)» maydoniga fayl manzilini yozing: `files/sahih-buxoriy.pdf` yoki tashqi `https://…` havola
+3. **Katalog eksportini oling** — Sozlamalar → «Catalogni nashr etish» → tugma bosilganda `books.json` yuklab olinadi
+4. **Repoga joylang** — yuklab olingan faylni `data/books.json` o'rniga qo'ying va repoga push qiling
+
+Saytga kirganda ilova `data/books.json` ni yuklab, kitoblarni mahalliy bazaga sinxronlaydi (`pid` orqali); mehmonlarning sevimlilar, o'qish holati va sahifa qaydlari saqlanib qoladi. Katalogdan olib tashlangan kitoblar avtomatik yo'qoladi.
+
+Shaxsiy fayllar (muqova rasmlari, yuklab olingan PDF'lar) faqat brauzerda qoladi va katalogga kirmaydi — katalogda faqat havolalar saqlanadi.
 
 ## Ma'lumotlar xavfsizligi
 

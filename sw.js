@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v7';
+const CACHE_NAME = 'kitob-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './js/app.js',
   './icons/icon.svg',
   './icons/icon-maskable.svg',
+  './data/books.json',
 ];
 
 self.addEventListener('install', (event) => {
