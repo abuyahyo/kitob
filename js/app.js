@@ -10,6 +10,13 @@
     read: 'Ўқилган',
   };
 
+  const TEXT_QUALITY = {
+    verified: '✓ Таҳқиқланган матн',
+    ocr: 'OCR — сканерланган',
+  };
+
+  let readerTabs = [];
+
   const PRESET_CATEGORIES = [
     { id: 'quran', name: 'Қуръон ва тафсир', preset: true },
     { id: 'quran-tafsir', name: 'Тафсирлар', parent: 'quran', preset: true },
@@ -157,7 +164,7 @@
         <div class="book-body">
           <div class="book-title">${esc(book.title)}</div>
           ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
-          ${cat ? `<div class="book-cat">${esc(cat.name)}</div>` : ''}
+          ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : ''}
           ${progressHtml(book)}
         </div>
       </a>`;
@@ -439,6 +446,7 @@
             ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
             ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
             <span class="meta-chip">Ҳолат: <b>${STATUS[book.status] || '—'}</b></span>
+            ${book.textQuality ? `<span class="meta-chip ${isArabic(book.title) ? '' : ''}">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
             <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
             ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
           </div>
@@ -452,6 +460,7 @@
             ${book.file ? `<a class="btn btn-primary" href="${fileUrl}" target="_blank" rel="noopener">📖 Ўқиш</a>` : ''}
             ${book.file ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>` : ''}
             <button class="btn btn-outline" id="btn-fav">${book.favorite ? '★ Белгиланган' : '☆ Белгилаш'}</button>
+            <button class="btn btn-outline" id="btn-share">↗ Улашиш</button>
             <button class="btn btn-outline" id="btn-edit">✎ Таҳрирлаш</button>
             <button class="btn btn-danger" id="btn-del">🗑 Очириш</button>
           </div>
@@ -477,6 +486,22 @@
       await dbPut('books', book);
       e.target.textContent = book.favorite ? '★ Белгиланган' : '☆ Белгилаш';
       toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
+    });
+
+    document.getElementById('btn-share').addEventListener('click', async () => {
+      const shareData = {
+        title: book.title,
+        text: `${book.title}${book.author ? ' — ' + book.author : ''}`,
+        url: location.href,
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+        } catch {}
+      } else {
+        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
+        toast('Ҳавола нусхаланди');
+      }
     });
 
     document.getElementById('btn-edit').addEventListener('click', () => openBookForm(book));
@@ -555,6 +580,13 @@
               ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
           </div>
+          <div class="field full">
+            <label>Матн сифати</label>
+            <select name="textQuality">
+              <option value="" ${!b.textQuality ? 'selected' : ''}>— Кўрсатилмаган —</option>
+              ${Object.entries(TEXT_QUALITY).map(([k, v]) => `<option value="${k}" ${b.textQuality === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
           <div class="field">
             <label>Умумий саҳифалар сони</label>
             <input name="pages" type="number" min="0" value="${b.pages || ''}">
@@ -604,6 +636,7 @@
       rec.currentPage = Number(fd.get('currentPage')) || 0;
       rec.description = fd.get('description').trim();
       rec.sources = fd.get('sources').trim();
+      rec.textQuality = fd.get('textQuality') || null;
       rec.updatedAt = Date.now();
 
       const coverFile = fd.get('cover');
@@ -644,8 +677,12 @@
         <button class="btn btn-soft" id="s-import-btn">⭳ Импорт қилиш</button>
       </div>
       <div class="settings-block">
+        <h3>Махфийлик ва офлайн</h3>
+        <p><b>Китоб</b> — аккаунтсиз ишлайдиган шахсий кутубхона PWA иловаси. Рўйхатдан ўтиш шарт эмас: ўқиш, қидириш, хатчўп қўйиш ва белгилаш тўлиқ ишлайди. Барча маълумотлар — китоблар, файдалар, қайдлар — фақат сизнинг браузерингиз хотирасида (IndexedDB) сақланади ва серверга узатилмайди. Бошқа қурилмага кўчириш учун юқоридаги экспорт/импортдан фойдаланинг.</p>
+      </div>
+      <div class="settings-block">
         <h3>Илова ҳақида</h3>
-        <p><b>Китоб</b> — шахсий кутубхона PWA иловаси. Барчи маълумотлар фақат сизнинг браузерингизда (IndexedDB) сақланади, серверга узатилмайди. Иловани офлайн ишлатиш учун браузер менюсидан «Экранга қўшиш»ни танланг.</p>
+        <p>Матн сифатини фарқлаш учун китобга «Таҳқиқланган матн» ёки «OCR (сканерланган)» белгисини беринг — OCR китобларда имловий ноаниқликлар бўлиши мумкин. Ўқувчида бир нечта китобни табларда очиб солиштириш мумкин.</p>
       </div>
     `;
     document.getElementById('s-export').addEventListener('click', exportData);
@@ -707,14 +744,29 @@
     book.lastOpenedAt = Date.now();
     if (book.status === 'unread') book.status = 'reading';
     await dbPut('books', book);
+
+    const existingTab = readerTabs.find((t) => t.id === book.id);
+    if (existingTab) existingTab.title = book.title;
+    else readerTabs.push({ id: book.id, title: book.title });
+    if (readerTabs.length > 6) readerTabs = readerTabs.slice(-6);
+
     {
       const url = trackUrl(URL.createObjectURL(book.file));
       $app.innerHTML = `
         <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
         <div class="reader-wrap">
+          ${readerTabs.length > 1 ? `
+            <div class="reader-tabs">
+              ${readerTabs.map((t) => `
+                <a class="rtab ${t.id === book.id ? 'active' : ''}" href="#/read/${t.id}">
+                  <span class="rtab-title">${esc(t.title)}</span>
+                  ${t.id !== book.id ? `<span class="rtab-close" data-id="${t.id}">×</span>` : ''}
+                </a>`).join('')}
+            </div>` : ''}
           <div class="reader-tools">
             <button class="btn btn-outline" id="btn-focus">⛶ Диққат режими</button>
             <a class="btn btn-soft" href="${url}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>
+            <span class="reader-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</span>
           </div>
           ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
             ? emptyState('📘', 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
@@ -727,6 +779,15 @@
         const on = document.body.classList.toggle('focus-mode');
         e.target.textContent = on ? '✕ Режимдан чиқиш' : '⛶ Диққат режими';
       });
+
+      document.querySelectorAll('.rtab-close').forEach((x) => x.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = Number(x.dataset.id);
+        readerTabs = readerTabs.filter((t) => t.id !== id);
+        const target = readerTabs[readerTabs.length - 1];
+        location.hash = target ? `#/read/${target.id}` : `#/book/${id}`;
+      }));
     }
   }
 
