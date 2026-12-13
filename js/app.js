@@ -116,8 +116,12 @@
     return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
 
+  function bookPeople(b) {
+    return [...new Set([(b.author || '').trim(), (b.tarjimon || '').trim()].filter(Boolean))];
+  }
+
   function uniqueAuthors(books) {
-    return [...new Set(books.map((b) => (b.author || '').trim()).filter(Boolean))]
+    return [...new Set(books.flatMap(bookPeople))]
       .sort((a, b) => a.localeCompare(b, 'uz'));
   }
 
@@ -365,12 +369,13 @@
     if (filterOpts.status) list = list.filter((b) => b.status === filterOpts.status);
     if (filterOpts.favorite) list = list.filter((b) => b.favorite);
     if (filterOpts.offline) list = list.filter((b) => b.file);
-    if (filterOpts.author) list = list.filter((b) => (b.author || '').trim() === filterOpts.author);
+    if (filterOpts.author) list = list.filter((b) => bookPeople(b).includes(filterOpts.author));
     if (filterOpts.query) {
       const q = filterOpts.query.toLowerCase();
       list = list.filter((b) =>
         (b.title || '').toLowerCase().includes(q) ||
         (b.author || '').toLowerCase().includes(q) ||
+        (b.tarjimon || '').toLowerCase().includes(q) ||
         (b.description || '').toLowerCase().includes(q));
     }
 
@@ -528,8 +533,7 @@
     const books = await dbGetAll('books');
     const map = new Map();
     books.forEach((b) => {
-      const a = (b.author || '').trim();
-      if (a) map.set(a, (map.get(a) || 0) + 1);
+      bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
     });
     const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
 
@@ -551,7 +555,7 @@
 
   async function renderAuthor(name) {
     const decoded = safeDecode(name);
-    const books = (await dbGetAll('books')).filter((b) => (b.author || '').trim() === decoded);
+    const books = (await dbGetAll('books')).filter((b) => bookPeople(b).includes(decoded));
     const cats = await getCategories();
     const catMap = new Map(cats.map((c) => [c.id, c]));
 
@@ -610,8 +614,7 @@
     if (tab === 'authors') {
       const map = new Map();
       books.forEach((b) => {
-        const a = (b.author || '').trim();
-        if (a) map.set(a, (map.get(a) || 0) + 1);
+        bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
       });
       const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
       body = authors.length
@@ -1271,11 +1274,12 @@
       const hits = books
         .filter((b) =>
           (b.title || '').toLowerCase().includes(q) ||
-          (b.author || '').toLowerCase().includes(q))
+          (b.author || '').toLowerCase().includes(q) ||
+          (b.tarjimon || '').toLowerCase().includes(q))
         .sort((a, b) => b.addedAt - a.addedAt)
         .slice(0, 6);
       const authorHits = [...new Set(books
-        .map((b) => (b.author || '').trim())
+        .flatMap(bookPeople)
         .filter((a) => a && a.toLowerCase().includes(q)))].slice(0, 3);
 
       const parts = [];
