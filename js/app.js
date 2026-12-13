@@ -786,6 +786,7 @@
 
     const btnDel = document.getElementById('btn-del');
     if (btnDel) btnDel.addEventListener('click', () => {
+      if (!requireAdmin()) return;
       const modal = openModal(`
         <div class="confirm-box">
           <h3>Китобни ўчириш</h3>
@@ -797,6 +798,7 @@
         </div>`);
       modal.querySelector('#c-cancel').addEventListener('click', closeModal);
       modal.querySelector('#c-del').addEventListener('click', async () => {
+        if (!requireAdmin()) return;
         await dbDelete('books', book.id);
         closeModal();
         toast('Китоб очирилди');
