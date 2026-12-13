@@ -8,7 +8,7 @@ turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kito
 - **Tablar** — Барчаси · Сараланганлар · Офлайн · Муаллифлар · Туркумлар
 - **Zich ro'yxat va kartochkalar** — ro'yxat ko'rinishi standart; grid/list tugmasi bilan almashinadi; har bir qatorda nomi, muallifi, hajmi (MB), formati (PDF/EPUB) va oflayn belgisi
 - **Filtrlar** — turkum, muallif va o'qish holati bo'yicha; saralash (yangi / nomi / muallif)
-- **Turkumlar va subturkumlar** — Qur'on va tafsir, Hadis, Aqida, Fiqh (Hanafiy, Shofeiy, Hanbaliy, Molikiy) va boshqalar
+- **40 ta fan turkumi** — turath.io taksonomiyasi: Aqida, Tafsir, Hadis ilmlari, Fiqh (Hanafiy, Molikiy, Shofeiy, Hanbaliy), Sira, Tarix, Til (lug'atlar, nahv-sarf), Adabiyot, Balog'at, Tibbiyot va boshqalar
 - **Kitob qo'shish (admin)** — nomi, muallifi, yili, nashriyoti, muhaqqiqi, manbalari, tavsifi, muqova rasmi, PDF/EPUB fayli yoki fayl havolasi (URL)
 - **Ichida o'qish** — yuklangan PDF fayllarni ilova ichida ochish; «Diqqat rejimi» (focus-mode), shrift sozlamalari, sahifa belgisi
 - **Izlash** — tezkor qidiruv palitrasi (Ctrl+K), to'liq qidiruv sahifasi; nomi, muallifi yoki tavsifi bo'yicha; qidiruv tarixi

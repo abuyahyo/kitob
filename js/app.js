@@ -46,25 +46,47 @@
   ICO.gear = '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
 
   const PRESET_CATEGORIES = [
-    { id: 'quran', name: 'Қуръон ва тафсир', preset: true },
-    { id: 'quran-tafsir', name: 'Тафсирлар', parent: 'quran', preset: true },
-    { id: 'quran-qiroat', name: 'Қироат ва тажвид', parent: 'quran', preset: true },
-    { id: 'hadis', name: 'Ҳадис ва унинг илмлари', preset: true },
-    { id: 'hadis-sunan', name: 'Сунанлар ва жомеълар', parent: 'hadis', preset: true },
-    { id: 'hadis-sharh', name: 'Шарҳлар ва талхислар', parent: 'hadis', preset: true },
-    { id: 'hadis-mustalah', name: 'Мусталаҳ (ҳадис терминологияси)', parent: 'hadis', preset: true },
     { id: 'aqida', name: 'Ақида', preset: true },
-    { id: 'fiqh', name: 'Фиқҳ ва усуллари', preset: true },
-    { id: 'fiqh-usul', name: 'Фиқҳ усуллари', parent: 'fiqh', preset: true },
-    { id: 'fiqh-hanafiy', name: 'Ҳанафий', parent: 'fiqh', preset: true },
-    { id: 'fiqh-shofeiy', name: 'Шофеий', parent: 'fiqh', preset: true },
-    { id: 'fiqh-hanbaliy', name: 'Ҳанбалий', parent: 'fiqh', preset: true },
-    { id: 'fiqh-molikiy', name: 'Моликий', parent: 'fiqh', preset: true },
-    { id: 'raqaiq', name: 'Рақаиқ ва ахлоқ', preset: true },
-    { id: 'sira', name: 'Сира ва таърих', preset: true },
-    { id: 'til', name: 'Тил ва адабиёт', preset: true },
-    { id: 'umumiy', name: 'Умумий', preset: true },
-  ];
+    { id: 'firqalar', name: 'Фирқалар ва раддиялар', preset: true },
+    { id: 'tafsir', name: 'Тафсир', preset: true },
+    { id: 'quran-ulum', name: 'Қуръон илмлари ва тафсир усуллари', preset: true },
+    { id: 'tajvid-qiroat', name: 'Тажвид ва қироатлар', preset: true },
+    { id: 'sunnat-kitoblar', name: 'Суннат китоблари', preset: true },
+    { id: 'hadis-sharh', name: 'Ҳадис шарҳлари', preset: true },
+    { id: 'hadis-manbalar', name: 'Ҳадис манбалари ва атроф китоблари', preset: true },
+    { id: 'hadis-illat', name: 'Ҳадис иллатлари ва савол-жавоблар', preset: true },
+    { id: 'hadis-ulum', name: 'Ҳадис илмлари', preset: true },
+    { id: 'fiqh-usul', name: 'Фиқҳ усули', preset: true },
+    { id: 'fiqh-ulum', name: 'Фиқҳ илмлари ва фиқҳий қоидалар', preset: true },
+    { id: 'mantiq', name: 'Мантиқ', preset: true },
+    { id: 'fiqh-hanafiy', name: 'Ҳанафий фиқҳи', preset: true },
+    { id: 'fiqh-molikiy', name: 'Моликий фиқҳи', preset: true },
+    { id: 'fiqh-shofeiy', name: 'Шофеъий фиқҳи', preset: true },
+    { id: 'fiqh-hanbaliy', name: 'Ҳанбалий фиқҳи', preset: true },
+    { id: 'fiqh-umumiy', name: 'Умумий фиқҳ', preset: true },
+    { id: 'fiqh-masalalar', name: 'Фиқҳий масалалар', preset: true },
+    { id: 'shariy-siyosat', name: 'Шаръий сиёсат ва қозилик', preset: true },
+    { id: 'meros', name: 'Мерос ва васиятлар', preset: true },
+    { id: 'fatvolar', name: 'Фатволар', preset: true },
+    { id: 'nasihat', name: 'Қалбни юмшатувчи насиҳатлар, одоблар ва зикрлар', preset: true },
+    { id: 'sira', name: 'Пайғамбаримиз сийратлари', preset: true },
+    { id: 'tarix', name: 'Тарих', preset: true },
+    { id: 'tabaqat', name: 'Таржимаи ҳоллар ва олимлар табақалари', preset: true },
+    { id: 'nasab', name: 'Насаблар', preset: true },
+    { id: 'shaharlar', name: 'Шаҳар-мамлакатлар ва саёҳатномалар', preset: true },
+    { id: 'til', name: 'Тил китоблари', preset: true },
+    { id: 'lugatlar', name: 'Нодир сўзлар ва луғатлар', preset: true },
+    { id: 'nahv-sarf', name: 'Наҳв ва сарф', preset: true },
+    { id: 'adabiyot', name: 'Адабиёт', preset: true },
+    { id: 'aruz', name: 'Аруз ва қофия илми', preset: true },
+    { id: 'sheriyat', name: 'Шеърият ва девонлар', preset: true },
+    { id: 'balogat', name: 'Балоғат илми', preset: true },
+    { id: 'majmualar', name: 'Умумлаштирувчи тўплам китоблар', preset: true },
+    { id: 'fehristlar', name: 'Китоблар мундарижаси ва қўлланмалар', preset: true },
+    { id: 'tibbiyot', name: 'Тиббиёт', preset: true },
+    { id: 'umumiy-kitoblar', name: 'Умумий китоблар', preset: true },
+    { id: 'boshqa-ulum', name: 'Бошқа илмлар', preset: true },
+  ]
 
   let db = null;
   let objectUrls = [];
@@ -271,7 +293,7 @@
   async function getCategories() {
     const custom = await dbGetAll('categories');
     const map = new Map(PRESET_CATEGORIES.map((c) => [c.id, { ...c }]));
-    custom.forEach((c) => map.set(c.id, c));
+    custom.forEach((c) => { if (!c.preset) map.set(c.id, c); });
     return [...map.values()];
   }
 
@@ -1438,9 +1460,12 @@
       db = d;
       const cats = await dbGetAll('categories');
       const customOnly = cats.filter((c) => !c.preset);
+      const presetIds = new Set(PRESET_CATEGORIES.map((c) => c.id));
+      const stalePresets = cats.filter((c) => c.preset && !presetIds.has(c.id));
       await Promise.all([
         ...PRESET_CATEGORIES.map((c) => dbPut('categories', { ...c }, { silent: true })),
         ...customOnly.map((c) => dbPut('categories', c, { silent: true })),
+        ...stalePresets.map((c) => dbDelete('categories', c.id)),
       ]);
       await syncPublishedCatalog();
       render();
