@@ -334,13 +334,6 @@
     const books = await dbGetAll('books');
     const cats = await getCategories();
 
-    const stats = {
-      books: books.length,
-      authors: new Set(books.map((b) => b.author).filter(Boolean)).size,
-      cats: cats.length,
-      read: books.filter((b) => b.status === 'read').length,
-    };
-
     const catMap = new Map(cats.map((c) => [c.id, c]));
     const counts = {};
     books.forEach((b) => {
@@ -359,18 +352,6 @@
       .slice(0, 6);
 
     $app.innerHTML = `
-      <section class="hero">
-        <p class="hero-overline">Шахсий кутубхона</p>
-        <h1 class="hero-title">كتاب</h1>
-        <svg class="hero-flourish" width="120" height="12" viewBox="0 0 120 12" fill="none" aria-hidden="true"><path d="M3 8c22-6 46-6 62-2 14 3 30 3 52-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <p class="hero-name">КИТОБ</p>
-        <p class="hero-sub">Очиқ кутубхона — китобларни туркумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг</p>
-        <div class="hero-search">
-          <input id="hero-search" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
-          <button id="hero-mic" class="voice-btn" aria-label="Овозли қидирув" title="Овозли қидирув">${ICO.mic}</button>
-        </div>
-        <p class="hero-stats-line">${stats.books} китоб · ${stats.authors} муаллиф · ${stats.cats} туркум · ${stats.read} ўқилган</p>
-      </section>
       <h2 class="section-title">Туркумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
       <div class="sec-grid">
         ${topCats.map((c, i) => {
@@ -406,17 +387,6 @@
     `;
     const emptyAdd = document.getElementById('empty-add');
     if (emptyAdd) emptyAdd.addEventListener('click', () => openBookForm());
-
-    const heroSearch = document.getElementById('hero-search');
-    if (heroSearch) {
-      attachVoice(document.getElementById('hero-mic'), heroSearch);
-      heroSearch.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          const q = heroSearch.value.trim();
-          if (q) location.hash = `#/search/${encodeURIComponent(q)}`;
-        }
-      });
-    }
   }
 
   async function renderList(filterOpts) {
