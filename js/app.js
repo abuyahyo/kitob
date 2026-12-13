@@ -343,7 +343,7 @@
         </div>
         <p class="hero-stats-line">${stats.books} китоб · ${stats.authors} муаллиф · ${stats.cats} туркум · ${stats.read} ўқилган</p>
       </section>
-      <h2 class="section-title">Турқумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
+      <h2 class="section-title">Туркумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
       <div class="sec-grid">
         ${topCats.map((c, i) => {
           const kids = cats.filter((k) => k.parent === c.id);
@@ -709,7 +709,7 @@
     if (btnDel) btnDel.addEventListener('click', () => {
       const modal = openModal(`
         <div class="confirm-box">
-          <h3>Китобни очириш</h3>
+          <h3>Китобни ўчириш</h3>
           <p>«${esc(book.title)}» китобини чиндан ҳам ўчирасизми? Бу амални қайтариб бўлмайди.</p>
           <div class="modal-actions">
             <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
@@ -1050,7 +1050,7 @@
       toast(`Импорт: ${added} қўшилди, ${updated} янгиланди`);
       render();
     } catch {
-      toast('Файлни ўқиб бўлмади — нотўғри захирра формати');
+      toast('Файлни ўқиб бўлмади — нотўғри захира формати');
     }
   }
 
@@ -1084,7 +1084,7 @@
                   ${t.id !== book.id ? `<span class="rtab-close" data-id="${t.id}" title="Ёпиш">${ICO.close}</span>` : ''}
                 </a>`).join('')}
             </nav>
-            <p class="reader-side-hint">Солиқиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</p>
+            <p class="reader-side-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</p>
           </aside>
           <div class="reader-main">
             ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')

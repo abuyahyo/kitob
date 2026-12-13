@@ -92,4 +92,4 @@ Eslatma: bu klient tomonidagi cheklov — uni texnik foydalanuvchi chetlab o'tis
 
 ## Ma'lumotlar xavfsizligi
 
-Kitoblar, fayllar va sozlamalar faqat qurilmaning brauzer xotirasida saqlanadi. Brauzer ma'lumotlarini tozalash ilova ma'lumotlarini o'chiradi — shuning uchun muntazam ravishda **Zaxirraga saqlash** funksiyasidan foydalaning.
+Kitoblar, fayllar va sozlamalar faqat qurilmaning brauzer xotirasida saqlanadi. Brauzer ma'lumotlarini tozalash ilova ma'lumotlarini o'chiradi — shuning uchun muntazam ravishda **Zaxiraga saqlash** funksiyasidan foydalaning.
