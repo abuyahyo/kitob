@@ -76,7 +76,7 @@ Shaxsiy fayllar (muqova rasmlari, yuklab olingan PDF'lar) faqat brauzerda qoladi
 Ochiq katalogga kitob qo'shish, tahrirlash, o'chirish, import/eksport va nashr etish faqat **admin** uchun ochiq. Mehmonlar saytdan faqat o'qish, qidirish va shaxsiy sevimlilar/holatlar bilan foydalanadi.
 
 - **Kirish**: Sozlamalar → «Бошқарув» → «Админ сифатида кириш» (yoki «+ Китоб» tugmasi)
-- **Standart parol**: `kitob-admin-2026` — birinchi kirishdan keyin albatta o'zgartiring
+- **Parol**: faqat egasiga ma'lum; repo'da saqlanmaydi
 - **Chiqish**: Sozlamalar → «Админ режимидан чиқиш»
 
 Parolni o'zgartirish:
@@ -92,4 +92,4 @@ Eslatma: bu klient tomonidagi cheklov — uni texnik foydalanuvchi chetlab o'tis
 
 ## Ma'lumotlar xavfsizligi
 
-Kitoblar, fayllar va sozlamalar faqat qurilmaning brauzer xotirasida saqlanadi. Brauzer ma'lumotlarini tozalash ilova ma'lumotlarini o'chiradi — shuning uchun muntazam ravishda **Zaxirraga saqlash** funksiyasidan foydalaning.
+Kitoblar, fayllar va sozlamalar faqat qurilmaning brauzer xotirasida saqlanadi. Brauzer ma'lumotlarini tozalash ilova ma'lumotlarini o'chiradi — shuning uchun muntazam ravishda **Zaxiraga saqlash** funksiyasidan foydalaning.

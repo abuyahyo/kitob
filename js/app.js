@@ -4,7 +4,7 @@
   const DB_NAME = 'kitob-db';
   const DB_VERSION = 1;
 
-  const ADMIN_HASH = '8ae3c42362a18e45f8f5c99956ba624e11099a8ac7a6b89dbbbd13a745a7c264';
+  const ADMIN_HASH = '31f2a6b8c864f9ce0f0d787bd06e09ebb2280a2c53dc6343158c84c951ca51bb';
 
   const STATUS = {
     unread: 'Ўқилмаган',
@@ -294,9 +294,12 @@
       </a>`;
   }
 
+  const ORN_STAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/><path d="M12 7.5 13.4 12 12 16.5 10.6 12Z"/></svg>';
+
   function emptyState(icon, title, text, actionHtml) {
     return `
       <div class="empty-state">
+        <div class="empty-orn">${ORN_STAR}</div>
         <div class="big">${icon}</div>
         <h3>${esc(title)}</h3>
         <p>${esc(text)}</p>
@@ -334,7 +337,9 @@
 
     $app.innerHTML = `
       <section class="hero">
+        <p class="hero-overline">Шахсий кутубхона</p>
         <h1 class="hero-title">كتاب</h1>
+        <svg class="hero-flourish" width="120" height="12" viewBox="0 0 120 12" fill="none" aria-hidden="true"><path d="M3 8c22-6 46-6 62-2 14 3 30 3 52-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         <p class="hero-name">КИТОБ</p>
         <p class="hero-sub">Очиқ кутубхона — китобларни туркумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг</p>
         <div class="hero-search">
@@ -343,7 +348,7 @@
         </div>
         <p class="hero-stats-line">${stats.books} китоб · ${stats.authors} муаллиф · ${stats.cats} туркум · ${stats.read} ўқилган</p>
       </section>
-      <h2 class="section-title">Турқумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
+      <h2 class="section-title">Туркумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
       <div class="sec-grid">
         ${topCats.map((c, i) => {
           const kids = cats.filter((k) => k.parent === c.id);
@@ -709,7 +714,7 @@
     if (btnDel) btnDel.addEventListener('click', () => {
       const modal = openModal(`
         <div class="confirm-box">
-          <h3>Китобни очириш</h3>
+          <h3>Китобни ўчириш</h3>
           <p>«${esc(book.title)}» китобини чиндан ҳам ўчирасизми? Бу амални қайтариб бўлмайди.</p>
           <div class="modal-actions">
             <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
@@ -902,16 +907,10 @@
         <p><b>Китоб</b> — аккаунтсиз ишлайдиган очиқ кутубхона PWA иловаси. Ташриф буюрувчилар китобларни кўриб чиқиши, излаши ва ўқиши мумкин; каталогга китоб қўшиш фақат администратор ҳуқуқида. Рўйхатдан ўтиш шарт эмас: ўқиш, қидириш, хатчўп қўйиш ва белгилаш тўлиқ ишлайди.
       </div>
       <div class="settings-block">
-        <h3>Каталогни нашр этиш</h3>
-        <p>Кутубхонани ташриф буюрувчиларга кўрсатиш учун: 1) PDF файлларни репозиторийдаги <b>files/</b> папкасага жойланг; 2) китоб формасида «Файл ҳаволаси» майдонига <b>files/файл-номи.pdf</b> ёзинг; 3) шу тугма билан <b>books.json</b> ни юклаб олиб, репозиторийдаги <b>data/books.json</b> ни алмаштиринг. Сайтдаги барча ташриф буюрувчилар каталогни кўради ва китобларни ўқийди.</p>
-        <button class="btn btn-primary" id="s-publish">${ICO.up} Нашр учун каталог (books.json)</button>
-      </div>
-      <div class="settings-block">
         <h3>Илова ҳақида</h3>
         <p>Матн сифатини фарқлаш учун китобга «Таҳқиқланган матн» ёки «OCR (сканерланган)» белгисини беринг — OCR китобларда имловий ноаниқликлар бўлиши мумкин. Ўқувчида бир нечта китобни табларда очиб солиштириш мумкин.</p>
       </div>
     `;
-    document.getElementById('s-publish').addEventListener('click', exportPublish);
     const adminLogin = document.getElementById('s-admin-login');
     if (adminLogin) adminLogin.addEventListener('click', openAdminLogin);
     const adminLogout = document.getElementById('s-logout');
@@ -967,46 +966,6 @@
     } catch {}
   }
 
-  async function exportPublish() {
-    if (!requireAdmin()) return;
-    const books = await dbGetAll('books');
-    const rows = [];
-    for (const b of books) {
-      let pid = b.pid;
-      if (!pid) {
-        pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        await dbPut('books', { ...b, pid }, { silent: true });
-      }
-      const row = {
-        pid,
-        title: b.title,
-        author: b.author || '',
-        year: b.year || '',
-        publisher: b.publisher || '',
-        muhaqqiq: b.muhaqqiq || '',
-        categoryId: b.categoryId || null,
-        description: b.description || '',
-        sources: b.sources || '',
-        textQuality: b.textQuality || null,
-        pages: b.pages || null,
-        status: b.status || 'unread',
-        addedAt: b.addedAt || Date.now(),
-        fileUrl: b.fileUrl || '',
-        fileName: b.fileName || '',
-      };
-      rows.push(row);
-    }
-    const data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: rows };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'books.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('Каталог файл юклаб олинди — репозиторийдаги data/books.json алмаштиринг');
-  }
-
   async function exportData() {
     if (!requireAdmin()) return;
     const books = await dbGetAll('books');
@@ -1050,7 +1009,7 @@
       toast(`Импорт: ${added} қўшилди, ${updated} янгиланди`);
       render();
     } catch {
-      toast('Файлни ўқиб бўлмади — нотўғри захирра формати');
+      toast('Файлни ўқиб бўлмади — нотўғри захира формати');
     }
   }
 
@@ -1084,7 +1043,7 @@
                   ${t.id !== book.id ? `<span class="rtab-close" data-id="${t.id}" title="Ёпиш">${ICO.close}</span>` : ''}
                 </a>`).join('')}
             </nav>
-            <p class="reader-side-hint">Солиқиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</p>
+            <p class="reader-side-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</p>
           </aside>
           <div class="reader-main">
             ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
