@@ -12,9 +12,19 @@
 
   const PRESET_CATEGORIES = [
     { id: 'quran', name: 'Қуръон ва тафсир', preset: true },
+    { id: 'quran-tafsir', name: 'Тафсирлар', parent: 'quran', preset: true },
+    { id: 'quran-qiroat', name: 'Қироат ва тажвид', parent: 'quran', preset: true },
     { id: 'hadis', name: 'Ҳадис ва унинг илмлари', preset: true },
+    { id: 'hadis-sunan', name: 'Сунанлар ва жомеълар', parent: 'hadis', preset: true },
+    { id: 'hadis-sharh', name: 'Шарҳлар ва талхислар', parent: 'hadis', preset: true },
+    { id: 'hadis-mustalah', name: 'Мусталаҳ (ҳадис терминологияси)', parent: 'hadis', preset: true },
     { id: 'aqida', name: 'Ақида', preset: true },
     { id: 'fiqh', name: 'Фиқҳ ва усуллари', preset: true },
+    { id: 'fiqh-usul', name: 'Фиқҳ усуллари', parent: 'fiqh', preset: true },
+    { id: 'fiqh-hanafiy', name: 'Ҳанафий', parent: 'fiqh', preset: true },
+    { id: 'fiqh-shofeiy', name: 'Шофеий', parent: 'fiqh', preset: true },
+    { id: 'fiqh-hanbaliy', name: 'Ҳанбалий', parent: 'fiqh', preset: true },
+    { id: 'fiqh-molikiy', name: 'Моликий', parent: 'fiqh', preset: true },
     { id: 'raqaiq', name: 'Рақаиқ ва ахлоқ', preset: true },
     { id: 'sira', name: 'Сира ва таърих', preset: true },
     { id: 'til', name: 'Тил ва адабиёт', preset: true },
@@ -174,11 +184,22 @@
       read: books.filter((b) => b.status === 'read').length,
     };
 
+    const catMap = new Map(cats.map((c) => [c.id, c]));
     const counts = {};
-    books.forEach((b) => { counts[b.categoryId] = (counts[b.categoryId] || 0) + 1; });
+    books.forEach((b) => {
+      const c = catMap.get(b.categoryId);
+      if (!c) return;
+      counts[c.id] = (counts[c.id] || 0) + 1;
+      if (c.parent) counts[c.parent] = (counts[c.parent] || 0) + 1;
+    });
+
+    const topCats = cats.filter((c) => !c.parent);
 
     const recent = [...books].sort((a, b) => b.addedAt - a.addedAt).slice(0, 10);
-    const catMap = new Map(cats.map((c) => [c.id, c]));
+    const recentlyRead = books
+      .filter((b) => b.lastOpenedAt)
+      .sort((a, b) => b.lastOpenedAt - a.lastOpenedAt)
+      .slice(0, 6);
 
     $app.innerHTML = `
       <section class="hero">
@@ -193,9 +214,9 @@
           <div class="hero-stat"><div class="num">${stats.read}</div><div class="lbl">ўқилган</div></div>
         </div>
       </section>
-      <h2 class="section-title">Турқумлар феҳристи <span class="count-chip">${cats.length}</span></h2>
+      <h2 class="section-title">Турқумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
       <div class="sec-grid">
-        ${cats.map((c, i) => `
+        ${topCats.map((c, i) => `
           <a class="sec-card" href="#/category/${c.id}">
             <span class="sec-num">${i + 1}</span>
             <span class="sec-info">
@@ -217,6 +238,10 @@
           }).join('')}</div>`
         : emptyState('۞', 'Кутубхона ҳозирча бўш', 'Биринчи китобингизни қўшиш учун «+ Китоб қўшиш» тугмасини босинг',
           '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>')}
+      ${recentlyRead.length ? `
+        <h2 class="section-title">Сўнгги ўқилганлар <span class="count-chip">${recentlyRead.length}</span></h2>
+        <div class="book-grid">${recentlyRead.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>
+      ` : ''}
     `;
     const emptyAdd = document.getElementById('empty-add');
     if (emptyAdd) emptyAdd.addEventListener('click', () => openBookForm());
@@ -228,7 +253,8 @@
     const catMap = new Map(cats.map((c) => [c.id, c]));
 
     let list = books;
-    if (filterOpts.categoryId) list = list.filter((b) => b.categoryId === filterOpts.categoryId);
+    if (filterOpts.includeIds) list = list.filter((b) => filterOpts.includeIds.includes(b.categoryId));
+    else if (filterOpts.categoryId) list = list.filter((b) => b.categoryId === filterOpts.categoryId);
     if (filterOpts.status) list = list.filter((b) => b.status === filterOpts.status);
     if (filterOpts.favorite) list = list.filter((b) => b.favorite);
     if (filterOpts.query) {
@@ -284,12 +310,22 @@
   async function renderCategory(catId) {
     const cat = await getCategory(catId);
     if (!cat) { renderHome(); return; }
-    const { list, catMap, cats } = await renderList({ categoryId: catId });
+    const cats = await getCategories();
+    const childIds = cats.filter((c) => c.parent === cat.id).map((c) => c.id);
+    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds] });
+    const children = cats.filter((c) => c.parent === cat.id);
+    const allBooks = await dbGetAll('books');
+    const childCounts = {};
+    allBooks.forEach((b) => { childCounts[b.categoryId] = (childCounts[b.categoryId] || 0) + 1; });
 
     $app.innerHTML = `
       <a href="#/" class="back-link">← Каталог</a>
       <h1 class="page-title">${esc(cat.name)}</h1>
       <p class="page-sub">${list.length} китоб</p>
+      ${children.length ? `
+        <div class="sub-chips">
+          ${children.map((c) => `<a class="sub-chip" href="#/category/${c.id}">${esc(c.name)} <b>${childCounts[c.id] || 0}</b></a>`).join('')}
+        </div>` : ''}
       ${filterBarHtml(cats, catId)}
       ${list.length
         ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
@@ -400,11 +436,18 @@
           <div class="meta-list">
             ${cat ? `<span class="meta-chip"><b>${esc(cat.name)}</b></span>` : ''}
             ${book.year ? `<span class="meta-chip">Йил: <b>${esc(book.year)}</b></span>` : ''}
+            ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
+            ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
             <span class="meta-chip">Ҳолат: <b>${STATUS[book.status] || '—'}</b></span>
             <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
             ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
           </div>
           ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
+          ${book.sources ? `
+            <div class="sources-block">
+              <h4>Манбалар</h4>
+              <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
+            </div>` : ''}
           <div class="detail-actions">
             ${book.file ? `<a class="btn btn-primary" href="${fileUrl}" target="_blank" rel="noopener">📖 Ўқиш</a>` : ''}
             ${book.file ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>` : ''}
@@ -463,6 +506,15 @@
     return /[\u0600-\u06FF]/.test(String(s || ''));
   }
 
+  function catSelectHtml(cats, selected) {
+    const parents = cats.filter((c) => !c.parent);
+    return parents.map((p) => {
+      const kids = cats.filter((c) => c.parent === p.id);
+      const opt = (c, indent) => `<option value="${c.id}" ${selected === c.id ? 'selected' : ''}>${indent ? '— ' : ''}${esc(c.name)}</option>`;
+      return `<optgroup label="${esc(p.name)}">${opt(p)}${kids.map((k) => opt(k, true)).join('')}</optgroup>`;
+    }).join('');
+  }
+
   async function openBookForm(existing) {
     const cats = await getCategories();
     const b = existing || { status: 'unread', favorite: false };
@@ -483,10 +535,18 @@
             <input name="year" value="${esc(b.year || '')}">
           </div>
           <div class="field">
+            <label>Нашриёт</label>
+            <input name="publisher" value="${esc(b.publisher || '')}">
+          </div>
+          <div class="field">
+            <label>Муҳаққиқ / тартиблаган</label>
+            <input name="muhaqqiq" value="${esc(b.muhaqqiq || '')}">
+          </div>
+          <div class="field">
             <label>Турқум</label>
             <select name="categoryId">
               <option value="">— Танланмаган —</option>
-              ${cats.map((c) => `<option value="${c.id}" ${b.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              ${catSelectHtml(cats, b.categoryId)}
             </select>
           </div>
           <div class="field">
@@ -506,6 +566,10 @@
           <div class="field full">
             <label>Тавсиф / изоҳ</label>
             <textarea name="description">${esc(b.description || '')}</textarea>
+          </div>
+          <div class="field full">
+            <label>Манбалар (хатмда ўтган нашрлар, асосланган манбалар)</label>
+            <textarea name="sources" style="min-height:60px">${esc(b.sources || '')}</textarea>
           </div>
           <div class="field">
             <label>Муқова расми</label>
@@ -532,11 +596,14 @@
       rec.title = fd.get('title').trim();
       rec.author = fd.get('author').trim();
       rec.year = fd.get('year').trim();
+      rec.publisher = fd.get('publisher').trim();
+      rec.muhaqqiq = fd.get('muhaqqiq').trim();
       rec.categoryId = fd.get('categoryId') || null;
       rec.status = fd.get('status');
       rec.pages = Number(fd.get('pages')) || null;
       rec.currentPage = Number(fd.get('currentPage')) || 0;
       rec.description = fd.get('description').trim();
+      rec.sources = fd.get('sources').trim();
       rec.updatedAt = Date.now();
 
       const coverFile = fd.get('cover');
@@ -634,9 +701,13 @@
     }
   }
 
-  function renderReader(id) {
-    dbGet('books', Number(id)).then((book) => {
-      if (!book || !book.file) { location.hash = `#/book/${id}`; return; }
+  async function renderReader(id) {
+    const book = await dbGet('books', Number(id));
+    if (!book || !book.file) { location.hash = `#/book/${id}`; return; }
+    book.lastOpenedAt = Date.now();
+    if (book.status === 'unread') book.status = 'reading';
+    await dbPut('books', book);
+    {
       const url = trackUrl(URL.createObjectURL(book.file));
       $app.innerHTML = `
         <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
@@ -656,7 +727,7 @@
         const on = document.body.classList.toggle('focus-mode');
         e.target.textContent = on ? '✕ Режимдан чиқиш' : '⛶ Диққат режими';
       });
-    });
+    }
   }
 
   async function render() {
@@ -904,9 +975,9 @@
     dbOpen().then(async (d) => {
       db = d;
       const cats = await dbGetAll('categories');
-      if (cats.length === 0) {
-        PRESET_CATEGORIES.forEach((c) => dbPut('categories', { ...c, name: c.name }));
-      }
+      const customOnly = cats.filter((c) => !c.preset);
+      PRESET_CATEGORIES.forEach((c) => dbPut('categories', { ...c }));
+      customOnly.forEach((c) => dbPut('categories', c));
       render();
     });
   }
