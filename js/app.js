@@ -25,8 +25,24 @@
     close: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
     focus: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
     theme: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>',
+    mic: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/></svg>',
+    bookmark: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
+    pen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    bookOpen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>',
+    book: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
+    library: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>',
+    inbox: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>',
+    search: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>',
+    ext: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    trash: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    share: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
+    star: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    starOff: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    panel: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>',
   };
   let readerTabs = [];
+
+  ICO.gear = '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
 
   const PRESET_CATEGORIES = [
     { id: 'quran', name: 'Қуръон ва тафсир', preset: true },
@@ -57,7 +73,7 @@
     filterCategory: '',
     filterStatus: '',
     sortBy: 'newest',
-    view: localStorage.getItem('kitob-view') || 'grid',
+    view: localStorage.getItem('kitob-view') || 'list',
   };
 
   function dbOpen() {
@@ -185,7 +201,7 @@
   }
 
   function statusBadge(book) {
-    if (book.favorite) return '<span class="badge fav">★</span>';
+    if (book.favorite) return `<span class="badge fav">${ICO.star}</span>`;
     if (book.status === 'reading') return '<span class="badge reading">Ўқилаётган</span>';
     if (book.status === 'read') return '<span class="badge read">Ўқилган</span>';
     return '';
@@ -261,13 +277,11 @@
         <h1 class="hero-title">كتاب</h1>
         <p class="hero-name">КИТОБ</p>
         <p class="hero-sub">Очиқ кутубхона — китобларни туркумлар бўйича кўриб чиқинг, изланг ва офлайн ўқинг</p>
-        <div class="hero-divider"></div>
-        <div class="hero-stats">
-          <div class="hero-stat"><div class="num">${stats.books}</div><div class="lbl">китоб</div></div>
-          <div class="hero-stat"><div class="num">${stats.authors}</div><div class="lbl">муаллиф</div></div>
-          <div class="hero-stat"><div class="num">${stats.cats}</div><div class="lbl">туркум</div></div>
-          <div class="hero-stat"><div class="num">${stats.read}</div><div class="lbl">ўқилган</div></div>
+        <div class="hero-search">
+          <input id="hero-search" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
+          <button id="hero-mic" class="voice-btn" aria-label="Овозли қидирув" title="Овозли қидирув">${ICO.mic}</button>
         </div>
+        <p class="hero-stats-line">${stats.books} китоб · ${stats.authors} муаллиф · ${stats.cats} туркум · ${stats.read} ўқилган</p>
       </section>
       <h2 class="section-title">Турқумлар феҳристи <span class="count-chip">${topCats.length}</span></h2>
       <div class="sec-grid">
@@ -279,7 +293,7 @@
             <span class="sec-info">
               <span class="sec-name">${esc(c.name)}</span><br>
               <span class="sec-count">${counts[c.id] || 0} китоб</span>
-              ${kids.length ? `<span class="sec-chips">${kids.map((k) => `<span class="sec-chip">${esc(k.name)} <b>${counts[k.id] || 0}</b></span>`).join('')}</span>` : ''}
+              ${kids.length ? `<span class="sec-chips">${kids.slice(0, 4).map((k) => `<span class="sec-chip">${esc(k.name)} <b>${counts[k.id] || 0}</b></span>`).join('')}${kids.length > 4 ? `<span class="sec-chip">+${kids.length - 4}</span>` : ''}</span>` : ''}
             </span>
           </a>`;
         }).join('')}
@@ -295,7 +309,7 @@
               </a>
             </div>`;
           }).join('')}</div>`
-        : emptyState('۞', 'Кутубхона ҳозирча бўш', 'Менюдаги «+ Китоб қўшиш» тугмаси ёки Созламалардаги импорт орқали китоблар қўшинг',
+        : emptyState(ICO.library, 'Кутубхона ҳозирча бўш', 'Менюдаги «+ Китоб қўшиш» тугмаси ёки Созламалардаги импорт орқали китоблар қўшинг',
           '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>')}
       ${recentlyRead.length ? `
         <h2 class="section-title">Сўнгги ўқилганлар <span class="count-chip">${recentlyRead.length}</span></h2>
@@ -304,6 +318,17 @@
     `;
     const emptyAdd = document.getElementById('empty-add');
     if (emptyAdd) emptyAdd.addEventListener('click', () => openBookForm());
+
+    const heroSearch = document.getElementById('hero-search');
+    if (heroSearch) {
+      attachVoice(document.getElementById('hero-mic'), heroSearch);
+      heroSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const q = heroSearch.value.trim();
+          if (q) location.hash = `#/search/${encodeURIComponent(q)}`;
+        }
+      });
+    }
   }
 
   async function renderList(filterOpts) {
@@ -380,7 +405,7 @@
           <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
         </a>
         ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
-        <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? '★' : '☆'}</button>
+        <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? ICO.star : ICO.starOff}</button>
       </div>`;
   }
 
@@ -441,7 +466,7 @@
         </div>` : ''}
       ${filterBarHtml(cats, catId)}
       ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState('📭', 'Бу туркумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
+        : emptyState(ICO.inbox, 'Бу туркумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
     `;
     bindFilterBar(() => renderCategory(catId));
     bindViewToggle(() => renderCategory(catId));
@@ -451,11 +476,11 @@
   async function renderFavorites() {
     const { list, catMap, cats } = await renderList({ favorite: true, status: state.filterStatus });
     $app.innerHTML = `
-      <h1 class="page-title">🔖 Саҳифа белгиси</h1>
+      <h1 class="page-title">${ICO.bookmark} Саҳифа белгиси</h1>
       <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
       ${filterBarHtml(cats, '')}
       ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState('🔖', 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасида ★ тугмаси билан китобни белгилаб қўйинг')}
+        : emptyState(ICO.bookmark, 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасидаги юлдузча тугмаси билан китобни белгилаб қўйинг')}
     `;
     bindFilterBar(() => renderFavorites());
     bindViewToggle(() => renderFavorites());
@@ -483,7 +508,7 @@
                 <span class="sec-count">${count} китоб</span>
               </span>
             </a>`).join('')}</div>`
-        : emptyState('✍️', 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади')}
+        : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади')}
     `;
   }
 
@@ -499,7 +524,7 @@
       <p class="page-sub">${books.length} китоб</p>
       ${books.length
         ? booksAreaHtml(books, catMap)
-        : emptyState('📭', 'Китоб топилмади', 'Бу муаллифнинг китоблари олиб ташланган бўлиши мумкин')}
+        : emptyState(ICO.inbox, 'Китоб топилмади', 'Бу муаллифнинг китоблари олиб ташланган бўлиши мумкин')}
     `;
     bindBookRows(() => renderAuthor(name));
   }
@@ -507,11 +532,11 @@
   async function renderReading() {
     const { list, catMap, cats } = await renderList({ status: 'reading' });
     $app.innerHTML = `
-      <h1 class="page-title">📖 Ўқилаётган китоблар</h1>
+      <h1 class="page-title">${ICO.bookOpen} Ўқилаётган китоблар</h1>
       <p class="page-sub">Ўқишни давом эттириш учун китобни танланг</p>
       ${filterBarHtml(cats, '')}
       ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState('📖', 'Ҳозирча ўқилаётган китоб йўқ', 'Китоб ҳолатини «Ўқилаётган» деб белгиланг')}
+        : emptyState(ICO.bookOpen, 'Ҳозирча ўқилаётган китоб йўқ', 'Китоб ҳолатини «Ўқилаётган» деб белгиланг')}
     `;
     bindFilterBar(() => renderReading());
     bindViewToggle(() => renderReading());
@@ -526,7 +551,7 @@
       <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
       ${list.length
         ? booksAreaHtml(list, catMap)
-        : emptyState('🔍', 'Ҳеч нарса топилмади', 'Бошқа сўз билан излаб кўринг')}
+        : emptyState(ICO.search, 'Ҳеч нарса топилмади', 'Бошқа сўз билан излаб кўринг')}
     `;
     bindBookRows(() => renderSearch(query));
   }
@@ -570,12 +595,12 @@
               <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
             </div>` : ''}
           <div class="detail-actions">
-            ${fileUrl ? `<a class="btn btn-primary" href="#/read/${book.id}">📖 Ўқиш</a>` : ''}
+            ${fileUrl ? `<a class="btn btn-primary" href="#/read/${book.id}">${ICO.bookOpen} Ўқиш</a>` : ''}
             ${fileUrl ? `<a class="btn btn-soft" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>` : ''}
-            <button class="btn btn-outline" id="btn-fav">${book.favorite ? '★ Белгиланган' : '☆ Белгилаш'}</button>
-            <button class="btn btn-outline" id="btn-share">↗ Улашиш</button>
-            <button class="btn btn-outline" id="btn-edit">✎ Таҳрирлаш</button>
-            <button class="btn btn-danger" id="btn-del">🗑 Ўчириш</button>
+            <button class="btn btn-outline" id="btn-fav">${book.favorite ? ICO.star + ' Белгиланган' : ICO.starOff + ' Белгилаш'}</button>
+            <button class="btn btn-outline" id="btn-share">${ICO.share} Улашиш</button>
+            <button class="btn btn-outline" id="btn-edit">${ICO.pen} Таҳрирлаш</button>
+            <button class="btn btn-danger" id="btn-del">${ICO.trash} Ўчириш</button>
           </div>
         </div>
       </div>
@@ -597,7 +622,7 @@
       book.favorite = !book.favorite;
       book.updatedAt = Date.now();
       await dbPut('books', book);
-      e.target.textContent = book.favorite ? '★ Белгиланган' : '☆ Белгилаш';
+      e.currentTarget.innerHTML = book.favorite ? ICO.star + ' Белгиланган' : ICO.starOff + ' Белгилаш';
       toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
     });
 
@@ -782,7 +807,7 @@
 
   function renderSettings() {
     $app.innerHTML = `
-      <h1 class="page-title">⚙️ Созламалар</h1>
+      <h1 class="page-title">${ICO.gear} Созламалар</h1>
       <p class="page-sub">Иловани бошқариш ва захирра</p>
       <div class="settings-block">
         <h3>Захирага сақлаш</h3>
@@ -802,7 +827,7 @@
       <div class="settings-block">
         <h3>Каталогни нашр этиш</h3>
         <p>Кутубхонани ташриф буюрувчиларга кўрсатиш учун: 1) PDF файлларни репозиторийдаги <b>files/</b> папкасага жойланг; 2) китоб формасида «Файл ҳаволаси» майдонига <b>files/файл-номи.pdf</b> ёзинг; 3) шу тугма билан <b>books.json</b> ни юклаб олиб, репозиторийдаги <b>data/books.json</b> ни алмаштиринг. Сайтдаги барча ташриф буюрувчилар каталогни кўради ва китобларни ўқийди.</p>
-        <button class="btn btn-primary" id="s-publish">📦 Нашр учун каталог (books.json)</button>
+        <button class="btn btn-primary" id="s-publish">${ICO.up} Нашр учун каталог (books.json)</button>
       </div>
       <div class="settings-block">
         <h3>Илова ҳақида</h3>
@@ -952,33 +977,50 @@
     {
       const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
       if (!url) { location.hash = `#/book/${book.id}`; return; }
+      const sideOpen = window.matchMedia('(min-width: 901px)').matches;
       $app.innerHTML = `
         <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
-        <div class="reader-wrap">
-          ${readerTabs.length > 1 ? `
-            <div class="reader-tabs">
+        <div class="reader-layout">
+          <aside class="reader-side ${sideOpen ? '' : 'closed'}" id="reader-side">
+            <div class="reader-side-head">${ICO.panel} Очилган китоблар
+              <button class="icon-btn reader-side-close" id="rs-close" aria-label="Ёпиш">${ICO.close}</button>
+            </div>
+            <nav class="reader-side-nav">
               ${readerTabs.map((t) => `
-                <a class="rtab ${t.id === book.id ? 'active' : ''}" href="#/read/${t.id}">
-                  <span class="rtab-title">${esc(t.title)}</span>
-                  ${t.id !== book.id ? `<span class="rtab-close" data-id="${t.id}">×</span>` : ''}
+                <a class="reader-tab ${t.id === book.id ? 'active' : ''}" href="#/read/${t.id}">
+                  <span class="rtab-title ${isArabic(t.title) ? 'arabic' : ''}">${esc(t.title)}</span>
+                  ${t.id !== book.id ? `<span class="rtab-close" data-id="${t.id}" title="Ёпиш">${ICO.close}</span>` : ''}
                 </a>`).join('')}
-            </div>` : ''}
-          <div class="reader-tools">
-            <button class="btn btn-outline" id="btn-focus">${ICO.focus} Диққат режими</button>
-            <a class="btn btn-soft" href="${esc(url)}" target="_blank" rel="noopener">↗ Янги ойнада очиш</a>
-            <a class="btn btn-soft" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>
-            <span class="reader-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</span>
+            </nav>
+            <p class="reader-side-hint">Солиқиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</p>
+          </aside>
+          <div class="reader-main">
+            ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
+              ? emptyState(ICO.book, 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
+                `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
+              : `<iframe class="reader-frame" src="${esc(url)}" title="${esc(book.title)}"></iframe>`}
           </div>
-          ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
-            ? emptyState('📘', 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
-              `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-            : `<iframe class="reader-frame" src="${esc(url)}" title="${esc(book.title)}"></iframe>`}
+        </div>
+        <div class="reader-bar">
+          <button class="rbtn" id="btn-side" title="Таблар панел">${ICO.panel} <span>Таблар</span></button>
+          <span class="rb-sep"></span>
+          <button class="rbtn" id="btn-focus">${ICO.focus} <span>Диққат режими</span></button>
+          <span class="rb-sep"></span>
+          <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.ext} <span>Ойна</span></a>
+          <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
         </div>
       `;
 
+      document.getElementById('btn-side').addEventListener('click', () => {
+        document.getElementById('reader-side').classList.toggle('closed');
+      });
+      document.getElementById('rs-close').addEventListener('click', () => {
+        document.getElementById('reader-side').classList.add('closed');
+      });
+
       document.getElementById('btn-focus').addEventListener('click', (e) => {
         const on = document.body.classList.toggle('focus-mode');
-        e.currentTarget.innerHTML = on ? `${ICO.close} Режимдан чиқиш` : `${ICO.focus} Диққат режими`;
+        e.currentTarget.innerHTML = on ? `${ICO.close} <span>Режимдан чиқиш</span>` : `${ICO.focus} <span>Диққат режими</span>`;
       });
 
       document.querySelectorAll('.rtab-close').forEach((x) => x.addEventListener('click', (e) => {
@@ -1047,7 +1089,7 @@
       <div class="quick-search">
         <div class="qs-row">
           <input id="qs-input" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
-          <button id="qs-mic" class="qs-mic" type="button" aria-label="Овозли қидирув">🎤</button>
+          <button id="qs-mic" class="qs-mic" type="button" aria-label="Овозли қидирув">${ICO.mic}</button>
         </div>
         <div id="qs-results" class="qs-results"></div>
         <div class="qs-hint">Enter — излаш · Esc — ёпиш</div>
@@ -1064,11 +1106,11 @@
       const parents = cats.filter((c) => !c.parent);
       return [
         { label: 'Феҳрист (бош саҳифа)', hash: '#/' },
-        { label: '✍ Муаллифлар', hash: '#/authors' },
-        { label: '🔖 Саҳифа белгилари', hash: '#/favorites' },
-        { label: '📖 Ўқилаётганлар', hash: '#/reading' },
-        { label: '⚙ Созламалар', hash: '#/settings' },
-        ...parents.map((c) => ({ label: `📚 ${c.name}`, hash: `#/category/${c.id}` })),
+        { label: 'Муаллифлар', hash: '#/authors' },
+        { label: 'Саҳифа белгилари', hash: '#/favorites' },
+        { label: 'Ўқилаётганлар', hash: '#/reading' },
+        { label: 'Созламалар', hash: '#/settings' },
+        ...parents.map((c) => ({ label: c.name, hash: `#/category/${c.id}` })),
       ];
     };
 
@@ -1246,9 +1288,11 @@
     });
 
     document.getElementById('btn-theme').addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const cycle = { light: 'sepia', sepia: 'dark', dark: 'light' };
+      const next = cycle[document.documentElement.dataset.theme] || 'light';
       document.documentElement.dataset.theme = next;
       localStorage.setItem('kitob-theme', next);
+      toast(next === 'light' ? 'Ой мавзуси' : next === 'sepia' ? 'Пергамент (ўқиш) мавзуси' : 'Тунги мавзу');
     });
 
     document.getElementById('btn-add').addEventListener('click', () => openBookForm());
