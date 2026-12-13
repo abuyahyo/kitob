@@ -70,7 +70,6 @@
   let objectUrls = [];
   let state = {
     route: '#/',
-    searchQuery: '',
     filterCategory: '',
     filterAuthor: '',
     filterStatus: '',
@@ -365,7 +364,7 @@
       <div class="filters">
         <select id="f-cat">
           <option value="">Барча туркумлар</option>
-          ${cats.map((c) => `<option value="${c.id}" ${selectedCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+          ${cats.map((c) => `<option value="${esc(c.id)}" ${selectedCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
         </select>
         <select id="f-author">
           <option value="">Барча муаллифлар</option>
@@ -396,7 +395,7 @@
   }
 
   function formatLabel(book) {
-    if ((book.fileType || '').includes('epub') || (book.fileName || '').endsWith('.epub')) return 'EPUB';
+    if ((book.fileType || '').includes('epub') || (book.fileName || '').endsWith('.epub') || (book.fileUrl || '').endsWith('.epub')) return 'EPUB';
     if (book.file || book.fileUrl) return 'PDF';
     return '—';
   }
@@ -464,7 +463,7 @@
     if (!cat) { renderLibrary(); return; }
     const cats = await getCategories();
     const childIds = cats.filter((c) => c.parent === cat.id).map((c) => c.id);
-    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds], status: state.filterStatus });
+    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds], status: state.filterStatus, author: state.filterAuthor });
     const children = cats.filter((c) => c.parent === cat.id);
     const allBooks = await dbGetAll('books');
     const childCounts = {};
@@ -529,7 +528,7 @@
   }
 
   async function renderAuthor(name) {
-    const decoded = decodeURIComponent(name);
+    const decoded = safeDecode(name);
     const books = (await dbGetAll('books')).filter((b) => (b.author || '').trim() === decoded);
     const cats = await getCategories();
     const catMap = new Map(cats.map((c) => [c.id, c]));
@@ -661,7 +660,6 @@
   }
 
   async function renderSearch(query) {
-    if (query) pushSearchHistory(query);
     const { list, catMap } = await renderList({ query });
     $app.innerHTML = `
       <a href="#/" class="back-link">← Кутубхона</a>
@@ -688,7 +686,7 @@
         <div>
           <div class="detail-cover">${coverHtml(book)}</div>
           <div class="progress-box">
-            <input type="number" id="cur-page" min="0" max="${book.pages || ''}" value="${book.currentPage || 0}" placeholder="Саҳифа">
+            <input type="number" id="cur-page" min="0"${book.pages ? ` max="${book.pages}"` : ''} value="${book.currentPage || 0}" placeholder="Саҳифа">
             <span class="progress-label">${book.pages ? `/ ${book.pages} саҳифа` : 'жорий саҳифа'}</span>
             <button class="btn btn-soft" id="save-progress">Сақлаш</button>
           </div>
@@ -702,7 +700,7 @@
             ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
             ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
             <span class="meta-chip">Ҳолат: <b>${STATUS[book.status] || '—'}</b></span>
-            ${book.textQuality ? `<span class="meta-chip ${isArabic(book.title) ? '' : ''}">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
+            ${book.textQuality ? `<span class="meta-chip">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
             <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
             ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
           </div>
@@ -793,7 +791,7 @@
     const parents = cats.filter((c) => !c.parent);
     return parents.map((p) => {
       const kids = cats.filter((c) => c.parent === p.id);
-      const opt = (c, indent) => `<option value="${c.id}" ${selected === c.id ? 'selected' : ''}>${indent ? '— ' : ''}${esc(c.name)}</option>`;
+      const opt = (c, indent) => `<option value="${esc(c.id)}" ${selected === c.id ? 'selected' : ''}>${indent ? '— ' : ''}${esc(c.name)}</option>`;
       return `<optgroup label="${esc(p.name)}">${opt(p)}${kids.map((k) => opt(k, true)).join('')}</optgroup>`;
     }).join('');
   }
@@ -886,6 +884,15 @@
 
     modal.querySelector('#book-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      try {
+        await saveBookForm(e, existing);
+      } catch {
+        toast('Сақлашда хатолик — балки, хотира тўлгандир');
+      }
+    });
+  }
+
+  async function saveBookForm(e, existing) {
       const fd = new FormData(e.target);
       const rec = { ...b };
       rec.title = fd.get('title').trim();
@@ -923,7 +930,6 @@
       closeModal();
       toast(existing ? 'Китоб сақланди' : 'Китоб қўшилди');
       render();
-    });
   }
 
   function renderSettings() {
@@ -1048,11 +1054,12 @@
       const text = await file.text();
       const data = JSON.parse(text);
       if (data.app !== 'kitob' || !Array.isArray(data.books)) throw new Error('bad format');
+      const strip = (b) => { delete b.published; return b; };
       const existing = await dbGetAll('books');
       const key = (b) => `${(b.title || '').toLowerCase()}|${(b.author || '').toLowerCase()}`;
       const existingMap = new Map(existing.map((b) => [key(b), b]));
       let added = 0, updated = 0;
-      for (const item of data.books) {
+      for (const item of data.books.map(strip)) {
         delete item.id;
         const match = existingMap.get(key(item));
         if (match) {
@@ -1142,14 +1149,21 @@
     }
   }
 
+  function safeDecode(v) {
+    try { return decodeURIComponent(v); } catch { return v; }
+  }
+
   let routeHistory = [];
 
   async function render() {
     revokeUrls();
     const hash = location.hash || '#/';
     if (routeHistory[routeHistory.length - 1] !== hash) {
-      routeHistory.push(hash);
-      if (routeHistory.length > 20) routeHistory = routeHistory.slice(-20);
+      if (routeHistory.length >= 2 && routeHistory[routeHistory.length - 2] === hash) routeHistory.pop();
+      else {
+        routeHistory.push(hash);
+        if (routeHistory.length > 20) routeHistory = routeHistory.slice(-20);
+      }
     }
     state.route = hash;
     syncNavActive();
@@ -1161,9 +1175,9 @@
     else if (hash === '#/favorites') await renderFavorites();
     else if (hash === '#/reading') await renderReading();
     else if (hash === '#/settings') renderSettings();
-    else if (hash.startsWith('#/book/')) await renderBook(hash.split('/')[2]);
-    else if (hash.startsWith('#/read/')) renderReader(hash.split('/')[2]);
-    else if (hash.startsWith('#/search/')) await renderSearch(decodeURIComponent(hash.replace('#/search/', '')));
+    else if (hash.startsWith('#/book/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderBook(id); else await renderLibrary(); }
+    else if (hash.startsWith('#/read/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) renderReader(id); else await renderLibrary(); }
+    else if (hash.startsWith('#/search/')) await renderSearch(safeDecode(hash.replace('#/search/', '')));
     else await renderLibrary();
   }
 
@@ -1261,7 +1275,7 @@
       if (e.key === 'Enter') {
         const q = input.value.trim();
         closeModal();
-        if (q) location.hash = `#/search/${encodeURIComponent(q)}`;
+        if (q) { pushSearchHistory(q); location.hash = `#/search/${encodeURIComponent(q)}`; }
       }
     });
     run();
@@ -1358,7 +1372,7 @@
       drawerBtn.style.display = 'none';
     } else if (isIos) {
       iosHint.style.display = 'block';
-      setTimeout(() => showBanner('Safari\'да «Поделиться» → «Бош ekranga qo\'shish» орқали ўрнатилади'), 3000);
+      setTimeout(() => showBanner('Safari\'да «Улашиш» → «Бош экранга қўшиш» орқали ўрнатилади'), 3000);
     }
   }
 
@@ -1416,6 +1430,7 @@
 
     window.addEventListener('hashchange', () => {
       searchInput.blur();
+      if (location.hash.startsWith('#/search/')) pushSearchHistory(safeDecode(location.hash.replace('#/search/', '')));
       render();
     });
 
@@ -1429,6 +1444,8 @@
       ]);
       await syncPublishedCatalog();
       render();
+    }).catch(() => {
+      $app.innerHTML = `<div class='empty-state' style='text-align:center;padding:60px 20px'><h2>Маълумотлар базаси очилмади</h2><p>Браузер хотираси блокланган бўлиши мумкин — иловани ёпиб, қайта очинг ёки махсус режимдан чиқинг.</p></div>`;
     });
   }
 

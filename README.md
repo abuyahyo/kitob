@@ -1,24 +1,22 @@
 # Kitob — Ochiq kutubxona
 
-turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kitoblarni jamlaydigan ommaviy katalog PWA (Progressive Web App) ilovasi. Mehmonlar kitoblarni ko'rib chiqadi, izlaydi va o'qiydi; egaligi esa yangi kitoblarni qo'shib boradi. Shaxsiy qaydlar faqat har bir foydalanuvchining brauzerida (IndexedDB) saqlanadi — hech qanday server kerak emas.
+turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kitoblarni jamlaydigan ommaviy katalog PWA (Progressive Web App) ilovasi. Mehmonlar kitoblarni ko'rib chiqadi, izlaydi va o'qiydi; katalogga kitob qo'shish huquqi faqat egasida (admin). Shaxsiy qaydlar (sevimlilar, o'qish holati, sahifa belgisi) faqat har bir foydalanuvchining brauzerida (IndexedDB) saqlanadi — hech qanday server kerak emas.
 
 ## Imkoniyatlar
 
-- **Kutubxona sahifasi (#/library)** — turath.io uslubidagi chipli tablar: Барчаси · Сараланганлар · Ўқилаётганлар · Офлайн · Муаллифлар · Туркумлар
-- **Kutubxona katalogi** — raqamlangan turkumlar fehristi, so'nggi qo'shilganlar va o'qilganlar ro'yxati
-- **Fayl hajmi va oflayn belgisi** — ro'yxatda har bir kitobning hajmi (MB) va qurilmaga yuklanganlar «офлайн» chipi bilan
-- **Turkumlar va subturkumlar** — Qur'on va tafsir, Hadis, Aqida, Fiqh (Hanafiy, Shofeiy, Hanbaliy, Molikiy) va boshqalar; o'zingiz ham qo'shishingiz mumkin
-- **Kitob qo'shish** — nomi, muallifi, yili, nashriyoti, muhaqqiqi, manbalari, tavsifi, muqova rasmi va PDF/EPUB fayli bilan (kitob pasporti)
-- **Ichida o'qish** — yuklangan PDF fayllarni ilova ichida ochib o'qish; «Diqqat rejimi» butun ekranni kitobga beradi
-- **O'qish holati va tarixi** — o'qilmagan / o'qilayotgan / o'qilgan, joriy sahifa, o'qish foizi, «So'nggi o'qilganlar»
-- **Mualliflar bo'limi** — barcha mualliflar kitoblar soni bo'yicha, har bir muallifning alohida sahifasi
-- **Sahifa belgisi** — sevimli kitoblarni alohida belgilash
-- **Izlash** — tezkor qidiruv palitrasi (Ctrl+K), ovozli qidiruv (🎤), to'liq qidiruv sahifasi; nomi, muallifi yoki tavsifi bo'yicha
-- **Statistika** — kitoblar, mualliflar, turkumlar va o'qilganlar soni
-- **Zaxira (eksport/import)** — kitoblar ro'yxatini JSON faylga saqlash va tiklash
-- **Mobil uchun moslashgan** — yig'iladigan yon menyu, «Ilovani o'rnatish» banneri (Android/iOS ko'rsatmasi bilan)
-- **PWA** — telefon ekraniga o'rnatish va internet bo'lmasa ham to'liq ishlash (PDF'lar ham offline)
-- **Tungi rejim** — tizim mavzusiga moslashadi, qo'lda ham almashtiriladi
+- **Bosh sahifa = Kutubxona** — `#/` va `#/library` bir xil sahifa: raqamlangan turkum kartochkalari, ichki turkum chiplari va statistika satri
+- **Tablar** — Барчаси · Сараланганлар · Офлайн · Муаллифлар · Туркумлар
+- **Zich ro'yxat va kartochkalar** — ro'yxat ko'rinishi standart; grid/list tugmasi bilan almashinadi; har bir qatorda nomi, muallifi, hajmi (MB), formati (PDF/EPUB) va oflayn belgisi
+- **Filtrlar** — turkum, muallif va o'qish holati bo'yicha; saralash (yangi / nomi / muallif)
+- **Turkumlar va subturkumlar** — Qur'on va tafsir, Hadis, Aqida, Fiqh (Hanafiy, Shofeiy, Hanbaliy, Molikiy) va boshqalar
+- **Kitob qo'shish (admin)** — nomi, muallifi, yili, nashriyoti, muhaqqiqi, manbalari, tavsifi, muqova rasmi, PDF/EPUB fayli yoki fayl havolasi (URL)
+- **Ichida o'qish** — yuklangan PDF fayllarni ilova ichida ochish; «Diqqat rejimi» (focus-mode), shrift sozlamalari, sahifa belgisi
+- **Izlash** — tezkor qidiruv palitrasi (Ctrl+K), to'liq qidiruv sahifasi; nomi, muallifi yoki tavsifi bo'yicha; qidiruv tarixi
+- **Mualliflar** — barcha mualliflar kitoblar soni bo'yicha, har bir muallifning alohida sahifasi
+- **Zaxira (eksport/import)** — shaxsiy bazani JSON faylga saqlash va tiklash (admin)
+- **Mobil uchun moslashgan** — yig'iladigan yon menyu, pastki navigatsiya, «Ilovani o'rnatish» banneri (Android/iOS ko'rsatmasi bilan)
+- **PWA** — telefon ekraniga o'rnatish; yuklangan fayllar internet bo'lmasa ham o'qiladi
+- **3 xil mavzu** — yorug' / sepia / tungi, qo'lda almashtiriladi
 - **Arabcha matn** — Amiri va Noto Naskh Arabic shriftlarida, arab yozuvli nom va tavsiflar uchun RTL ko'rinish
 
 ## Ishga tushirish
@@ -51,33 +49,37 @@ So'ng brauzerda `http://localhost:8080` ni oching.
 index.html          — asosiy sahifa
 manifest.webmanifest — PWA manifesti
 sw.js               — Service Worker (offline kesh)
-css/styles.css      — uslublar (yorug'/tungi rejim)
+css/styles.css      — uslublar (yorug'/sepia/tungi rejim)
 js/app.js           — barcha mantiq: IndexedDB, router, UI
-icons/              — SVG ikonkalar
+icons/              — SVG va PNG ikonkalar
 data/books.json     — ommaviy katalog (nashr etilgan kitoblar ro'yxati)
 files/              — nashr etilgan kitob fayllari (PDF/EPUB)
 ```
 
-## Catalogni nashr etish (ommaviy katalog)
+## Ommaviy katalog (data/books.json)
 
-Saytdagi katalog repozitoriydagi `data/books.json` faylidan keladi. Kitob qo'shish va nashr etish tartibi:
+Saytdagi katalog repozitoriydagi `data/books.json` faylidan keladi. Katalog `app: 'kitob-catalog'` formatida bo'lib, har bir kitobda `pid` (o'zgarmas identifikator), `title`, `author`, `categoryId`, `fileUrl`, `fileSize`, `pages`, `textQuality` (`verified` — tahqiqlangan / `ocr`) va boshqa maydonlar bo'ladi. Katalogni tahrirlash tartibi:
 
-1. **PDF fayllarni repozitoriyga joylang** — `files/` papkasiga (masalan, `files/sahih-buxoriy.pdf`)
-2. **Ilovada kitob qo'shing** — «Fayl havolasi (URL)» maydoniga fayl manzilini yozing: `files/sahih-buxoriy.pdf` yoki tashqi `https://…` havola
-3. **Katalog eksportini oling** — Sozlamalar → «Catalogni nashr etish» → tugma bosilganda `books.json` yuklab olinadi
-4. **Repoga joylang** — yuklab olingan faylni `data/books.json` o'rniga qo'ying va repoga push qiling
+1. **PDF faylni repozitoriyga joylang** — `files/` papkasiga (masalan, `files/sahih-buxoriy.pdf`)
+2. **`data/books.json` ga kitob yozuvini qo'shing** — mavjud yozuvlardan birini nusxa olib, `pid` ni yangilang (masalan, `bukhari-1`)
+3. **Repoga push qiling** — GitHub Pages yangilangach, saytga kirganda ilova katalogni yuklab, kitoblarni mahalliy bazaga sinxronlaydi
 
-Hozirda katalogda ilovani sinab ko‘rish uchun bitta **namuna kitob** (`files/namuna-kitob.pdf`) turadi — uni `data/books.json` ro‘yxatidan olib tashlash orqali katalogdan yo‘q qilish mumkin.
+Sinxronlash qoidalari:
 
-Saytga kirganda ilova `data/books.json` ni yuklab, kitoblarni mahalliy bazaga sinxronlaydi (`pid` orqali); mehmonlarning sevimlilar, o'qish holati va sahifa qaydlari saqlanib qoladi. Katalogdan olib tashlangan kitoblar avtomatik yo'qoladi.
+- Kitoblar `pid` orqali juftlashtiriladi — mehmonlarning sevimlilar, o'qish holati va sahifa qaydlari saqlanib qoladi
+- Katalogdan olib tashlangan kitoblar (faqat katalogdan kelganlari) avtomatik yo'qoladi
+- Foydalanuvchining qurilmaga yuklab olingan fayllari va muqova rasmlari sinxronlash paytida yo'qotilmaydi
+- Katalogdagi `fileUrl` orqali ko'rsatilgan PDF'lar internet orqali ochiladi; qurilmaga yuklab olingan (IndexedDB dagi) fayllar oflayn o'qiladi
 
-Shaxsiy fayllar (muqova rasmlari, yuklab olingan PDF'lar) faqat brauzerda qoladi va katalogga kirmaydi — katalogda faqat havolalar saqlanadi.
+Hozirda katalogda ilovani sinab ko'rish uchun bitta **namuna kitob** (`files/namuna-kitob.pdf`) turadi — uni `data/books.json` ro'yxatidan olib tashlash orqali katalogdan yo'q qilish mumkin.
+
+> Eslatma: Sozlamalardagi «Zaxiraga saqlash» eksporti (`app: 'kitob'`) shaxsiy zaxira nusxasi — uni katalog sifatida ishlatib bo'lmaydi. Katalog faqat `data/books.json` ni qo'lda tahrirlash orqali yangilanadi.
 
 ## Admin rejimi (kitob yuklash huquqi)
 
-Ochiq katalogga kitob qo'shish, tahrirlash, o'chirish, import/eksport va nashr etish faqat **admin** uchun ochiq. Mehmonlar saytdan faqat o'qish, qidirish va shaxsiy sevimlilar/holatlar bilan foydalanadi.
+Katalogga kitob qo'shish, tahrirlash, o'chirish va import/eksport faqat **admin** uchun ochiq. Mehmonlar saytdan faqat o'qish, qidirish va shaxsiy sevimlilar/holatlar bilan foydalanadi.
 
-- **Kirish**: Sozlamalar → «Бошқарув» → «Админ сифатида кириш» (yoki «+ Китоб» tugmasi)
+- **Kirish**: Sozlamalar → «Бошқарув» → «Админ сифатида кириш»
 - **Parol**: faqat egasiga ma'lum; repo'da saqlanmaydi
 - **Chiqish**: Sozlamalar → «Админ режимидан чиқиш»
 
@@ -85,9 +87,8 @@ Parolni o'zgartirish:
 
 1. Yangi parolning SHA-256 hashini hisoblang:
    ```bash
-   node -e "require('crypto').subtle.digest('SHA-256', Buffer.from('YANGI-PAROL')).then(b => console.log(Buffer.from(b).toString('hex')))"
+   node -e "console.log(require('crypto').createHash('sha256').update('YANGI-PAROL').digest('hex'))"
    ```
-   (Node 20+ da `crypto.subtle` global mavjud; eskicha: `node -e "console.log(require('crypto').createHash('sha256').update('YANGI-PAROL').digest('hex'))"`)
 2. `js/app.js` boshidagi `ADMIN_HASH` konstantasini yangi hash bilan almashtiring va repoga push qiling.
 
 Eslatma: bu klient tomonidagi cheklov — uni texnik foydalanuvchi chetlab o'tishi mumkin. Katalogga haqiqiy yozish huquqi baribir GitHub repozitoriyasiga yozish huquqidan (`write access`) keladi, u faqat egada bo'ladi.
