@@ -76,7 +76,7 @@
     filterStatus: '',
     sortBy: 'newest',
     view: localStorage.getItem('kitob-view') || 'list',
-    libTab: localStorage.getItem('kitob-libtab') || 'all',
+    libTab: ['all', 'fav', 'offline', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
   };
 
   function getSearchHistory() {
@@ -567,14 +567,12 @@
     const counts = {
       all: books.length,
       fav: books.filter((b) => b.favorite).length,
-      reading: books.filter((b) => b.status === 'reading').length,
       offline: books.filter((b) => b.file).length,
     };
     const tab = state.libTab;
     const tabs = [
       { id: 'all', label: 'Барчаси', count: counts.all },
       { id: 'fav', label: 'Сараланганлар', count: counts.fav },
-      { id: 'reading', label: 'Ўқилаётганлар', count: counts.reading },
       { id: 'offline', label: 'Офлайн', count: counts.offline },
       { id: 'authors', label: 'Муаллифлар' },
       { id: 'cats', label: 'Туркумлар' },
@@ -629,13 +627,13 @@
           }).join('')}</div>`
         : emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
     } else {
-      const opts = { status: tab === 'reading' ? 'reading' : state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory };
+      const opts = { status: state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory };
       if (tab === 'fav') opts.favorite = true;
       if (tab === 'offline') opts.offline = true;
       const { list } = await renderList(opts);
       const authors = uniqueAuthors(books);
       body = `
-        ${filterBarHtml(cats, state.filterCategory, authors, tab === 'reading')}
+        ${filterBarHtml(cats, state.filterCategory, authors)}
         ${list.length ? booksAreaHtml(list, catMap)
           : tab === 'offline'
             ? emptyState(ICO.down, 'Офлайн юкланган китоб йўқ', 'Китоб файлини қурилмага юклаб олсангиз, интернетсиз ўқиш мумкин')
@@ -1187,7 +1185,6 @@
         { label: 'Феҳрист (бош саҳифа)', hash: '#/' },
         { label: 'Муаллифлар', hash: '#/authors' },
         { label: 'Саҳифа белгилари', hash: '#/favorites' },
-        { label: 'Ўқилаётганлар', hash: '#/reading' },
         { label: 'Созламалар', hash: '#/settings' },
         ...parents.map((c) => ({ label: c.name, hash: `#/category/${c.id}` })),
       ];
