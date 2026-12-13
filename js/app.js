@@ -1,0 +1,681 @@
+(() => {
+  'use strict';
+
+  const DB_NAME = 'kitob-db';
+  const DB_VERSION = 1;
+
+  const STATUS = {
+    unread: 'Ўқилмаган',
+    reading: 'Ўқилаётган',
+    read: 'Ўқилган',
+  };
+
+  const PRESET_CATEGORIES = [
+    { id: 'quran', name: 'Қуръон ва тафсир', icon: '📖', preset: true },
+    { id: 'hadis', name: 'Ҳадис ва унинг илмлари', icon: '🕌', preset: true },
+    { id: 'aqida', name: 'Ақида', icon: '🕋', preset: true },
+    { id: 'fiqh', name: 'Фиқҳ ва усуллари', icon: '⚖️', preset: true },
+    { id: 'raqaiq', name: 'Рақаиқ ва ахлоқ', icon: '🌿', preset: true },
+    { id: 'sira', name: 'Сира ва таърих', icon: '📜', preset: true },
+    { id: 'til', name: 'Тил ва адабиёт', icon: '✍️', preset: true },
+    { id: 'umumiy', name: 'Умумий', icon: '📚', preset: true },
+  ];
+
+  let db = null;
+  let objectUrls = [];
+  let state = {
+    route: '#/',
+    searchQuery: '',
+    filterCategory: '',
+    filterStatus: '',
+    sortBy: 'newest',
+  };
+
+  function dbOpen() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('books')) {
+          const s = d.createObjectStore('books', { keyPath: 'id', autoIncrement: true });
+          s.createIndex('categoryId', 'categoryId');
+          s.createIndex('status', 'status');
+        }
+        if (!d.objectStoreNames.contains('categories')) {
+          d.createObjectStore('categories', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function tx(store, mode, fn) {
+    return new Promise((resolve, reject) => {
+      const t = db.transaction(store, mode);
+      const s = t.objectStore(store);
+      const out = fn(s);
+      t.oncomplete = () => resolve(out.result !== undefined ? out.result : out);
+      t.onerror = () => reject(t.error);
+    });
+  }
+
+  const dbGetAll = (store) => tx(store, 'readonly', (s) => s.getAll());
+  const dbGet = (store, key) => tx(store, 'readonly', (s) => s.get(key));
+  const dbPut = (store, val) => tx(store, 'readwrite', (s) => s.put(val));
+  const dbDelete = (store, key) => tx(store, 'readwrite', (s) => s.delete(key));
+
+  function trackUrl(url) {
+    objectUrls.push(url);
+    return url;
+  }
+
+  function revokeUrls() {
+    objectUrls.forEach((u) => URL.revokeObjectURL(u));
+    objectUrls = [];
+  }
+
+  const $app = document.getElementById('app');
+  const $modalRoot = document.getElementById('modal-root');
+  const $toastRoot = document.getElementById('toast-root');
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  function toast(msg) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    $toastRoot.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function closeModal() {
+    $modalRoot.innerHTML = '';
+  }
+
+  function openModal(html) {
+    $modalRoot.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
+    const overlay = $modalRoot.querySelector('.modal-overlay');
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+    return $modalRoot.querySelector('.modal');
+  }
+
+  async function getCategories() {
+    const custom = await dbGetAll('categories');
+    const map = new Map(PRESET_CATEGORIES.map((c) => [c.id, { ...c }]));
+    custom.forEach((c) => map.set(c.id, c));
+    return [...map.values()];
+  }
+
+  async function getCategory(id) {
+    if (!id) return null;
+    const all = await getCategories();
+    return all.find((c) => c.id === id) || null;
+  }
+
+  function statusBadge(book) {
+    if (book.favorite) return '<span class="badge fav">★</span>';
+    if (book.status === 'reading') return '<span class="badge reading">Ўқилаётган</span>';
+    if (book.status === 'read') return '<span class="badge read">Ўқилган</span>';
+    return '';
+  }
+
+  function coverHtml(book, cls) {
+    if (book.cover) {
+      return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(book.title)}">`;
+    }
+    return `<div class="no-cover">📕</div>`;
+  }
+
+  function progressHtml(book) {
+    if (!book.pages || book.status === 'unread') return '';
+    const pct = Math.min(100, Math.round(((book.currentPage || 0) / book.pages) * 100));
+    return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+  }
+
+  function bookCard(book, cat) {
+    return `
+      <a class="book-card" href="#/book/${book.id}">
+        ${statusBadge(book)}
+        <div class="book-cover">${coverHtml(book)}</div>
+        <div class="book-body">
+          <div class="book-title">${esc(book.title)}</div>
+          ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
+          ${cat ? `<div class="book-cat">${cat.icon} ${esc(cat.name)}</div>` : ''}
+          ${progressHtml(book)}
+        </div>
+      </a>`;
+  }
+
+  function emptyState(icon, title, text, actionHtml) {
+    return `
+      <div class="empty-state">
+        <div class="big">${icon}</div>
+        <h3>${esc(title)}</h3>
+        <p>${esc(text)}</p>
+        ${actionHtml || ''}
+      </div>`;
+  }
+
+  async function renderHome() {
+    const books = await dbGetAll('books');
+    const cats = await getCategories();
+
+    const stats = {
+      books: books.length,
+      authors: new Set(books.map((b) => b.author).filter(Boolean)).size,
+      cats: new Set(books.map((b) => b.categoryId).filter(Boolean)).size,
+      read: books.filter((b) => b.status === 'read').length,
+    };
+
+    const counts = {};
+    books.forEach((b) => { counts[b.categoryId] = (counts[b.categoryId] || 0) + 1; });
+
+    const recent = [...books].sort((a, b) => b.addedAt - a.addedAt).slice(0, 8);
+    const recentCat = await getCategories();
+    const catMap = new Map(recentCat.map((c) => [c.id, c]));
+
+    $app.innerHTML = `
+      <h1 class="page-title">Менинг кутубхонам</h1>
+      <p class="page-sub">Шахсий китобларингизни турқумлар бўйича жойлаб боринг</p>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num">${stats.books}</div><div class="stat-label">Китоб</div></div>
+        <div class="stat-card"><div class="stat-num">${stats.authors}</div><div class="stat-label">Муаллиф</div></div>
+        <div class="stat-card"><div class="stat-num">${stats.cats}</div><div class="stat-label">Турқум</div></div>
+        <div class="stat-card"><div class="stat-num">${stats.read}</div><div class="stat-label">Ўқилган</div></div>
+      </div>
+      <h2 class="section-title">Турқумлар</h2>
+      <div class="cat-grid">
+        ${cats.map((c) => `
+          <a class="cat-card" href="#/category/${c.id}">
+            <span class="cat-icon">${c.icon}</span>
+            <span class="cat-name">${esc(c.name)}</span>
+            <span class="cat-count">${counts[c.id] || 0} китоб</span>
+          </a>`).join('')}
+      </div>
+      <h2 class="section-title">Сўнгги қўшилганлар</h2>
+      ${recent.length
+        ? `<div class="book-grid">${recent.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        : emptyState('📚', 'Кутубхона ҳозирча бўш', 'Биринчи китобингизни қўшиш учун «+ Китоб қўшиш» тугмасини босинг',
+          '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>')}
+    `;
+    const emptyAdd = document.getElementById('empty-add');
+    if (emptyAdd) emptyAdd.addEventListener('click', () => openBookForm());
+  }
+
+  async function renderList(filterOpts) {
+    const books = await dbGetAll('books');
+    const cats = await getCategories();
+    const catMap = new Map(cats.map((c) => [c.id, c]));
+
+    let list = books;
+    if (filterOpts.categoryId) list = list.filter((b) => b.categoryId === filterOpts.categoryId);
+    if (filterOpts.status) list = list.filter((b) => b.status === filterOpts.status);
+    if (filterOpts.favorite) list = list.filter((b) => b.favorite);
+    if (filterOpts.query) {
+      const q = filterOpts.query.toLowerCase();
+      list = list.filter((b) =>
+        (b.title || '').toLowerCase().includes(q) ||
+        (b.author || '').toLowerCase().includes(q) ||
+        (b.description || '').toLowerCase().includes(q));
+    }
+
+    if (state.sortBy === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'uz'));
+    else if (state.sortBy === 'author') list.sort((a, b) => (a.author || '').localeCompare(b.author || '', 'uz'));
+    else list.sort((a, b) => b.addedAt - a.addedAt);
+
+    return { list, catMap, cats };
+  }
+
+  function filterBarHtml(cats, selectedCat) {
+    return `
+      <div class="filters">
+        <select id="f-cat">
+          <option value="">Барча турқумлар</option>
+          ${cats.map((c) => `<option value="${c.id}" ${selectedCat === c.id ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+        </select>
+        <select id="f-status">
+          <option value="">Барча ҳолатлар</option>
+          ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${state.filterStatus === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+        <select id="f-sort">
+          <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>Аввало янгилари</option>
+          <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Номи бўйича</option>
+          <option value="author" ${state.sortBy === 'author' ? 'selected' : ''}>Муаллифи бўйича</option>
+        </select>
+      </div>`;
+  }
+
+  function bindFilterBar(rerender) {
+    const fCat = document.getElementById('f-cat');
+    const fStatus = document.getElementById('f-status');
+    const fSort = document.getElementById('f-sort');
+    if (fCat) fCat.addEventListener('change', () => {
+      state.filterCategory = fCat.value;
+      if (location.hash.startsWith('#/category/')) {
+        location.hash = fCat.value ? `#/category/${fCat.value}` : '#/';
+      } else {
+        rerender();
+      }
+    });
+    if (fStatus) fStatus.addEventListener('change', () => { state.filterStatus = fStatus.value; rerender(); });
+    if (fSort) fSort.addEventListener('change', () => { state.sortBy = fSort.value; rerender(); });
+  }
+
+  async function renderCategory(catId) {
+    const cat = await getCategory(catId);
+    if (!cat) { renderHome(); return; }
+    const { list, catMap, cats } = await renderList({ categoryId: catId });
+
+    $app.innerHTML = `
+      <a href="#/" class="back-link">← Каталог</a>
+      <h1 class="page-title">${cat.icon} ${esc(cat.name)}</h1>
+      <p class="page-sub">${list.length} китоб</p>
+      ${filterBarHtml(cats, catId)}
+      ${list.length
+        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        : emptyState('📭', 'Бу турқумда ҳозирча китоб йўқ', 'Турқум ичидаги китоблар шу ерда кўринади')}
+    `;
+    bindFilterBar(() => renderCategory(catId));
+  }
+
+  async function renderFavorites() {
+    const { list, catMap, cats } = await renderList({ favorite: true });
+    $app.innerHTML = `
+      <h1 class="page-title">🔖 Саҳифа белгиси</h1>
+      <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
+      ${filterBarHtml(cats, '')}
+      ${list.length
+        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        : emptyState('🔖', 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасида ★ тугмаси билан китобни белгилаб қўйинг')}
+    `;
+    bindFilterBar(() => renderFavorites());
+  }
+
+  async function renderReading() {
+    const { list, catMap, cats } = await renderList({ status: 'reading' });
+    $app.innerHTML = `
+      <h1 class="page-title">📖 Ўқилаётган китоблар</h1>
+      <p class="page-sub">Ўқишни давом эттириш учун китобни танланг</p>
+      ${filterBarHtml(cats, '')}
+      ${list.length
+        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        : emptyState('📖', 'Ҳозирча ўқилаётган китоб йўқ', 'Китоб ҳолатини «Ўқилаётган» деб белгиланг')}
+    `;
+    bindFilterBar(() => renderReading());
+  }
+
+  async function renderSearch(query) {
+    const { list, catMap } = await renderList({ query });
+    $app.innerHTML = `
+      <a href="#/" class="back-link">← Каталог</a>
+      <h1 class="page-title">Излаш натижалари</h1>
+      <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
+      ${list.length
+        ? `<div class="book-grid">${list.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
+        : emptyState('🔍', 'Ҳеч нарса топилмади', 'Бошқа сўз билан излаб кўринг')}
+    `;
+  }
+
+  async function renderBook(id) {
+    const book = await dbGet('books', Number(id));
+    if (!book) { location.hash = '#/'; return; }
+    const cat = await getCategory(book.categoryId);
+    const fileUrl = book.file ? trackUrl(URL.createObjectURL(book.file)) : null;
+
+    $app.innerHTML = `
+      <a href="javascript:history.back()" class="back-link">← Орқага</a>
+      <div class="detail-card">
+        <div>
+          <div class="detail-cover">${coverHtml(book)}</div>
+          <div class="progress-box">
+            <input type="number" id="cur-page" min="0" max="${book.pages || ''}" value="${book.currentPage || 0}" placeholder="Саҳифа">
+            <span class="progress-label">${book.pages ? `/ ${book.pages} саҳифа` : 'жорий саҳифа'}</span>
+            <button class="btn btn-soft" id="save-progress">Сақлаш</button>
+          </div>
+        </div>
+        <div class="detail-info">
+          <h2 class="${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
+          ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : '<p class="detail-author">Муаллиф кўрсатилмаган</p>'}
+          <div class="meta-list">
+            ${cat ? `<span class="meta-chip">${cat.icon} <b>${esc(cat.name)}</b></span>` : ''}
+            ${book.year ? `<span class="meta-chip">Йил: <b>${esc(book.year)}</b></span>` : ''}
+            <span class="meta-chip">Ҳолат: <b>${STATUS[book.status] || '—'}</b></span>
+            <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
+            ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
+          </div>
+          ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
+          <div class="detail-actions">
+            ${book.file ? `<a class="btn btn-primary" href="${fileUrl}" target="_blank" rel="noopener">📖 Ўқиш</a>` : ''}
+            ${book.file ? `<a class="btn btn-soft" href="${fileUrl}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>` : ''}
+            <button class="btn btn-outline" id="btn-fav">${book.favorite ? '★ Белгиланган' : '☆ Белгилаш'}</button>
+            <button class="btn btn-outline" id="btn-edit">✎ Таҳрирлаш</button>
+            <button class="btn btn-danger" id="btn-del">🗑 Очириш</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('save-progress').addEventListener('click', async () => {
+      const val = Number(document.getElementById('cur-page').value) || 0;
+      book.currentPage = val;
+      if (book.pages && val >= book.pages && book.status !== 'read') {
+        book.status = 'read';
+        toast('Китоб ўқилган деб белгиланди');
+      }
+      book.updatedAt = Date.now();
+      await dbPut('books', book);
+      toast('Жорий саҳифа сақланди');
+    });
+
+    document.getElementById('btn-fav').addEventListener('click', async (e) => {
+      book.favorite = !book.favorite;
+      book.updatedAt = Date.now();
+      await dbPut('books', book);
+      e.target.textContent = book.favorite ? '★ Белгиланган' : '☆ Белгилаш';
+      toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
+    });
+
+    document.getElementById('btn-edit').addEventListener('click', () => openBookForm(book));
+
+    document.getElementById('btn-del').addEventListener('click', () => {
+      const modal = openModal(`
+        <div class="confirm-box">
+          <h3>Китобни очириш</h3>
+          <p>«${esc(book.title)}» китобини чиндан ҳам очирасизми? Бу амални қайтариб бўлмайди.</p>
+          <div class="modal-actions">
+            <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
+            <button class="btn btn-danger" id="c-del">Очириш</button>
+          </div>
+        </div>`);
+      modal.querySelector('#c-cancel').addEventListener('click', closeModal);
+      modal.querySelector('#c-del').addEventListener('click', async () => {
+        await dbDelete('books', book.id);
+        closeModal();
+        toast('Китоб очирилди');
+        location.hash = '#/';
+        render();
+      });
+    });
+  }
+
+  function isArabic(s) {
+    return /[\u0600-\u06FF]/.test(String(s || ''));
+  }
+
+  async function openBookForm(existing) {
+    const cats = await getCategories();
+    const b = existing || { status: 'unread', favorite: false };
+    const modal = openModal(`
+      <h3>${existing ? 'Китобни таҳрирлаш' : 'Янги китоб қўшиш'}</h3>
+      <form id="book-form">
+        <div class="form-grid">
+          <div class="field full">
+            <label>Китоб номи *</label>
+            <input name="title" required value="${esc(b.title || '')}">
+          </div>
+          <div class="field">
+            <label>Муаллиф</label>
+            <input name="author" value="${esc(b.author || '')}">
+          </div>
+          <div class="field">
+            <label>Нашр йили</label>
+            <input name="year" value="${esc(b.year || '')}">
+          </div>
+          <div class="field">
+            <label>Турқум</label>
+            <select name="categoryId">
+              <option value="">— Танланмаган —</option>
+              ${cats.map((c) => `<option value="${c.id}" ${b.categoryId === c.id ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Ҳолат</label>
+            <select name="status">
+              ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Умумий саҳифалар сони</label>
+            <input name="pages" type="number" min="0" value="${b.pages || ''}">
+          </div>
+          <div class="field">
+            <label>Жорий саҳифа</label>
+            <input name="currentPage" type="number" min="0" value="${b.currentPage || 0}">
+          </div>
+          <div class="field full">
+            <label>Тавсиф / изоҳ</label>
+            <textarea name="description">${esc(b.description || '')}</textarea>
+          </div>
+          <div class="field">
+            <label>Муқова расми</label>
+            <input name="cover" type="file" accept="image/*">
+          </div>
+          <div class="field">
+            <label>Китоб файли (PDF / EPUB)</label>
+            <input name="file" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="bf-cancel">Бекор қилиш</button>
+          <button type="submit" class="btn btn-primary">${existing ? 'Сақлаш' : 'Қўшиш'}</button>
+        </div>
+      </form>
+    `);
+
+    modal.querySelector('#bf-cancel').addEventListener('click', closeModal);
+
+    modal.querySelector('#book-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const rec = { ...b };
+      rec.title = fd.get('title').trim();
+      rec.author = fd.get('author').trim();
+      rec.year = fd.get('year').trim();
+      rec.categoryId = fd.get('categoryId') || null;
+      rec.status = fd.get('status');
+      rec.pages = Number(fd.get('pages')) || null;
+      rec.currentPage = Number(fd.get('currentPage')) || 0;
+      rec.description = fd.get('description').trim();
+      rec.updatedAt = Date.now();
+
+      const coverFile = fd.get('cover');
+      if (coverFile && coverFile.size) rec.cover = coverFile;
+      const bookFile = fd.get('file');
+      if (bookFile && bookFile.size) {
+        rec.file = bookFile;
+        rec.fileName = bookFile.name;
+        rec.fileType = bookFile.type;
+      }
+
+      if (!existing) {
+        rec.addedAt = Date.now();
+        rec.favorite = false;
+        rec.id = await dbPut('books', rec);
+      } else {
+        await dbPut('books', rec);
+      }
+      closeModal();
+      toast(existing ? 'Китоб сақланди' : 'Китоб қўшилди');
+      render();
+    });
+  }
+
+  function renderSettings() {
+    $app.innerHTML = `
+      <h1 class="page-title">⚙️ Созламалар</h1>
+      <p class="page-sub">Иловани бошқариш ва захирра</p>
+      <div class="settings-block">
+        <h3>Захиррага сақлаш</h3>
+        <p>Барча китоблар маълумотлари JSON файлга экспорт қилинади. Сақланган файллар (PDF/EPUB) браузер хотирасида қолади.</p>
+        <button class="btn btn-primary" id="s-export">⭱ Экспорт қилиш</button>
+      </div>
+      <div class="settings-block">
+        <h3>Захиррадан тиклаш</h3>
+        <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
+        <input type="file" id="s-import" accept=".json,application/json" style="display:none">
+        <button class="btn btn-soft" id="s-import-btn">⭳ Импорт қилиш</button>
+      </div>
+      <div class="settings-block">
+        <h3>Илова ҳақида</h3>
+        <p><b>Китоб</b> — шахсий кутубхона PWA иловаси. Барчи маълумотлар фақат сизнинг браузерингизда (IndexedDB) сақланади, серверга узатилмайди. Иловани офлайн ишлатиш учун браузер менюсидан «Экранга қўшиш»ни танланг.</p>
+      </div>
+    `;
+    document.getElementById('s-export').addEventListener('click', exportData);
+    document.getElementById('s-import-btn').addEventListener('click', () => document.getElementById('s-import').click());
+    document.getElementById('s-import').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (f) importData(f);
+    });
+  }
+
+  async function exportData() {
+    const books = await dbGetAll('books');
+    const data = {
+      app: 'kitob',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      books: books.map(({ cover, file, ...rest }) => ({ ...rest, hasCover: !!cover, hasFile: !!file })),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kitob-zaxira-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Захирра юклаб олинди');
+  }
+
+  async function importData(file) {
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (data.app !== 'kitob' || !Array.isArray(data.books)) throw new Error('bad format');
+      const existing = await dbGetAll('books');
+      const key = (b) => `${(b.title || '').toLowerCase()}|${(b.author || '').toLowerCase()}`;
+      const existingMap = new Map(existing.map((b) => [key(b), b]));
+      let added = 0, updated = 0;
+      for (const item of data.books) {
+        delete item.id;
+        const match = existingMap.get(key(item));
+        if (match) {
+          await dbPut('books', { ...match, ...item, id: match.id });
+          updated++;
+        } else {
+          await dbPut('books', { ...item, addedAt: item.addedAt || Date.now() });
+          added++;
+        }
+      }
+      toast(`Импорт: ${added} қўшилди, ${updated} янгиланди`);
+      render();
+    } catch {
+      toast('Файлни ўқиб бўлмади — нотўғри захирра формати');
+    }
+  }
+
+  function renderReader(id) {
+    dbGet('books', Number(id)).then((book) => {
+      if (!book || !book.file) { location.hash = `#/book/${id}`; return; }
+      const url = trackUrl(URL.createObjectURL(book.file));
+      $app.innerHTML = `
+        <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
+        <div class="reader-wrap">
+          ${book.fileType === 'application/epub+zip' || (book.fileName || '').endsWith('.epub')
+            ? emptyState('📘', 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
+              `<a class="btn btn-primary" href="${url}" download="${esc(book.fileName || book.title)}">⭳ Юклаб олиш</a>`)
+            : `<iframe class="reader-frame" src="${url}" title="${esc(book.title)}"></iframe>`}
+        </div>
+      `;
+    });
+  }
+
+  async function render() {
+    revokeUrls();
+    const hash = location.hash || '#/';
+    state.route = hash;
+
+    document.querySelectorAll('.tab').forEach((t) => {
+      const key = hash === '#/' ? 'home' : hash.replace('#/', '').split('/')[0];
+      t.classList.toggle('active', t.dataset.tab === key || (key === 'category' && t.dataset.tab === 'home') || (key === 'book' && t.dataset.tab === 'home') || (key === 'search' && t.dataset.tab === 'home'));
+    });
+
+    if (hash === '#/' || hash === '') await renderHome();
+    else if (hash.startsWith('#/category/')) await renderCategory(hash.split('/')[2]);
+    else if (hash === '#/favorites') await renderFavorites();
+    else if (hash === '#/reading') await renderReading();
+    else if (hash === '#/settings') renderSettings();
+    else if (hash.startsWith('#/book/')) await renderBook(hash.split('/')[2]);
+    else if (hash.startsWith('#/read/')) renderReader(hash.split('/')[2]);
+    else if (hash.startsWith('#/search/')) await renderSearch(decodeURIComponent(hash.replace('#/search/', '')));
+    else await renderHome();
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem('kitob-theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+  }
+
+  function init() {
+    initTheme();
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('kitob-theme', next);
+    });
+
+    document.getElementById('btn-add').addEventListener('click', () => openBookForm());
+
+    document.getElementById('btn-export').addEventListener('click', exportData);
+
+    const importInput = document.createElement('input');
+    importInput.type = 'file';
+    importInput.accept = '.json,application/json';
+    importInput.style.display = 'none';
+    document.body.appendChild(importInput);
+    importInput.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (f) importData(f);
+    });
+    document.getElementById('btn-import').addEventListener('click', () => importInput.click());
+
+    const searchInput = document.getElementById('global-search');
+    let searchTimer = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const q = searchInput.value.trim();
+        if (q.length >= 2) {
+          if (location.hash.startsWith('#/search/')) renderSearch(q);
+          else location.hash = `#/search/${encodeURIComponent(q)}`;
+        } else if (!q && location.hash.startsWith('#/search/')) {
+          location.hash = '#/';
+        }
+      }, 300);
+    });
+
+    window.addEventListener('hashchange', () => {
+      searchInput.blur();
+      render();
+    });
+
+    dbOpen().then(async (d) => {
+      db = d;
+      const cats = await dbGetAll('categories');
+      if (cats.length === 0) {
+        PRESET_CATEGORIES.forEach((c) => dbPut('categories', { ...c, name: c.name }));
+      }
+      render();
+    });
+  }
+
+  init();
+})();
