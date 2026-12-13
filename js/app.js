@@ -913,8 +913,13 @@
       e.preventDefault();
       try {
         await saveBookForm(e, existing);
-      } catch {
-        toast('Сақлашда хатолик — балки, хотира тўлгандир');
+      } catch (err) {
+        console.error('Kitob saqlashda xatolik:', err);
+        if (err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+          toast('Қурилма хотираси тўлган — кичикроқ файл билан синаб кўринг');
+        } else {
+          toast(`Сақлашда хатолик: ${err && err.message ? err.message : 'номаълум'}${err && err.name ? ` (${err.name})` : ''}`);
+        }
       }
     });
   }
@@ -957,7 +962,7 @@
       }
       closeModal();
       toast(existing ? 'Китоб сақланди' : 'Китоб қўшилди');
-      render();
+      try { render(); } catch (err) { console.error('Renderda xatolik:', err); }
   }
 
   function renderSettings() {
