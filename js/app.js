@@ -11,14 +11,14 @@
   };
 
   const PRESET_CATEGORIES = [
-    { id: 'quran', name: 'Қуръон ва тафсир', icon: '📖', preset: true },
-    { id: 'hadis', name: 'Ҳадис ва унинг илмлари', icon: '🕌', preset: true },
-    { id: 'aqida', name: 'Ақида', icon: '🕋', preset: true },
-    { id: 'fiqh', name: 'Фиқҳ ва усуллари', icon: '⚖️', preset: true },
-    { id: 'raqaiq', name: 'Рақаиқ ва ахлоқ', icon: '🌿', preset: true },
-    { id: 'sira', name: 'Сира ва таърих', icon: '📜', preset: true },
-    { id: 'til', name: 'Тил ва адабиёт', icon: '✍️', preset: true },
-    { id: 'umumiy', name: 'Умумий', icon: '📚', preset: true },
+    { id: 'quran', name: 'Қуръон ва тафсир', preset: true },
+    { id: 'hadis', name: 'Ҳадис ва унинг илмлари', preset: true },
+    { id: 'aqida', name: 'Ақида', preset: true },
+    { id: 'fiqh', name: 'Фиқҳ ва усуллари', preset: true },
+    { id: 'raqaiq', name: 'Рақаиқ ва ахлоқ', preset: true },
+    { id: 'sira', name: 'Сира ва таърих', preset: true },
+    { id: 'til', name: 'Тил ва адабиёт', preset: true },
+    { id: 'umumiy', name: 'Умумий', preset: true },
   ];
 
   let db = null;
@@ -130,7 +130,7 @@
     if (book.cover) {
       return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(book.title)}">`;
     }
-    return `<div class="no-cover">📕</div>`;
+    return `<div class="no-cover">${esc(book.title)}</div>`;
   }
 
   function progressHtml(book) {
@@ -147,7 +147,7 @@
         <div class="book-body">
           <div class="book-title">${esc(book.title)}</div>
           ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
-          ${cat ? `<div class="book-cat">${cat.icon} ${esc(cat.name)}</div>` : ''}
+          ${cat ? `<div class="book-cat">${esc(cat.name)}</div>` : ''}
           ${progressHtml(book)}
         </div>
       </a>`;
@@ -170,39 +170,52 @@
     const stats = {
       books: books.length,
       authors: new Set(books.map((b) => b.author).filter(Boolean)).size,
-      cats: new Set(books.map((b) => b.categoryId).filter(Boolean)).size,
+      cats: cats.length,
       read: books.filter((b) => b.status === 'read').length,
     };
 
     const counts = {};
     books.forEach((b) => { counts[b.categoryId] = (counts[b.categoryId] || 0) + 1; });
 
-    const recent = [...books].sort((a, b) => b.addedAt - a.addedAt).slice(0, 8);
-    const recentCat = await getCategories();
-    const catMap = new Map(recentCat.map((c) => [c.id, c]));
+    const recent = [...books].sort((a, b) => b.addedAt - a.addedAt).slice(0, 10);
+    const catMap = new Map(cats.map((c) => [c.id, c]));
 
     $app.innerHTML = `
-      <h1 class="page-title">Менинг кутубхонам</h1>
-      <p class="page-sub">Шахсий китобларингизни турқумлар бўйича жойлаб боринг</p>
-      <div class="stats-row">
-        <div class="stat-card"><div class="stat-num">${stats.books}</div><div class="stat-label">Китоб</div></div>
-        <div class="stat-card"><div class="stat-num">${stats.authors}</div><div class="stat-label">Муаллиф</div></div>
-        <div class="stat-card"><div class="stat-num">${stats.cats}</div><div class="stat-label">Турқум</div></div>
-        <div class="stat-card"><div class="stat-num">${stats.read}</div><div class="stat-label">Ўқилган</div></div>
-      </div>
-      <h2 class="section-title">Турқумлар</h2>
-      <div class="cat-grid">
-        ${cats.map((c) => `
-          <a class="cat-card" href="#/category/${c.id}">
-            <span class="cat-icon">${c.icon}</span>
-            <span class="cat-name">${esc(c.name)}</span>
-            <span class="cat-count">${counts[c.id] || 0} китоб</span>
+      <section class="hero">
+        <h1 class="hero-title">كتاب</h1>
+        <p class="hero-name">КИТОБ</p>
+        <p class="hero-sub">Шaxсий кутубхонангиз — китобларингизни турқумлар бўйича жойлаб боринг, изланг ва ўқинг</p>
+        <div class="hero-divider"></div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="num">${stats.books}</div><div class="lbl">китоб</div></div>
+          <div class="hero-stat"><div class="num">${stats.authors}</div><div class="lbl">муаллиф</div></div>
+          <div class="hero-stat"><div class="num">${stats.cats}</div><div class="lbl">турқум</div></div>
+          <div class="hero-stat"><div class="num">${stats.read}</div><div class="lbl">ўқилган</div></div>
+        </div>
+      </section>
+      <h2 class="section-title">Турқумлар феҳристи <span class="count-chip">${cats.length}</span></h2>
+      <div class="sec-grid">
+        ${cats.map((c, i) => `
+          <a class="sec-card" href="#/category/${c.id}">
+            <span class="sec-num">${i + 1}</span>
+            <span class="sec-info">
+              <span class="sec-name">${esc(c.name)}</span><br>
+              <span class="sec-count">${counts[c.id] || 0} китоб</span>
+            </span>
           </a>`).join('')}
       </div>
-      <h2 class="section-title">Сўнгги қўшилганлар</h2>
+      <h2 class="section-title">Сўнгги қўшилганлар <span class="count-chip">${recent.length}</span></h2>
       ${recent.length
-        ? `<div class="book-grid">${recent.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`
-        : emptyState('📚', 'Кутубхона ҳозирча бўш', 'Биринчи китобингизни қўшиш учун «+ Китоб қўшиш» тугмасини босинг',
+        ? `<div class="recent-list">${recent.map((b) => {
+            const cat = catMap.get(b.categoryId);
+            return `<div class="recent-item">
+              <a class="recent-link" href="#/book/${b.id}">
+                <span class="recent-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
+                <span class="recent-meta">${b.author ? esc(b.author) + ',' : ''} <span class="cat">${cat ? esc(cat.name) : 'Турқумсиз'}</span></span>
+              </a>
+            </div>`;
+          }).join('')}</div>`
+        : emptyState('۞', 'Кутубхона ҳозирча бўш', 'Биринчи китобингизни қўшиш учун «+ Китоб қўшиш» тугмасини босинг',
           '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>')}
     `;
     const emptyAdd = document.getElementById('empty-add');
@@ -238,7 +251,7 @@
       <div class="filters">
         <select id="f-cat">
           <option value="">Барча турқумлар</option>
-          ${cats.map((c) => `<option value="${c.id}" ${selectedCat === c.id ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+          ${cats.map((c) => `<option value="${c.id}" ${selectedCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
         </select>
         <select id="f-status">
           <option value="">Барча ҳолатлар</option>
@@ -275,7 +288,7 @@
 
     $app.innerHTML = `
       <a href="#/" class="back-link">← Каталог</a>
-      <h1 class="page-title">${cat.icon} ${esc(cat.name)}</h1>
+      <h1 class="page-title">${esc(cat.name)}</h1>
       <p class="page-sub">${list.length} китоб</p>
       ${filterBarHtml(cats, catId)}
       ${list.length
@@ -344,7 +357,7 @@
           <h2 class="${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
           ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : '<p class="detail-author">Муаллиф кўрсатилмаган</p>'}
           <div class="meta-list">
-            ${cat ? `<span class="meta-chip">${cat.icon} <b>${esc(cat.name)}</b></span>` : ''}
+            ${cat ? `<span class="meta-chip"><b>${esc(cat.name)}</b></span>` : ''}
             ${book.year ? `<span class="meta-chip">Йил: <b>${esc(book.year)}</b></span>` : ''}
             <span class="meta-chip">Ҳолат: <b>${STATUS[book.status] || '—'}</b></span>
             <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
@@ -432,7 +445,7 @@
             <label>Турқум</label>
             <select name="categoryId">
               <option value="">— Танланмаган —</option>
-              ${cats.map((c) => `<option value="${c.id}" ${b.categoryId === c.id ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+              ${cats.map((c) => `<option value="${c.id}" ${b.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
             </select>
           </div>
           <div class="field">
