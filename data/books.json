@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-14T05:31:09.575Z",
+  "exportedAt": "2026-12-14T08:27:11.900Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -17,11 +17,12 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797226256946,
-      "updatedAt": 1797226269575,
+      "updatedAt": 1797236831900,
       "fileSize": 289403,
       "fileUrl": "files/bmxmu3z0wy3w7.pdf",
       "fileName": "100 ta hadis .pdf",
-      "coverUrl": "covers/bmxmu3z0wy3w7.jpg"
+      "coverUrl": "covers/bmxmu3z0wy3w7.jpg",
+      "textUrl": "text/bmxmu3z0wy3w7.txt"
     }
   ]
 }
