@@ -1756,16 +1756,16 @@
         <div class="turath-feed" id="tt-feed"></div>
       </div>
       <div class="reader-bar" id="tt-bar" style="display:none">
-        <button class="rbtn" id="tt-toc-btn" style="display:none" title="Мундарижа">${ICO.list} <span>Мундарижа</span></button>
-        <span class="rb-sep" id="tt-toc-sep" style="display:none"></span>
+        <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
+        <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
         <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
-        <span class="rb-sep"></span>
+        <span class="rb-sep" id="tt-search-sep"></span>
         <button class="rbtn tt-fbtn" id="tt-fminus" title="Шрифтни кичайтириш">A−</button>
         <button class="rbtn tt-fbtn" id="tt-fplus" title="Шрифтни катталаштириш">A+</button>
         <span class="rb-sep"></span>
         ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button>`}
-        <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
-        <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
+        <span class="rb-sep" id="tt-toc-sep" style="display:none"></span>
+        <button class="rbtn" id="tt-toc-btn" style="display:none" title="Мундарижа">${ICO.list} <span>Мундарижа</span></button>
         <span class="tt-pos" id="tt-pos"></span>
       </div>
     `;
@@ -1949,6 +1949,8 @@
             barEl.style.display = '';
             const searchBtn0 = document.getElementById('tt-search');
             if (searchBtn0) searchBtn0.style.display = 'none';
+            const searchSep0 = document.getElementById('tt-search-sep');
+            if (searchSep0) searchSep0.style.display = 'none';
             const parts = reflowText(aiText);
             const headIdx = [];
             parts.forEach((p, i) => { if (p.h) headIdx.push(i); });
@@ -2077,6 +2079,51 @@
     barEl.style.display = '';
     posEl.textContent = `1 / ${pagesCount}`;
     setupScriptBtn(script);
+
+    const tocBtnPdf = document.getElementById('tt-toc-btn');
+    const tocSepPdf = document.getElementById('tt-toc-sep');
+    const tocPanelPdf = document.getElementById('tt-toc-panel');
+    const tocListPdf = document.getElementById('tt-toc-list');
+    let tocBuilt = false;
+    let tocBuilding = false;
+    if (tocBtnPdf && tocPanelPdf && tocListPdf) {
+      tocBtnPdf.style.display = '';
+      if (tocSepPdf) tocSepPdf.style.display = '';
+      async function buildPdfToc() {
+        if (tocBuilding) return;
+        tocBuilding = true;
+        tocListPdf.innerHTML = '<p class="tt-loading">Саҳифалар ажратилмоқда…</p>';
+        try {
+          const texts = await getBookPageTexts(doc, book.id, pagesCount, (p) => {
+            tocListPdf.innerHTML = `<p class="tt-loading">Саҳифалар ажратилмоқда: ${p} / ${pagesCount}…</p>`;
+          });
+          const out = [];
+          for (let p = 1; p <= pagesCount; p++) {
+            for (const part of reflowText(texts[p] || '')) {
+              if (part.h && tocWorthy(part.t, script)) out.push({ pg: p, title: part.t });
+            }
+          }
+          tocBuilt = true;
+          tocListPdf.innerHTML = out.length
+            ? out.map((h, k) => `<button class="tt-toc-item" data-pg="${h.pg}"><span class="tt-toc-num">${k + 1}.</span>${esc(h.title)}</button>`).join('')
+            : '<p class="tt-empty">Сарлавҳа топилмади.</p>';
+        } catch (err) {
+          tocListPdf.innerHTML = `<p class="tt-empty">${esc(String((err && err.message) || err))}</p>`;
+          tocBuilding = false;
+        }
+      }
+      tocBtnPdf.addEventListener('click', () => {
+        tocPanelPdf.classList.add('open');
+        if (!tocBuilt) buildPdfToc();
+      });
+      tocPanelPdf.addEventListener('click', (e) => {
+        if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); return; }
+        const item = e.target.closest('.tt-toc-item');
+        if (!item) return;
+        tocPanelPdf.classList.remove('open');
+        gotoPage(Number(item.getAttribute('data-pg')));
+      });
+    }
 
     if (savedPg > 1) {
       while (nextPg <= savedPg) await appendPage(nextPg++);
