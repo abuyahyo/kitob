@@ -1772,8 +1772,6 @@
         <div class="turath-feed" id="tt-feed"></div>
       </div>
       <div class="reader-bar" id="tt-bar" style="display:none">
-        <a class="rbtn" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back} <span>Китоб</span></a>
-        <span class="rb-sep"></span>
         <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
         <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
         <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
@@ -2275,8 +2273,6 @@
           </div>
         </div>
         <div class="reader-bar">
-          <a class="rbtn" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back} <span>Китоб</span></a>
-          <span class="rb-sep"></span>
           <button class="rbtn" id="btn-side" title="Таблар панел">${ICO.panel} <span>Таблар</span></button>
           ${isEpubBook(book) || isWordBook(book) ? `
           <span class="rb-sep"></span>
