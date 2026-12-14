@@ -211,7 +211,7 @@
 
   function updateAdminUi() {
     const on = isAdmin();
-    ['btn-add', 'btn-import', 'btn-export'].forEach((id) => {
+    ['btn-add', 'btn-import'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.style.display = on ? '' : 'none';
     });
@@ -1030,11 +1030,6 @@
   function renderSettings() {
     const adminTools = isAdmin() ? `
       <div class="settings-block">
-        <h3>Захирага сақлаш</h3>
-        <p>Барча китоблар маълумотлари JSON файлга экспорт қилинади. Сақланган файллар (PDF/EPUB/DOCX) браузер хотирасида қолади.</p>
-        <button class="btn btn-primary" id="s-export">${ICO.up} Экспорт қилиш</button>
-      </div>
-      <div class="settings-block">
         <h3>Захирадан тиклаш</h3>
         <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
         <input type="file" id="s-import" accept=".json,application/json" style="display:none">
@@ -1097,8 +1092,6 @@
       toast('Админ режими ўчирилди');
       render();
     });
-    const sExport = document.getElementById('s-export');
-    if (sExport) sExport.addEventListener('click', exportData);
     const sImportBtn = document.getElementById('s-import-btn');
     if (sImportBtn) sImportBtn.addEventListener('click', () => document.getElementById('s-import').click());
     const sImport = document.getElementById('s-import');
@@ -1479,25 +1472,6 @@
     } catch (err) {
       statusEl.textContent = 'Хатолик: ' + String((err && err.message) || err);
     }
-  }
-
-  async function exportData() {
-    if (!requireAdmin()) return;
-    const books = await dbGetAll('books');
-    const data = {
-      app: 'kitob',
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      books: books.map(({ cover, file, ...rest }) => ({ ...rest, hasCover: !!cover, hasFile: !!file })),
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `kitob-zaxira-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('Захира юклаб олинди');
   }
 
   async function importData(file) {
@@ -2722,8 +2696,6 @@
     });
 
     document.getElementById('btn-add').addEventListener('click', () => openBookForm());
-
-    document.getElementById('btn-export').addEventListener('click', exportData);
 
     const importInput = document.createElement('input');
     importInput.type = 'file';

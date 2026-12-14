@@ -15,7 +15,7 @@ turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kito
 - **Matn rejimi (PDF / DOCX)** — kitob nomini bosganda PDF dan matn qatlami yoki DOCX matni to'g'ridan-to'g'ri o'qiladi; skanerlangan sahifalar avtomatik OCR qilinadi (Tesseract.js, yozuvga qarab o'zbek lotin/kirill yoki arab), sahifa belgisi saqlanadi
 - **Izlash** — tezkor qidiruv palitrasi (Ctrl+K), to'liq qidiruv sahifasi; nomi, muallifi yoki tavsifi bo'yicha; qidiruv tarixi
 - **Mualliflar** — barcha mualliflar kitoblar soni bo'yicha, har bir muallifning alohida sahifasi
-- **Zaxira (eksport/import)** — shaxsiy bazani JSON faylga saqlash va tiklash (admin)
+- **Zaxira (import)** — shaxsiy bazani JSON nusxadan tiklash (admin)
 - **Mobil uchun moslashgan** — yig'iladigan yon menyu, pastki navigatsiya, «Ilovani o'rnatish» banneri (Android/iOS ko'rsatmasi bilan)
 - **PWA** — telefon ekraniga o'rnatish; yuklangan fayllar internet bo'lmasa ham o'qiladi
 - **3 xil mavzu** — yorug' / sepia / tungi, qo'lda almashtiriladi
@@ -77,11 +77,11 @@ Sinxronlash qoidalari:
 
 Hozirda katalogda ilovani sinab ko'rish uchun bitta **namuna kitob** (`files/namuna-kitob.pdf`) turadi — uni `data/books.json` ro'yxatidan olib tashlash orqali katalogdan yo'q qilish mumkin.
 
-> Eslatma: Sozlamalardagi «Zaxiraga saqlash» eksporti (`app: 'kitob'`) shaxsiy zaxira nusxasi — uni katalog sifatida ishlatib bo'lmaydi. Katalog faqat `data/books.json` ni qo'lda tahrirlash orqali yangilanadi.
+> Eslatma: `app: 'kitob'` formatidagi shaxsiy zaxira JSON nusxasi katalog sifatida ishlatilmaydi. Katalog faqat `data/books.json` ni qo'lda tahrirlash orqali yangilanadi.
 
 ## Admin rejimi (kitob yuklash huquqi)
 
-Katalogga kitob qo'shish, tahrirlash, o'chirish va import/eksport faqat **admin** uchun ochiq. Mehmonlar saytdan faqat o'qish, qidirish va shaxsiy sevimlilar/holatlar bilan foydalanadi.
+Katalogga kitob qo'shish, tahrirlash, o'chirish va import faqat **admin** uchun ochiq. Mehmonlar saytdan faqat o'qish, qidirish va shaxsiy sevimlilar/holatlar bilan foydalanadi.
 
 - **Kirish**: Sozlamalar → «Бошқарув» → «Админ сифатида кириш»
 - **Parol**: faqat egasiga ma'lum; repo'da saqlanmaydi
