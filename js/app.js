@@ -24,6 +24,7 @@
     bookmark: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
     pen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
     bookOpen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>',
+    pdf: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><text x="12" y="17.5" font-size="6.5" font-weight="bold" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif">PDF</text></svg>',
     book: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
     library: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>',
     inbox: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>',
@@ -720,7 +721,7 @@
       <div class="reader-bar detail-bar">
         ${canReadText(book) ? `<a class="rbtn" href="#/text/${book.id}">${ICO.bookOpen} <span>Матн</span></a>
         <span class="rb-sep"></span>` : ''}
-        ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.bookOpen} <span>Ўқиш</span></a>
+        ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.pdf} <span>Ўқиш</span></a>
         <span class="rb-sep"></span>` : ''}
         ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
         <span class="rb-sep"></span>` : ''}
@@ -1443,7 +1444,7 @@
         <button class="rbtn tt-fbtn" id="tt-fminus" title="Шрифтни кичайтириш">A−</button>
         <button class="rbtn tt-fbtn" id="tt-fplus" title="Шрифтни катталаштириш">A+</button>
         <span class="rb-sep"></span>
-        ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.bookOpen} <span>PDF</span></button>`}
+        ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button>`}
         <span class="tt-pos" id="tt-pos"></span>
       </div>
     `;
