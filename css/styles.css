@@ -656,9 +656,9 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   min-height: 420px;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   padding: 10px;
   box-sizing: border-box;
 }
@@ -737,10 +737,7 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
 .turath-reader {
   max-width: 780px;
   margin: 0 auto 130px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 34px 30px;
+  padding: 24px 20px;
 }
 .turath-reader { --tt-fs: 1; }
 .turath-page {
@@ -766,8 +763,9 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   font-weight: 700;
   font-size: 1.05em;
   margin: 1.7em 0 .45em;
+  text-align: center;
 }
-.turath-page[dir="ltr"] h3 { color: var(--accent); font-size: 1.05em; margin: 1.7em 0 .45em; }
+.turath-page[dir="ltr"] h3 { color: var(--accent); font-size: 1.05em; margin: 1.7em 0 .45em; text-align: center; }
 .turath-page p { margin: 0 0 .35em; }
 .turath-page p, .turath-page h3 { unicode-bidi: plaintext; }
 .turath-page hr.tt-sep {
@@ -778,8 +776,8 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   margin: 1.5em auto;
 }
 .turath-feed { display: block; }
-.turath-feed .turath-page { margin: 0 0 2.4em; padding-bottom: 2.2em; border-bottom: 1px solid var(--border); }
-.turath-feed .turath-page:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.turath-feed .turath-page { margin: 0 0 3.2em; padding-bottom: 0; }
+.turath-feed .turath-page:last-child { margin-bottom: 0; }
 .turath-feed .tt-toc-link { color: var(--accent); cursor: pointer; text-decoration: none; }
 .turath-feed .tt-toc-link:active { opacity: .7; }
 .tt-pnum {
@@ -788,7 +786,7 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   color: var(--text-soft);
   text-align: center;
   letter-spacing: .04em;
-  margin: 0 0 1em;
+  margin: 1.8em 0 0;
 }
 .tt-loading { color: var(--text-soft); font-style: italic; font-size: .9em; }
 .tt-sentinel { height: 1px; }
