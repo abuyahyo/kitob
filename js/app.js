@@ -1443,6 +1443,7 @@
         <button class="rbtn tt-fbtn" id="tt-fminus" title="Шрифтни кичайтириш">A−</button>
         <button class="rbtn tt-fbtn" id="tt-fplus" title="Шрифтни катталаштириш">A+</button>
         <span class="rb-sep"></span>
+        ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.bookOpen} <span>PDF</span></button>`}
         <span class="tt-pos" id="tt-pos"></span>
       </div>
     `;
@@ -1462,6 +1463,8 @@
     applyFs();
     document.getElementById('tt-fminus').addEventListener('click', () => { fs = Math.max(70, fs - 10); applyFs(); });
     document.getElementById('tt-fplus').addEventListener('click', () => { fs = Math.min(200, fs + 10); applyFs(); });
+    const pdfBtn = document.getElementById('tt-pdf');
+    if (pdfBtn) pdfBtn.addEventListener('click', () => { location.hash = `#/read/${book.id}`; });
 
     if (isWordBook(book)) {
       try {
