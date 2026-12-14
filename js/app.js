@@ -2293,8 +2293,7 @@
           <span class="rb-sep"></span>
           <span class="tt-pos" id="pdf-pos"></span>
           <span class="rb-sep"></span>
-          <button class="rbtn tt-fbtn" id="pdf-zmin" title="Кичайтириш">A−</button>
-          <button class="rbtn tt-fbtn" id="pdf-zmax" title="Катталаштириш">A+</button>
+          <button class="rbtn tt-fbtn" id="pdf-zoom" title="Зум олчами">Aa</button>
           <span class="rb-sep"></span>
           <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener" title="Ойна">${ICO.ext}</a>
           <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}" title="Юклаш">${ICO.down}</a>
@@ -2348,7 +2347,7 @@
           block.className = 'pdf-page';
           block.id = `pdf-p${p}`;
           block.dataset.pg = String(p);
-          block.innerHTML = `<div class="pdf-pnum">${p} / ${pdfCount}</div><div class="pdf-ph" style="height:${estH}px">Саҳифа ${p} юкланмоқда…</div>`;
+          block.innerHTML = `<div class="pdf-ph" style="height:${estH}px">Саҳифа ${p} юкланмоқда…</div>`;
           return block;
         }
 
@@ -2364,8 +2363,9 @@
           canvas.height = Math.floor(viewport.height);
           canvas.style.width = `${Math.floor(vp1.width * cssScale)}px`;
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-          block.innerHTML = `<div class="pdf-pnum">${p} / ${pdfCount}</div>`;
+          block.innerHTML = '';
           block.appendChild(canvas);
+          block.insertAdjacentHTML('beforeend', `<div class="pdf-pnum">${p} / ${pdfCount}</div>`);
         }
 
         async function appendPage(p, estH) {
@@ -2374,7 +2374,7 @@
           try {
             await renderInto(block, p);
           } catch (err) {
-            block.innerHTML = `<div class="pdf-pnum">${p} / ${pdfCount}</div><p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p>`;
+            block.innerHTML = `<p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p><div class="pdf-pnum">${p} / ${pdfCount}</div>`;
           }
         }
 
@@ -2447,15 +2447,15 @@
           try { localStorage.setItem(pdfPageKey.replace('kitob-pdfpage:', 'kitob-textpage:'), String(pdfPg)); } catch (err) { }
         });
 
-        document.getElementById('pdf-zmin').addEventListener('click', () => {
-          pdfZoom = Math.max(0.5, Math.round((pdfZoom - 0.2) * 10) / 10);
+        const zoomSteps = [0.7, 1, 1.3, 1.6, 2];
+        document.getElementById('pdf-zoom').addEventListener('click', () => {
+          let idx = zoomSteps.findIndex((v) => v >= pdfZoom);
+          if (idx < 0) idx = zoomSteps.length - 1;
+          idx = (idx + 1) % zoomSteps.length;
+          pdfZoom = zoomSteps[idx];
           localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
           reZoom();
-        });
-        document.getElementById('pdf-zmax').addEventListener('click', () => {
-          pdfZoom = Math.min(3, Math.round((pdfZoom + 0.2) * 10) / 10);
-          localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
-          reZoom();
+          toast(`Зум олчами: ${Math.round(pdfZoom * 100)}%`);
         });
 
         async function reZoom() {
