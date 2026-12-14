@@ -1087,7 +1087,7 @@
   }
 
   function canReadText(book) {
-    if (isEpubBook(book) || isWordBook(book)) return false;
+    if (isEpubBook(book)) return false;
     return Boolean(book.file || safeUrl(book.fileUrl));
   }
 
@@ -1121,6 +1121,26 @@
     text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     pdfTextCache.set(key, text);
     return text;
+  }
+
+  function loadMammoth() {
+    if (window.mammoth) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = './js/mammoth.browser.min.js';
+      sc.onload = resolve;
+      sc.onerror = () => reject(new Error('DOCX кутубхонаси юкланмади'));
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function getDocxBuffer(book) {
+    if (book.file) return await book.file.arrayBuffer();
+    const url = safeUrl(book.fileUrl);
+    if (!url) throw new Error('Китоб файли топилмади');
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.arrayBuffer();
   }
 
   async function getOcrWorker() {
@@ -1177,6 +1197,26 @@
     const pageEl = document.getElementById('tt-page');
     const posEl = document.getElementById('tt-pos');
     const barEl = document.getElementById('tt-bar');
+
+    if (isWordBook(book)) {
+      try {
+        await loadMammoth();
+        const buf = await getDocxBuffer(book);
+        const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
+        const text = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
+        statusEl.style.display = 'none';
+        barEl.style.display = 'none';
+        if (text) {
+          pageEl.innerHTML = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => `<p>${esc(line)}</p>`).join('');
+        } else {
+          pageEl.innerHTML = '<p>Файлда матн топилмади.</p>';
+        }
+        window.scrollTo({ top: 0 });
+      } catch (err) {
+        statusEl.innerHTML = `<h3>DOCX очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+      }
+      return;
+    }
 
     let doc = null;
     try {

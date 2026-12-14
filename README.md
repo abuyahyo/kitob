@@ -11,7 +11,7 @@ turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kito
 - **40 ta fan turkumi** — turath.io taksonomiyasi: Aqida, Tafsir, Hadis ilmlari, Fiqh (Hanafiy, Molikiy, Shofeiy, Hanbaliy), Sira, Tarix, Til (lug'atlar, nahv-sarf), Adabiyot, Balog'at, Tibbiyot va boshqalar
 - **Kitob qo'shish (admin)** — nomi, muallifi, yili, nashriyoti, muhaqqiqi, manbalari, tavsifi, muqova rasmi, PDF/EPUB fayli yoki fayl havolasi (URL)
 - **Ichida o'qish** — yuklangan PDF fayllarni ilova ichida ochish; «Diqqat rejimi» (focus-mode), shrift sozlamalari, sahifa belgisi
-- **Matn rejimi (PDF)** — kitob nomini bosganda PDF dan matn qatlami to'g'ridan-to'g'ri o'qiladi; skanerlangan sahifalar avtomatik OCR qilinadi (Tesseract.js, arab tili), sahifa belgisi saqlanadi
+- **Matn rejimi (PDF / DOCX)** — kitob nomini bosganda PDF dan matn qatlami yoki DOCX matni to'g'ridan-to'g'ri o'qiladi; skanerlangan sahifalar avtomatik OCR qilinadi (Tesseract.js, arab tili), sahifa belgisi saqlanadi
 - **Izlash** — tezkor qidiruv palitrasi (Ctrl+K), to'liq qidiruv sahifasi; nomi, muallifi yoki tavsifi bo'yicha; qidiruv tarixi
 - **Mualliflar** — barcha mualliflar kitoblar soni bo'yicha, har bir muallifning alohida sahifasi
 - **Zaxira (eksport/import)** — shaxsiy bazani JSON faylga saqlash va tiklash (admin)
