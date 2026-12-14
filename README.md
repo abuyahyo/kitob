@@ -5,7 +5,7 @@ turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kito
 ## Imkoniyatlar
 
 - **Bosh sahifa = Kutubxona** — `#/` va `#/library` bir xil sahifa: raqamlangan turkum kartochkalari, ichki turkum chiplari va statistika satri
-- **Tablar** — Барчаси · Сараланганлар · Офлайн · Муаллифлар · Туркумлар
+- **Tablar** — Барчаси · Сараланганлар · Муаллифлар · Туркумлар
 - **Zich ro'yxat va kartochkalar** — ro'yxat ko'rinishi standart; grid/list tugmasi bilan almashinadi; har bir qatorda nomi, muallifi, hajmi (MB), formati (PDF/EPUB) va oflayn belgisi
 - **Filtrlar** — turkum, muallif va o'qish holati bo'yicha; saralash (yangi / nomi / muallif)
 - **40 ta fan turkumi** — turath.io taksonomiyasi: Aqida, Tafsir, Hadis ilmlari, Fiqh (Hanafiy, Molikiy, Shofeiy, Hanbaliy), Sira, Tarix, Til (lug'atlar, nahv-sarf), Adabiyot, Balog'at, Tibbiyot va boshqalar
