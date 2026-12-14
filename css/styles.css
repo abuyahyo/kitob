@@ -783,6 +783,8 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
 .turath-feed { display: block; }
 .turath-feed .turath-page { margin: 0 0 2.4em; padding-bottom: 2.2em; border-bottom: 1px solid var(--border); }
 .turath-feed .turath-page:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.turath-feed .tt-toc-link { color: var(--accent); cursor: pointer; text-decoration: none; }
+.turath-feed .tt-toc-link:active { opacity: .7; }
 .tt-pnum {
   font-family: var(--font-head);
   font-size: .78rem;
