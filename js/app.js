@@ -1823,13 +1823,12 @@
       tocBtn.style.display = '';
       const sep = document.getElementById('tt-toc-sep');
       if (sep) sep.style.display = '';
-      tocBtn.addEventListener('click', () => { tocPanel.classList.add('open'); barEl.style.display = 'none'; });
+      tocBtn.addEventListener('click', () => { tocPanel.classList.add('open'); });
       tocPanel.addEventListener('click', (e) => {
-        if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); barEl.style.display = ''; return; }
+        if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); return; }
         const item = e.target.closest('.tt-toc-item');
         if (!item) return;
         tocPanel.classList.remove('open');
-        barEl.style.display = '';
         const el = document.getElementById(item.getAttribute('data-tt-jump'));
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -2135,15 +2134,13 @@
       }
       tocBtnPdf.addEventListener('click', () => {
         tocPanelPdf.classList.add('open');
-        barEl.style.display = 'none';
         if (!tocBuilt) buildPdfToc();
       });
       tocPanelPdf.addEventListener('click', (e) => {
-        if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); barEl.style.display = ''; return; }
+        if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); return; }
         const item = e.target.closest('.tt-toc-item');
         if (!item) return;
         tocPanelPdf.classList.remove('open');
-        barEl.style.display = '';
         gotoPage(Number(item.getAttribute('data-pg')));
       });
     }
