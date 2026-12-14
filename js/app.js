@@ -727,6 +727,7 @@
         <button class="rbtn" id="btn-fav">${book.favorite ? ICO.star + ' <span>Белгиланган</span>' : ICO.starOff + ' <span>Белгилаш</span>'}</button>
         <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
         ${isAdmin() ? `<span class="rb-sep"></span>
+        ${!book.published && book.file ? `<button class="rbtn" id="btn-publish">${ICO.up} <span>Нашр</span></button>` : ''}
         <button class="rbtn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
         <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>` : ''}
       </div>
@@ -761,6 +762,21 @@
       } else {
         await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
         toast('Ҳавола нусхаланди');
+      }
+    });
+
+    const btnPublish = document.getElementById('btn-publish');
+    if (btnPublish) btnPublish.addEventListener('click', async () => {
+      if (!ghToken()) { toast('Созламаларда GitHub токен сақланг'); return; }
+      btnPublish.disabled = true;
+      toast('Нашр этилмоқда…');
+      try {
+        await publishBook(book);
+        toast('Китоб нашр этилди — ҳаммага кўринади');
+        render();
+      } catch (err) {
+        toast('Нашр этилмади: ' + err.message);
+        btnPublish.disabled = false;
       }
     });
 
@@ -941,6 +957,15 @@
       closeModal();
       toast(existing ? 'Китоб сақланди' : 'Китоб қўшилди');
       try { render(); } catch (err) { console.error('Renderda xatolik:', err); }
+      if (ghToken() && (rec.file || rec.fileUrl)) {
+        toast('GitHub га юкланмоқда…');
+        publishBook(rec).then(() => {
+          toast('Китоб нашр этилди — ҳаммага кўринади');
+          try { render(); } catch (err2) {}
+        }).catch((err) => toast('Нашр этилмади: ' + err.message));
+      } else if (!ghToken()) {
+        toast('Ҳаммага очилиши учун Созламаларда GitHub токен сақланг');
+      }
   }
 
   function renderSettings() {
@@ -955,6 +980,12 @@
         <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
         <input type="file" id="s-import" accept=".json,application/json" style="display:none">
         <button class="btn btn-soft" id="s-import-btn">${ICO.down} Импорт қилиш</button>
+      </div>
+      <div class="settings-block">
+        <h3>GitHub нашр</h3>
+        <p>Бу токен билан формадан қўшилган ҳар бир китоб автоматик равишда репозиторийга ёзилади: файл <b>files/</b> папкасига, маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Токен олиш: GitHub → Settings → Developer settings → Fine-grained personal access tokens → «abuyahyo/kitob» репозиторийини танлаб, <b>Contents: Read and write</b> рухсатини беринг. Токен фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди.</p>
+        <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off">
+        <button class="btn btn-primary" id="s-gh-save">${ICO.gear} Токенни сақлаш</button>
       </div>` : '';
     const adminBlock = isAdmin() ? `
       <div class="settings-block">
@@ -999,6 +1030,18 @@
       const f = e.target.files[0];
       if (f) importData(f);
     });
+    const sGhSave = document.getElementById('s-gh-save');
+    if (sGhSave) sGhSave.addEventListener('click', () => {
+      const val = (document.getElementById('s-gh-token').value || '').trim();
+      if (val) {
+        localStorage.setItem('kitob-gh-token', val);
+        document.getElementById('s-gh-token').value = '';
+        toast('Токен сақланди — эндиланда қўшилган китоблар ҳаммага очилади');
+      } else {
+        localStorage.removeItem('kitob-gh-token');
+        toast('Токен ўчирилди');
+      }
+    });
   }
 
   async function syncPublishedCatalog() {
@@ -1036,6 +1079,137 @@
         if (!keep.has(p.pid)) await dbDelete('books', p.id);
       }
     } catch {}
+  }
+
+  const GITHUB_REPO = 'abuyahyo/kitob';
+  const GITHUB_BRANCH = 'main';
+
+  function ghToken() {
+    return localStorage.getItem('kitob-gh-token') || '';
+  }
+
+  function ghPath(path) {
+    return path.split('/').map(encodeURIComponent).join('/');
+  }
+
+  async function ghGetFile(path) {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}?ref=${GITHUB_BRANCH}`, {
+      headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json' },
+    });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+    return await res.json();
+  }
+
+  async function ghPutFile(path, message, contentB64, sha) {
+    const body = { message, content: contentB64, branch: GITHUB_BRANCH };
+    if (sha) body.sha = sha;
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('GitHub токени нотўғри ёки муддатидан ўтган');
+      throw new Error('GitHub HTTP ' + res.status);
+    }
+    return await res.json();
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1]);
+      r.onerror = () => reject(new Error('Файл ўқилмади'));
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function b64ToUtf8(b64) {
+    const bytes = Uint8Array.from(atob(String(b64).replace(/\s/g, '')), (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function utf8ToB64(s) {
+    const bytes = new TextEncoder().encode(s);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function coverExt(blob) {
+    if (blob.type === 'image/png') return '.png';
+    if (blob.type === 'image/webp') return '.webp';
+    return '.jpg';
+  }
+
+  function bookFileExt(book) {
+    const name = String(book.fileName || '');
+    const dot = name.lastIndexOf('.');
+    if (dot > 0 && dot >= name.length - 6) return name.slice(dot).toLowerCase();
+    return isWordBook(book) ? '.docx' : '.pdf';
+  }
+
+  async function publishBook(book, statusCb) {
+    const say = statusCb || (() => {});
+    if (!ghToken()) throw new Error('GitHub токен йўқ');
+    if (!book.file && !book.fileUrl) throw new Error('Китоб файли йўқ');
+    const pid = book.pid || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    const fileUrl = book.fileUrl && /^files\//.test(book.fileUrl) ? book.fileUrl : `files/${pid}${bookFileExt(book)}`;
+    if (book.file) {
+      if (book.file.size > 95 * 1024 * 1024) throw new Error('Файл 95 МБ дан катта — GitHub веб-сайти орқали юкланг');
+      say('Китоб файли GitHub га юкланмоқда…');
+      const existing = await ghGetFile(fileUrl);
+      const b64 = await blobToBase64(book.file);
+      await ghPutFile(fileUrl, `Kitob fayli: ${book.title}`, b64, existing ? existing.sha : undefined);
+    }
+    let coverUrl = book.coverUrl || '';
+    if (book.cover) {
+      say('Муқова юкланмоқда…');
+      const cpath = `covers/${pid}${coverExt(book.cover)}`;
+      const cex = await ghGetFile(cpath);
+      const cb64 = await blobToBase64(book.cover);
+      await ghPutFile(cpath, `Muqova: ${book.title}`, cb64, cex ? cex.sha : undefined);
+      coverUrl = cpath;
+    }
+    say('Каталог (data/books.json) янгиланмоқда…');
+    const cat = await ghGetFile('data/books.json');
+    let data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: [] };
+    if (cat) {
+      data = JSON.parse(b64ToUtf8(cat.content));
+      if (!data || typeof data !== 'object' || !Array.isArray(data.books)) throw new Error('books.json формати нотўғри');
+    }
+    const entry = {
+      pid,
+      title: book.title || '',
+      author: book.author || '',
+      year: book.year || '',
+      publisher: book.publisher || '',
+      muhaqqiq: book.muhaqqiq || '',
+      tarjimon: book.tarjimon || '',
+      categoryId: book.categoryId || null,
+      description: book.description || '',
+      sources: book.sources || '',
+      textQuality: book.textQuality || null,
+      pages: book.pages || null,
+      addedAt: book.addedAt || Date.now(),
+      updatedAt: Date.now(),
+      fileSize: book.file ? book.file.size : (book.fileSize || null),
+      fileUrl,
+      fileName: book.fileName || fileUrl.split('/').pop(),
+    };
+    if (coverUrl) entry.coverUrl = coverUrl;
+    const idx = data.books.findIndex((x) => x && x.pid === pid);
+    if (idx >= 0) data.books[idx] = entry;
+    else data.books.push(entry);
+    data.exportedAt = new Date().toISOString();
+    await ghPutFile('data/books.json', `Katalog: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat ? cat.sha : undefined);
+    book.pid = pid;
+    book.fileUrl = fileUrl;
+    if (coverUrl) book.coverUrl = coverUrl;
+    book.published = true;
+    book.updatedAt = Date.now();
+    await dbPut('books', book);
   }
 
   async function exportData() {
