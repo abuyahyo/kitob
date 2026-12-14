@@ -1061,9 +1061,16 @@
         <p>Китоб қўшиш ва таҳрирлаш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
         <button class="btn btn-primary" id="s-admin-login">${ICO.gear} Админ сифатида кириш</button>
       </div>`;
+    const curTheme = document.documentElement.dataset.theme || 'light';
+    const themeBtn = (val, label) => `<button class="btn ${curTheme === val ? 'btn-primary' : 'btn-outline'} theme-opt" data-theme="${val}">${label}</button>`;
     $app.innerHTML = `
       <h1 class="page-title">${ICO.gear} Созламалар</h1>
       <p class="page-sub">Очиқ кутубхона созламалари</p>
+      <div class="settings-block">
+        <h3>Мавзу</h3>
+        <p>Илова кўринишини танланг — танлов қурилмада сақланади.</p>
+        <div class="theme-opts">${themeBtn('light', 'Ой мавзуси')}${themeBtn('sepia', 'Пергамент')}${themeBtn('dark', 'Тунги мавзу')}</div>
+      </div>
       ${adminBlock}
       ${adminTools}
       <div class="settings-block">
@@ -1075,6 +1082,18 @@
         <p>Матн сифатини фарқлаш учун китобга «Таҳқиқланган матн» ёки «OCR (сканерланган)» белгисини беринг — OCR китобларда имловий ноаниқликлар бўлиши мумкин. Ўқувчида бир нечта китобни табларда очиб солиштириш мумкин.</p>
       </div>
     `;
+    document.querySelectorAll('.theme-opt').forEach((b) => {
+      b.addEventListener('click', () => {
+        const next = b.getAttribute('data-theme');
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('kitob-theme', next);
+        document.querySelectorAll('.theme-opt').forEach((x) => {
+          x.classList.toggle('btn-primary', x === b);
+          x.classList.toggle('btn-outline', x !== b);
+        });
+        toast(next === 'light' ? 'Ой мавзуси' : next === 'sepia' ? 'Пергамент (ўқиш) мавзуси' : 'Тунги мавзу');
+      });
+    });
     const adminLogin = document.getElementById('s-admin-login');
     if (adminLogin) adminLogin.addEventListener('click', openAdminLogin);
     const adminLogout = document.getElementById('s-logout');
@@ -2692,14 +2711,6 @@
         e.preventDefault();
         openQuickSearch();
       }
-    });
-
-    document.getElementById('btn-theme').addEventListener('click', () => {
-      const cycle = { light: 'sepia', sepia: 'dark', dark: 'light' };
-      const next = cycle[document.documentElement.dataset.theme] || 'light';
-      document.documentElement.dataset.theme = next;
-      localStorage.setItem('kitob-theme', next);
-      toast(next === 'light' ? 'Ой мавзуси' : next === 'sepia' ? 'Пергамент (ўқиш) мавзуси' : 'Тунги мавзу');
     });
 
     document.getElementById('btn-add').addEventListener('click', () => openBookForm());
