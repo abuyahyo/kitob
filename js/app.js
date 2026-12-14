@@ -722,6 +722,8 @@
         <span class="rb-sep"></span>` : ''}
         <button class="rbtn" id="btn-fav">${book.favorite ? ICO.star + ' <span>Белгиланган</span>' : ICO.starOff + ' <span>Белгилаш</span>'}</button>
         <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
+        ${isAdmin() && book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="rbtn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>
+        ` : ''}
         ${isAdmin() ? `<span class="rb-sep"></span>
         ${!book.published && book.file ? `<button class="rbtn" id="btn-publish">${ICO.up} <span>Нашр</span></button>` : ''}
         <button class="rbtn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
@@ -767,6 +769,9 @@
         btnPublish.disabled = false;
       }
     });
+
+    const btnAiText = document.getElementById('btn-ai-text');
+    if (btnAiText) btnAiText.addEventListener('click', () => runAiText(book));
 
     const btnEdit = document.getElementById('btn-edit');
     if (btnEdit) btnEdit.addEventListener('click', () => openBookForm(book));
@@ -969,6 +974,12 @@
         <p>Бу токен билан формадан қўшилган ҳар бир китоб автоматик равишда репозиторийга ёзилади: файл <b>files/</b> папкасига, маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Токен олиш: GitHub → Settings → Developer settings → Fine-grained personal access tokens → «abuyahyo/kitob» репозиторийини танлаб, <b>Contents: Read and write</b> рухсатини беринг. Токен фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди.</p>
         <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off">
         <button class="btn btn-primary" id="s-gh-save">${ICO.gear} Токенни сақлаш</button>
+      </div>
+      <div class="settings-block">
+        <h3>Gemini AI матн</h3>
+        <p>Китоб саҳифаларини AI ёрдамида сифатли матнга айлантириш учун Gemini калити керак: <b>aistudio.google.com/apikey</b> манзилидан бепул олинг («Create API key»). Калит фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди. Шунингдек, китоб аллақачон нашр этилган бўлиши керак.</p>
+        <input type="password" id="s-gemini-key" placeholder="AIza…" autocomplete="off">
+        <button class="btn btn-primary" id="s-gemini-save">${ICO.focus} Калитни сақлаш</button>
       </div>` : '';
     const adminBlock = isAdmin() ? `
       <div class="settings-block">
@@ -1023,6 +1034,18 @@
       } else {
         localStorage.removeItem('kitob-gh-token');
         toast('Токен ўчирилди');
+      }
+    });
+    const sGeminiSave = document.getElementById('s-gemini-save');
+    if (sGeminiSave) sGeminiSave.addEventListener('click', () => {
+      const val = (document.getElementById('s-gemini-key').value || '').trim();
+      if (val) {
+        localStorage.setItem('kitob-gemini-key', val);
+        document.getElementById('s-gemini-key').value = '';
+        toast('Gemini калити сақланди');
+      } else {
+        localStorage.removeItem('kitob-gemini-key');
+        toast('Gemini калити ўчирилди');
       }
     });
   }
@@ -1193,6 +1216,137 @@
     book.published = true;
     book.updatedAt = Date.now();
     await dbPut('books', book);
+  }
+
+  const GEMINI_MODEL = 'gemini-2.0-flash';
+
+  function geminiKey() {
+    return localStorage.getItem('kitob-gemini-key') || '';
+  }
+
+  const AI_TEXT_PROMPT = [
+    'Булар бир китобнинг кетма-кет саҳифаларининг расмлари.',
+    'Расмлардаги матнни тўлиқ чиқариб олинг ва қуйидагича қайта ишланг:',
+    '- Имлони ва тиниш белгиларини тузатиб, қаторларни тартибга келтиринг.',
+    '- Саҳифа рақамлари, колонтитуллар ва нашриёт штампаларини олиб ташланг.',
+    '- Асл матнга ўзгартириш киритманг: ҳадислар, арабча иборалар ва номлар айтилганидек сақлансин.',
+    '- Сарлавҳаларни # билан белгиланг.',
+    '- Фақат матнни қайтаринг, изоҳ ёки тушунтириш ёзманг.',
+  ].join('\n');
+
+  async function geminiExtract(pagesJpegB64, onProgress) {
+    const key = geminiKey();
+    if (!key) throw new Error('Gemini калити йўқ');
+    const chunks = [];
+    for (let i = 0; i < pagesJpegB64.length; i += 10) chunks.push(pagesJpegB64.slice(i, i + 10));
+    const partsOut = [];
+    for (let c = 0; c < chunks.length; c++) {
+      if (onProgress) onProgress(c + 1, chunks.length);
+      const parts = [{ text: AI_TEXT_PROMPT }];
+      for (const b64 of chunks[c]) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1 } }),
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j || j.error) throw new Error('Gemini: ' + ((j && j.error && j.error.message) || 'HTTP ' + res.status));
+      const cand = j.candidates && j.candidates[0];
+      const text = cand && cand.content && cand.content.parts ? cand.content.parts.map((p) => p.text || '').join('') : '';
+      if (!text.trim()) throw new Error('Gemini бўш жавоб қайтарди');
+      partsOut.push(text.trim());
+    }
+    return partsOut.join('\n\n');
+  }
+
+  async function renderBookPagesToJpeg(book, onProgress) {
+    const doc = await getPdfDoc(book);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const out = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      if (onProgress) onProgress(p, doc.numPages);
+      const page = await doc.getPage(p);
+      const vp = page.getViewport({ scale: 2 });
+      canvas.width = vp.width;
+      canvas.height = vp.height;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, vp.width, vp.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.72));
+      page.cleanup();
+      if (!blob) throw new Error('Саҳифа расмга айлантирилмади');
+      out.push(await blobToBase64(blob));
+    }
+    return out;
+  }
+
+  async function aiTextPublish(book, text, statusCb) {
+    const say = statusCb || (() => {});
+    if (!ghToken()) throw new Error('GitHub токени йўқ — Созламаларда токенни сақланг');
+    if (!book.pid) throw new Error('Аввал китобни нашр этилинг');
+    const path = `text/${book.pid}.txt`;
+    say('AI матн GitHub га ёзилмоқда…');
+    const existing = await ghGetFile(path);
+    await ghPutFile(path, `AI матн: ${book.title}`, utf8ToB64(text), existing ? existing.sha : undefined);
+    say('Каталог янгиланмоқда…');
+    const cat = await ghGetFile('data/books.json');
+    if (!cat) throw new Error('books.json топилмади');
+    const data = JSON.parse(b64ToUtf8(cat.content));
+    const idx = data.books.findIndex((x) => x && x.pid === book.pid);
+    if (idx < 0) throw new Error('Китоб каталогда топилмади — аввал нашр этилинг');
+    data.books[idx].textUrl = path;
+    data.books[idx].updatedAt = Date.now();
+    data.exportedAt = new Date().toISOString();
+    await ghPutFile('data/books.json', `Katalog AI matn: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat.sha);
+    book.textUrl = path;
+    book.updatedAt = Date.now();
+    await dbPut('books', book);
+  }
+
+  async function runAiText(book) {
+    if (!requireAdmin()) return;
+    if (isWordBook(book)) { toast('DOCX китоблар учун AI матн керак эмас'); return; }
+    if (!book.pid) { toast('Аввал китобни нашр этилинг (Нашр тугмаси)'); return; }
+    if (!geminiKey()) { toast('Созламаларда Gemini калитини сақланг (aistudio.google.com/apikey)'); return; }
+    if (!ghToken()) { toast('Созламаларда GitHub токенини сақланг'); return; }
+    const modal = openModal(`
+      <h3>AI матн — ${esc(book.title)}</h3>
+      <p id="ai-status">Саҳифа расмлари тайёрланмоқда…</p>
+      <textarea id="ai-text-area" rows="14" style="display:none;width:100%"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-soft" id="ai-cancel">Бекор қилиш</button>
+        <button class="btn btn-primary" id="ai-save" style="display:none">Сақлаш ва нашр этиш</button>
+      </div>
+    `);
+    const statusEl = modal.querySelector('#ai-status');
+    const area = modal.querySelector('#ai-text-area');
+    const saveBtn = modal.querySelector('#ai-save');
+    modal.querySelector('#ai-cancel').addEventListener('click', closeModal);
+    try {
+      const say = (m) => { statusEl.textContent = m; };
+      say('Саҳифа расмлари тайёрланмоқда…');
+      const images = await renderBookPagesToJpeg(book, (p, n) => say(`Саҳифа расмлари тайёрланмоқда: ${p} / ${n}…`));
+      say('Gemini ишлаяпти…');
+      const text = await geminiExtract(images, (c, n) => say(`Gemini ишлаяпти: ${c} / ${n} гуруҳ…`));
+      area.value = text;
+      area.style.display = '';
+      saveBtn.style.display = '';
+      statusEl.textContent = 'Матн тайёр — кўриб чиқинг, хатоларни тузатишингиз мумкин:';
+      saveBtn.addEventListener('click', async () => {
+        saveBtn.disabled = true;
+        try {
+          await aiTextPublish(book, area.value, say);
+          closeModal();
+          toast('AI матн сақланди — барча фойдаланувчиларга кўринади');
+        } catch (err) {
+          saveBtn.disabled = false;
+          toast('Сақланмади: ' + String((err && err.message) || err));
+        }
+      });
+    } catch (err) {
+      statusEl.textContent = 'Хатолик: ' + String((err && err.message) || err);
+    }
   }
 
   async function exportData() {
@@ -1405,6 +1559,7 @@
       for (const raw of cur) {
         const line = raw.replace(/\s+/g, ' ').trim();
         if (!line) continue;
+        if (/^#{1,3}\s+/.test(line)) { out.push({ t: line.replace(/^#{1,3}\s+/, ''), h: true }); continue; }
         if (/^(\*{3,}|_{3,}|—{3,}|-{3,})$/.test(line)) { out.push({ sep: true, t: '' }); continue; }
         const prev = out[out.length - 1];
         const canJoin = Boolean(prev) && !prev.sep && !prev.h
@@ -1498,6 +1653,26 @@
     document.getElementById('tt-fplus').addEventListener('click', () => { fs = Math.min(200, fs + 10); applyFs(); });
     const pdfBtn = document.getElementById('tt-pdf');
     if (pdfBtn) pdfBtn.addEventListener('click', () => { location.hash = `#/read/${book.id}`; });
+
+    if (book.textUrl) {
+      try {
+        const res = await fetch(safeUrl(book.textUrl), { cache: 'no-cache' });
+        if (res.ok) {
+          const aiText = (await res.text()).replace(/\r/g, '').trim();
+          if (aiText) {
+            feedEl.classList.add('turath-page');
+            applyPageDir(feedEl, detectScript(aiText));
+            statusEl.style.display = 'none';
+            barEl.style.display = '';
+            const searchBtn0 = document.getElementById('tt-search');
+            if (searchBtn0) searchBtn0.style.display = 'none';
+            feedEl.innerHTML = renderLines(aiText);
+            window.scrollTo({ top: 0 });
+            return;
+          }
+        }
+      } catch (err) {}
+    }
 
     if (isWordBook(book)) {
       try {
