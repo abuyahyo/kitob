@@ -1094,7 +1094,8 @@
   const pdfDocCache = new Map();
   const pdfTextCache = new Map();
   const ocrTextCache = new Map();
-  let ocrWorker = null;
+  const ocrWorkers = new Map();
+  const bookScriptCache = new Map();
 
   async function getPdfDoc(book) {
     if (pdfDocCache.has(book.id)) return pdfDocCache.get(book.id);
@@ -1143,8 +1144,8 @@
     return await res.arrayBuffer();
   }
 
-  async function getOcrWorker() {
-    if (ocrWorker) return ocrWorker;
+  async function getOcrWorker(lang) {
+    if (ocrWorkers.has(lang)) return ocrWorkers.get(lang);
     if (!window.Tesseract) {
       await new Promise((resolve, reject) => {
         const sc = document.createElement('script');
@@ -1154,15 +1155,16 @@
         document.head.appendChild(sc);
       });
     }
-    ocrWorker = await window.Tesseract.createWorker('ara');
-    return ocrWorker;
+    const worker = await window.Tesseract.createWorker(lang);
+    ocrWorkers.set(lang, worker);
+    return worker;
   }
 
-  async function ocrPdfPage(doc, bookId, pg, statusEl) {
+  async function ocrPdfPage(doc, bookId, pg, statusEl, lang) {
     const key = `${bookId}:${pg}`;
     if (ocrTextCache.has(key)) return ocrTextCache.get(key);
     statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
-    const worker = await getOcrWorker();
+    const worker = await getOcrWorker(lang || 'uzb_cyrl');
     const page = await doc.getPage(pg);
     const viewport = page.getViewport({ scale: 2 });
     const canvas = document.createElement('canvas');
@@ -1175,6 +1177,43 @@
     return text;
   }
 
+  function detectScript(s) {
+    const counts = { ara: 0, cyrl: 0, lat: 0 };
+    for (const ch of String(s || '')) {
+      const c = ch.codePointAt(0);
+      if (c >= 0x600 && c <= 0x6ff) counts.ara++;
+      else if (c >= 0x400 && c <= 0x4ff) counts.cyrl++;
+      else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) counts.lat++;
+    }
+    if (counts.ara > 0 && counts.ara >= counts.cyrl && counts.ara >= counts.lat) return 'ara';
+    if (counts.lat > 0 && counts.lat > counts.cyrl) return 'lat';
+    return 'cyrl';
+  }
+
+  function ocrLangForScript(script) {
+    if (script === 'ara') return 'ara';
+    if (script === 'lat') return 'uzb';
+    return 'uzb_cyrl';
+  }
+
+  function applyPageDir(el, script) {
+    el.setAttribute('dir', script === 'ara' ? 'rtl' : 'ltr');
+  }
+
+  async function detectBookScript(doc, bookId) {
+    if (bookScriptCache.has(bookId)) return bookScriptCache.get(bookId);
+    let sample = '';
+    const limit = Math.min(3, doc.numPages || 1);
+    for (let p = 1; p <= limit; p++) {
+      try {
+        sample += '\n' + ((await getPdfPageText(doc, bookId, p)) || '');
+      } catch (err) { sample += ''; }
+    }
+    const script = detectScript(sample);
+    bookScriptCache.set(bookId, script);
+    return script;
+  }
+
   async function renderTextReader(id) {
     const book = await dbGet('books', Number(id));
     if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
@@ -1183,7 +1222,7 @@
       <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
       <div class="turath-reader">
         <div class="turath-status" id="tt-status">Юкланмоқда…</div>
-        <div class="turath-page" id="tt-page" dir="rtl"></div>
+        <div class="turath-page" id="tt-page"></div>
       </div>
       <div class="reader-bar" id="tt-bar" style="display:none">
         <button class="rbtn" id="tt-prev" title="Олдинги саҳифа">‹</button>
@@ -1204,6 +1243,7 @@
         const buf = await getDocxBuffer(book);
         const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
         const text = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
+        applyPageDir(pageEl, detectScript(text));
         statusEl.style.display = 'none';
         barEl.style.display = 'none';
         if (text) {
@@ -1226,6 +1266,9 @@
       return;
     }
     const pagesCount = doc.numPages;
+    const script = await detectBookScript(doc, book.id);
+    applyPageDir(pageEl, script);
+    const ocrLang = ocrLangForScript(script);
 
     let pg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
     if (pagesCount) pg = Math.min(pg, pagesCount);
@@ -1239,7 +1282,7 @@
       barEl.style.display = 'none';
       try {
         let text = await getPdfPageText(doc, book.id, pg);
-        if (!text) text = await ocrPdfPage(doc, book.id, pg, statusEl);
+        if (!text) text = await ocrPdfPage(doc, book.id, pg, statusEl, ocrLang);
         if (text) {
           pageEl.innerHTML = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => `<p>${esc(line)}</p>`).join('');
         } else {

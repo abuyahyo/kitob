@@ -701,6 +701,13 @@ img { max-width: 100%; }
 }
 .turath-page img { max-width: 100%; height: auto; }
 .turath-page h1, .turath-page h2, .turath-page h3, .turath-page h4 { font-family: var(--font-ar); color: var(--ink); line-height: 1.8; }
+.turath-page[dir="ltr"] {
+  font-family: var(--font-body);
+  font-size: 1.08rem;
+  line-height: 1.9;
+  text-align: left;
+}
+.turath-page[dir="ltr"] h1, .turath-page[dir="ltr"] h2, .turath-page[dir="ltr"] h3, .turath-page[dir="ltr"] h4 { font-family: var(--font-head); line-height: 1.6; }
 .turath-status { text-align: center; padding: 46px 16px; color: var(--text-soft); }
 .turath-status h3 { color: var(--ink); font-family: var(--font-head); }
 .turath-status .btn { margin-top: 10px; }
