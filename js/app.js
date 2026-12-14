@@ -2256,7 +2256,7 @@
           <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
           ` : `
           <span class="rb-sep"></span>
-          <a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.list} <span>Матн</span></a>
+          <a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.bookOpen} <span>Матн</span></a>
           <span class="rb-sep"></span>
           <span class="tt-pos" id="pdf-pos"></span>
           <span class="rb-sep"></span>
