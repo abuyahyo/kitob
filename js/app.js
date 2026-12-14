@@ -1727,6 +1727,8 @@
           <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
           ` : `
           <span class="rb-sep"></span>
+          <a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.list} <span>Матн</span></a>
+          <span class="rb-sep"></span>
           <span class="tt-pos" id="pdf-pos"></span>
           <span class="rb-sep"></span>
           <button class="rbtn tt-fbtn" id="pdf-zmin" title="Кичайтириш">A−</button>
@@ -1877,6 +1879,11 @@
             localStorage.setItem(pdfPageKey, String(cur));
           });
         }, { passive: true });
+
+        const textLink = document.getElementById('pdf-text');
+        if (textLink) textLink.addEventListener('click', () => {
+          try { localStorage.setItem(pdfPageKey.replace('kitob-pdfpage:', 'kitob-textpage:'), String(pdfPg)); } catch (err) { }
+        });
 
         document.getElementById('pdf-zmin').addEventListener('click', () => {
           pdfZoom = Math.max(0.5, Math.round((pdfZoom - 0.2) * 10) / 10);
