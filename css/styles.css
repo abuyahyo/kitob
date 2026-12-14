@@ -1059,6 +1059,12 @@ body.focus-mode .bottom-nav,
 body.focus-mode .back-link,
 body.focus-mode .reader-side { display: none !important; }
 body.focus-mode .app-shell { margin-left: 0; }
+
+body.in-reader .app-header,
+body.in-reader .bottom-nav { display: none; }
+body.in-reader .app-shell { padding-bottom: 0; }
+body.in-reader .drawer-overlay,
+body.in-reader .sidebar { display: none; }
 body.focus-mode .reader-main { padding-left: 0; }
 body.focus-mode .reader-frame { height: calc(100vh - 130px); height: calc(100dvh - 130px); }
 body.focus-mode .pdf-viewer { height: calc(100vh - 130px); height: calc(100dvh - 130px); }
