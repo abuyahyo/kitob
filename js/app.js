@@ -97,7 +97,7 @@
     filterStatus: '',
     sortBy: 'newest',
     view: localStorage.getItem('kitob-view') || 'list',
-    libTab: ['all', 'fav', 'offline', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
+    libTab: ['all', 'fav', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
   };
 
   function getSearchHistory() {
@@ -368,7 +368,6 @@
     else if (filterOpts.categoryId) list = list.filter((b) => b.categoryId === filterOpts.categoryId);
     if (filterOpts.status) list = list.filter((b) => b.status === filterOpts.status);
     if (filterOpts.favorite) list = list.filter((b) => b.favorite);
-    if (filterOpts.offline) list = list.filter((b) => b.file);
     if (filterOpts.author) list = list.filter((b) => bookPeople(b).includes(filterOpts.author));
     if (filterOpts.query) {
       const q = filterOpts.query.toLowerCase();
@@ -606,13 +605,11 @@
     const counts = {
       all: books.length,
       fav: books.filter((b) => b.favorite).length,
-      offline: books.filter((b) => b.file).length,
     };
     const tab = state.libTab;
     const tabs = [
       { id: 'all', label: 'Барчаси', count: counts.all },
       { id: 'fav', label: 'Сараланганлар', count: counts.fav },
-      { id: 'offline', label: 'Офлайн', count: counts.offline },
       { id: 'authors', label: 'Муаллифлар' },
       { id: 'cats', label: 'Туркумлар' },
     ];
@@ -667,15 +664,12 @@
     } else {
       const opts = { status: state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory };
       if (tab === 'fav') opts.favorite = true;
-      if (tab === 'offline') opts.offline = true;
       const { list } = await renderList(opts);
       const authors = uniqueAuthors(books);
       body = `
         ${filterBarHtml(cats, state.filterCategory, authors)}
         ${list.length ? booksAreaHtml(list, catMap)
-          : tab === 'offline'
-            ? emptyState(ICO.down, 'Офлайн юкланган китоб йўқ', 'Китоб файлини қурилмага юклаб олсангиз, интернетсиз ўқиш мумкин')
-            : emptyState(ICO.library, 'Бу йўналишда китоб йўқ', 'Фильтрни ўзгартириб кўринг ёки янги китоб қўшинг', emptyAction)}`;
+          : emptyState(ICO.library, 'Бу йўналишда китоб йўқ', 'Фильтрни ўзгартириб кўринг ёки янги китоб қўшинг', emptyAction)}`;
     }
 
     $app.innerHTML = `
