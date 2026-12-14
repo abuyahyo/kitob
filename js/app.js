@@ -1261,7 +1261,7 @@
           break;
         } catch (err) {
           const msg = String((err && err.message) || err);
-          const retriable = /HTTP (429|500|503|504)|high demand|overloaded|unavailable|бўш жавоб/.test(msg);
+          const retriable = /HTTP (429|500|503|504)|high demand|overloaded|unavailable|бўш жавоб|failed to fetch|networkerror|load failed|timed?\s*out/i.test(msg);
           if (attempt < 3 && retriable) {
             if (onProgress) onProgress(c + 1, chunks.length, `Gemini банд — қайта уринмоқда (${attempt}/2), ~15 сония кутинг…`);
             await new Promise((r) => setTimeout(r, 15000));
