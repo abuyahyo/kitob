@@ -1750,7 +1750,6 @@
     if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
     const pageKey = `kitob-textpage:${book.id}`;
     $app.innerHTML = `
-      <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
       <div class="tt-search" id="tt-search-panel" style="display:none">
         <div class="tt-search-row">
           <input type="search" id="tt-q" placeholder="Китоб ичида қидириш…">
@@ -2242,7 +2241,6 @@
       if (!url) { location.hash = `#/book/${book.id}`; return; }
       const sideOpen = window.matchMedia('(min-width: 901px)').matches;
       $app.innerHTML = `
-        <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
         <div class="reader-layout">
           <aside class="reader-side ${sideOpen ? '' : 'closed'}" id="reader-side">
             <div class="reader-side-head">${ICO.panel} Очилган китоблар
