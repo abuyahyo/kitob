@@ -804,7 +804,7 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   box-shadow: -12px 0 32px rgba(0, 0, 0, .18);
   transform: translateX(105%);
   transition: transform .25s ease;
-  z-index: 80;
+  z-index: 96;
   display: flex;
   flex-direction: column;
   padding-top: env(safe-area-inset-top);
@@ -1060,6 +1060,8 @@ body.focus-mode .app-shell { margin-left: 0; }
 body.in-reader .app-header,
 body.in-reader .bottom-nav { display: none; }
 body.in-reader .app-shell { padding-bottom: 0; }
+body.in-reader .reader-bar { bottom: calc(env(safe-area-inset-bottom) + 14px); }
+body.in-reader .reader-bar.admin-bar { bottom: calc(env(safe-area-inset-bottom) + 14px + 64px); }
 body.in-reader .drawer-overlay,
 body.in-reader .sidebar { display: none; }
 body.focus-mode .reader-main { padding-left: 0; }
