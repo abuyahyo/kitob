@@ -83,6 +83,8 @@ html, body {
   color: var(--text);
   font-family: var(--font-body);
   line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -174,7 +176,7 @@ img { max-width: 100%; }
 }
 .drawer-overlay.open { opacity: 1; pointer-events: auto; }
 
-.app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.app-shell { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 
 .app-header {
   position: sticky;
@@ -641,6 +643,7 @@ img { max-width: 100%; }
   width: 100%;
   max-width: 1040px;
   height: calc(100vh - 215px);
+  height: calc(100dvh - 215px);
   min-height: 420px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -800,7 +803,7 @@ img { max-width: 100%; }
 
 .install-banner {
   position: fixed;
-  bottom: calc(var(--bottomnav-h) + 16px);
+  bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 16px);
   left: 16px;
   right: 16px;
   max-width: 460px;
@@ -821,7 +824,7 @@ img { max-width: 100%; }
 
 .toast {
   position: fixed;
-  bottom: calc(var(--bottomnav-h) + 20px);
+  bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 20px);
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
@@ -860,7 +863,7 @@ body.focus-mode .back-link,
 body.focus-mode .reader-side { display: none !important; }
 body.focus-mode .app-shell { margin-left: 0; }
 body.focus-mode .reader-main { padding-left: 0; }
-body.focus-mode .reader-frame { height: calc(100vh - 130px); }
+body.focus-mode .reader-frame { height: calc(100vh - 130px); height: calc(100dvh - 130px); }
 body.focus-mode .reader-bar { bottom: 14px; }
 
 .arabic { direction: rtl; text-align: right; font-family: var(--font-ar); font-size: 1.15em; }
@@ -932,6 +935,22 @@ body.focus-mode .reader-bar { bottom: 14px; }
   .header-inner { flex-wrap: wrap; gap: 10px; }
   .header-search { order: 3; flex-basis: 100%; }
   .header-search input { max-width: none; margin-left: 0; }
+
+  .header-search input,
+  .filters select,
+  .filters input,
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px;
+  }
+
+  .book-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .detail-cover { max-width: 230px; margin: 0 auto; width: 100%; }
   .btn-add { padding: 8px 12px; font-size: .8rem; }
   .brand-calligraphy { font-size: 1.5rem; }
   .brand-name { font-size: 1.05rem; }
@@ -953,8 +972,26 @@ body.focus-mode .reader-bar { bottom: 14px; }
     padding-bottom: 20px;
   }
   .reader-main { padding-left: 0; }
-  .reader-frame { height: calc(100vh - 240px); min-height: 340px; }
-  .reader-bar { bottom: calc(var(--bottomnav-h) + 10px); }
+  .reader-frame { height: calc(100vh - 240px); height: calc(100dvh - 240px); min-height: 340px; }
+  .reader-bar { bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 10px); }
   .rbtn { padding: 7px 9px; font-size: .74rem; }
-  body.focus-mode .reader-frame { height: calc(100vh - 120px); }
+  body.focus-mode .reader-frame { height: calc(100vh - 120px); height: calc(100dvh - 120px); }
+}
+
+@media (max-width: 480px) {
+  .header-inner { padding: 10px 12px; gap: 8px; }
+  .container { padding: 16px 14px 40px; }
+
+  .rbtn span { display: none; }
+  .rbtn { padding: 10px 12px; }
+  .reader-bar { gap: 2px; }
+
+  .modal-overlay { padding: 20px 12px; }
+  .modal { padding: 18px 16px; }
+  .modal-actions { flex-wrap: wrap; }
+
+  .section-title { margin: 24px 0 12px; }
+  .settings-block { padding: 16px; }
+
+  .icon-btn { width: 38px; height: 38px; }
 }
