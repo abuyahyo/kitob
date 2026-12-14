@@ -1747,11 +1747,17 @@
         </div>
         <div class="tt-results" id="tt-results"></div>
       </div>
+      <div class="tt-toc-panel" id="tt-toc-panel">
+        <div class="tt-toc-head"><span>Мундарижа</span><button class="icon-btn" id="tt-toc-close" aria-label="Ёпиш">${ICO.close}</button></div>
+        <nav class="tt-toc-list" id="tt-toc-list"></nav>
+      </div>
       <div class="turath-reader">
         <div class="turath-status" id="tt-status">Юкланмоқда…</div>
         <div class="turath-feed" id="tt-feed"></div>
       </div>
       <div class="reader-bar" id="tt-bar" style="display:none">
+        <button class="rbtn" id="tt-toc-btn" style="display:none" title="Мундарижа">${ICO.list} <span>Мундарижа</span></button>
+        <span class="rb-sep" id="tt-toc-sep" style="display:none"></span>
         <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
         <span class="rb-sep"></span>
         <button class="rbtn tt-fbtn" id="tt-fminus" title="Шрифтни кичайтириш">A−</button>
@@ -1778,6 +1784,28 @@
       if (mode === 'cyr' && origScript !== 'cyrl') return translitLat2Cyr(text);
       return text;
     }
+    function setupTocPanel(headEntries) {
+      const tocBtn = document.getElementById('tt-toc-btn');
+      const tocPanel = document.getElementById('tt-toc-panel');
+      const tocList = document.getElementById('tt-toc-list');
+      if (!tocBtn || !tocPanel || !headEntries || headEntries.length < 2) return;
+      tocList.innerHTML = headEntries
+        .map((h, k) => `<button class="tt-toc-item" data-tt-jump="${h.id}"><span class="tt-toc-num">${k + 1}.</span>${esc(h.title)}</button>`)
+        .join('');
+      tocBtn.style.display = '';
+      const sep = document.getElementById('tt-toc-sep');
+      if (sep) sep.style.display = '';
+      tocBtn.addEventListener('click', () => tocPanel.classList.add('open'));
+      tocPanel.addEventListener('click', (e) => {
+        if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); return; }
+        const item = e.target.closest('.tt-toc-item');
+        if (!item) return;
+        tocPanel.classList.remove('open');
+        const el = document.getElementById(item.getAttribute('data-tt-jump'));
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
     function setupScriptBtn(origScript) {
       if (!scriptBtn || (origScript !== 'lat' && origScript !== 'cyrl')) return;
       const isLat = origScript === 'lat';
@@ -1833,13 +1861,7 @@
               for (const e of entries) for (const p of reflowText(e.text)) parts.push({ ...p, pg: e.pg });
               const headIds = [];
               parts.forEach((p, i) => { if (p.h) headIds.push(i); });
-              const hasToc = headIds.some((i) => /мундарижа/i.test(parts[i].t));
-              let tocHtml = '';
-              if (!hasToc && headIds.length >= 2) {
-                tocHtml = `<section class="turath-page" id="tt-ptoc" dir="${dirVal}"><h3>Мундарижа</h3>`
-                  + headIds.map((hi, k) => `<p><a class="tt-toc-link" data-tt-jump="tt-h${hi}">${k + 1}. ${esc(parts[hi].t)}</a></p>`).join('')
-                  + `</section>`;
-              }
+              setupTocPanel(headIds.map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
               const lastPg = entries[entries.length - 1].pg;
               let last = null;
               let buf = [];
@@ -1850,8 +1872,7 @@
                 buf.push(p.sep ? '<hr class="tt-sep">' : p.h ? `<h3 id="tt-h${i}">${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`);
               });
               flushBlock();
-              feedEl.innerHTML = tocHtml
-                + blocks.map((b) => `<section class="turath-page" id="tt-p${b.pg}" dir="${dirVal}"><div class="tt-pnum">${b.pg} / ${lastPg}</div>${b.html}</section>`).join('');
+              feedEl.innerHTML = blocks.map((b) => `<section class="turath-page" id="tt-p${b.pg}" dir="${dirVal}"><div class="tt-pnum">${b.pg} / ${lastPg}</div>${b.html}</section>`).join('');
               feedEl.addEventListener('click', (e) => {
                 const a = e.target.closest('[data-tt-jump]');
                 if (!a) return;
@@ -1916,24 +1937,14 @@
             parts.forEach((p, i) => { if (p.h) headIdx.push(i); });
             const tocStart = parts.findIndex((p) => p.h && /мундарижа/i.test(p.t));
             const tocEnd = tocStart >= 0 ? parts.findIndex((p, i) => i > tocStart && p.h) : -1;
-            if (tocStart >= 0 && tocEnd > tocStart) {
-              let k = 0;
-              const used = new Set();
-              for (let i = tocStart + 1; i < tocEnd; i++) {
-                const p = parts[i];
-                if (p.sep || p.h) continue;
-                const m = p.t.match(/^\d+[.)]\s+(.+)$/);
-                if (!m) continue;
-                let target = headIdx.find((hi) => parts[hi].t === m[1] && !used.has(hi));
-                if (target === undefined && k < headIdx.length) target = headIdx[k];
-                if (target !== undefined) { used.add(target); p.jump = target; }
-                k++;
-              }
-            }
+            const hideToc = tocStart >= 0 && tocEnd > tocStart ? [tocStart, tocEnd] : null;
+            setupTocPanel(headIdx
+              .filter((hi) => !hideToc || hi < hideToc[0] || hi >= hideToc[1])
+              .map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
             feedEl.innerHTML = parts.map((p, i) => {
+              if (hideToc && i >= hideToc[0] && i < hideToc[1]) return '';
               if (p.sep) return '<hr class="tt-sep">';
               if (p.h) return `<h3 id="tt-h${i}">${esc(p.t)}</h3>`;
-              if (p.jump !== undefined) return `<p><a class="tt-toc-link" data-tt-jump="tt-h${p.jump}">${esc(p.t)}</a></p>`;
               return `<p>${esc(p.t)}</p>`;
             }).join('');
             feedEl.addEventListener('click', (e) => {
