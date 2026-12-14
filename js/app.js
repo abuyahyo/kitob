@@ -1228,7 +1228,7 @@
   const AI_TEXT_PROMPT = [
     'Булар бир китобнинг кетма-кет саҳифаларининг расмлари.',
     'Расмлардаги матнни тўлиқ чиқариб олинг ва қуйидагича қайта ишланг:',
-    '- Имлони ва тиниш белгиларини тузатиб, қаторларни тартибга келтиринг.',
+    '- Имловий хатоларни тўлиқ тузатинг, тиниш белгиларини қўйиб, қаторларни тартибга келтиринг.',
     '- Саҳифа рақамлари, колонтитуллар ва нашриёт штампаларини олиб ташланг.',
     '- Асл матнга ўзгартириш киритманг: ҳадислар, арабча иборалар ва номлар айтилганидек сақлансин.',
     '- Сарлавҳаларни # билан белгиланг.',
@@ -1305,6 +1305,20 @@
     await dbPut('books', book);
   }
 
+  function buildToc(text) {
+    const lines = String(text).replace(/\r/g, '').split('\n');
+    const hasToc = lines.some((l) => /^#{1,3}\s/.test(l) && /мундарижа/i.test(l));
+    if (hasToc) return text;
+    const heads = [];
+    for (const l of lines) {
+      const m = l.match(/^#{1,2}\s+(.+)$/);
+      if (m) heads.push(m[1].trim());
+    }
+    if (heads.length < 2) return text;
+    const toc = ['# Мундарижа', '', ...heads.map((h, i) => `${i + 1}. ${h}`)];
+    return toc.join('\n') + '\n\n' + text;
+  }
+
   async function runAiText(book) {
     if (!requireAdmin()) return;
     if (isWordBook(book)) { toast('DOCX китоблар учун AI матн керак эмас'); return; }
@@ -1329,7 +1343,7 @@
       say('Саҳифа расмлари тайёрланмоқда…');
       const images = await renderBookPagesToJpeg(book, (p, n) => say(`Саҳифа расмлари тайёрланмоқда: ${p} / ${n}…`));
       say('Gemini ишлаяпти…');
-      const text = await geminiExtract(images, (c, n) => say(`Gemini ишлаяпти: ${c} / ${n} гуруҳ…`));
+      const text = buildToc(await geminiExtract(images, (c, n) => say(`Gemini ишлаяпти: ${c} / ${n} гуруҳ…`)));
       area.value = text;
       area.style.display = '';
       saveBtn.style.display = '';
