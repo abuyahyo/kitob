@@ -1778,12 +1778,11 @@
       <div class="reader-bar" id="tt-bar" style="display:none">
         <a class="rbtn" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back} <span>Китоб</span></a>
         <span class="rb-sep"></span>
-        <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
         <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
+        <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
         <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
         <span class="rb-sep" id="tt-search-sep"></span>
-        <button class="rbtn tt-fbtn" id="tt-fminus" title="Шрифтни кичайтириш">A−</button>
-        <button class="rbtn tt-fbtn" id="tt-fplus" title="Шрифтни катталаштириш">A+</button>
+        <button class="rbtn tt-fbtn" id="tt-fsize" title="Шрифт олчами">Aa</button>
         <span class="rb-sep"></span>
         ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button>`}
         <span class="rb-sep" id="tt-toc-sep" style="display:none"></span>
@@ -1832,12 +1831,13 @@
       tocBtn.style.display = '';
       const sep = document.getElementById('tt-toc-sep');
       if (sep) sep.style.display = '';
-      tocBtn.addEventListener('click', () => tocPanel.classList.add('open'));
+      tocBtn.addEventListener('click', () => { tocPanel.classList.add('open'); barEl.style.display = 'none'; });
       tocPanel.addEventListener('click', (e) => {
-        if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); return; }
+        if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); barEl.style.display = ''; return; }
         const item = e.target.closest('.tt-toc-item');
         if (!item) return;
         tocPanel.classList.remove('open');
+        barEl.style.display = '';
         const el = document.getElementById(item.getAttribute('data-tt-jump'));
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -1866,8 +1866,15 @@
       localStorage.setItem('kitob-reader-font', String(fs));
     }
     applyFs();
-    document.getElementById('tt-fminus').addEventListener('click', () => { fs = Math.max(70, fs - 10); applyFs(); });
-    document.getElementById('tt-fplus').addEventListener('click', () => { fs = Math.min(200, fs + 10); applyFs(); });
+    const fontSteps = [70, 100, 130, 160, 200];
+    document.getElementById('tt-fsize').addEventListener('click', () => {
+      let idx = fontSteps.findIndex((v) => v >= fs);
+      if (idx < 0) idx = fontSteps.length - 1;
+      idx = (idx + 1) % fontSteps.length;
+      fs = fontSteps[idx];
+      applyFs();
+      toast(`Шрифт олчами: ${fs}%`);
+    });
     const pdfBtn = document.getElementById('tt-pdf');
     if (pdfBtn) pdfBtn.addEventListener('click', () => { location.hash = `#/read/${book.id}`; });
 
@@ -2136,13 +2143,15 @@
       }
       tocBtnPdf.addEventListener('click', () => {
         tocPanelPdf.classList.add('open');
+        barEl.style.display = 'none';
         if (!tocBuilt) buildPdfToc();
       });
       tocPanelPdf.addEventListener('click', (e) => {
-        if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); return; }
+        if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); barEl.style.display = ''; return; }
         const item = e.target.closest('.tt-toc-item');
         if (!item) return;
         tocPanelPdf.classList.remove('open');
+        barEl.style.display = '';
         gotoPage(Number(item.getAttribute('data-pg')));
       });
     }
