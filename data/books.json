@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-13T12:14:09+00:00",
+  "exportedAt": "2026-12-14T05:31:09.575Z",
   "books": [
     {
       "pid": "demo-namuna-0001",
@@ -20,6 +20,26 @@
       "fileSize": 1592,
       "fileUrl": "files/namuna-kitob.pdf",
       "fileName": "namuna-kitob.pdf"
+    },
+    {
+      "pid": "bmxmu3z0wy3w7",
+      "title": "Саҳиҳи Буҳорий ва Муслимдан 100 та ҳадис (1-китоб)",
+      "author": "",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Мирусмон.М.М.",
+      "categoryId": "sunnat-kitoblar",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797226256946,
+      "updatedAt": 1797226269575,
+      "fileSize": 289403,
+      "fileUrl": "files/bmxmu3z0wy3w7.pdf",
+      "fileName": "100 ta hadis .pdf",
+      "coverUrl": "covers/bmxmu3z0wy3w7.jpg"
     }
   ]
 }
