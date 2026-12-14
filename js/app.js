@@ -870,10 +870,6 @@
             <label>Умумий саҳифалар сони</label>
             <input name="pages" type="number" min="0" value="${b.pages || ''}">
           </div>
-          <div class="field">
-            <label>Жорий саҳифа</label>
-            <input name="currentPage" type="number" min="0" value="${b.currentPage || 0}">
-          </div>
           <div class="field full">
             <label>Тавсиф / изоҳ</label>
             <textarea name="description">${esc(b.description || '')}</textarea>
@@ -930,7 +926,6 @@
       rec.tarjimon = fd.get('tarjimon').trim();
       rec.categoryId = fd.get('categoryId') || null;
       rec.pages = Number(fd.get('pages')) || null;
-      rec.currentPage = Number(fd.get('currentPage')) || 0;
       rec.description = fd.get('description').trim();
       rec.sources = fd.get('sources').trim();
       rec.textQuality = fd.get('textQuality') || null;
