@@ -408,8 +408,6 @@ img { max-width: 100%; }
   background: var(--primary);
   z-index: 2;
 }
-.badge.read { background: var(--primary); color: #fff; }
-.badge.reading { background: var(--accent); color: #fff; }
 .badge.fav { background: var(--surface); color: var(--accent); border: 1px solid var(--border); top: 8px; right: 8px; }
 .badge.fav .svg-ico { width: 12px; height: 12px; }
 .book-body { padding: 11px 13px 13px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
