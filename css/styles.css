@@ -708,7 +708,7 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 5px 8px;
-  z-index: 70;
+  z-index: 97;
   box-shadow: 0 6px 24px rgba(20, 22, 24, .12);
   max-width: calc(100vw - 24px);
   overflow-x: auto;
