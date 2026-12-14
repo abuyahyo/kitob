@@ -722,13 +722,14 @@
         <span class="rb-sep"></span>` : ''}
         <button class="rbtn" id="btn-fav">${book.favorite ? ICO.star + ' <span>Белгиланган</span>' : ICO.starOff + ' <span>Белгилаш</span>'}</button>
         <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
-        ${isAdmin() && book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="rbtn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>
-        ` : ''}
-        ${isAdmin() ? `<span class="rb-sep"></span>
+      </div>
+      ${isAdmin() ? `
+      <div class="reader-bar admin-bar">
+        ${book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="rbtn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>` : ''}
         ${!book.published && book.file ? `<button class="rbtn" id="btn-publish">${ICO.up} <span>Нашр</span></button>` : ''}
         <button class="rbtn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
-        <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>` : ''}
-      </div>
+        <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>
+      </div>` : ''}
     `;
 
     document.getElementById('btn-fav').addEventListener('click', async (e) => {
