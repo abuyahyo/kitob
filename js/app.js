@@ -1918,7 +1918,7 @@
                 buf.push(p.sep ? '<hr class="tt-sep">' : p.h ? `<h3 id="tt-h${i}">${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`);
               });
               flushBlock();
-              feedEl.innerHTML = blocks.map((b) => `<section class="turath-page" id="tt-p${b.pg}" dir="${dirVal}"><div class="tt-pnum">${b.pg} / ${lastPg}</div>${b.html}</section>`).join('');
+              feedEl.innerHTML = blocks.map((b) => `<section class="turath-page" id="tt-p${b.pg}" dir="${dirVal}">${b.html}<div class="tt-pnum">${b.pg} / ${lastPg}</div></section>`).join('');
               feedEl.addEventListener('click', (e) => {
                 const a = e.target.closest('[data-tt-jump]');
                 if (!a) return;
@@ -2059,7 +2059,7 @@
       block.id = `tt-p${p}`;
       block.dataset.pg = String(p);
       block.setAttribute('dir', dirVal);
-      block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div>`;
+      block.innerHTML = '';
       return block;
     }
 
@@ -2073,9 +2073,9 @@
           text = await ocrPdfPage(doc, book.id, p, null, ocrLang);
         }
         const shown = applyScript(text, script);
-        block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div>` + (shown ? renderLines(shown) : '<p>Бу саҳифада матн топилмади.</p>');
+        block.innerHTML = (shown ? renderLines(shown) : '<p>Бу саҳифада матн топилмади.</p>') + `<div class="tt-pnum">${p} / ${pagesCount}</div>`;
       } catch (err) {
-        block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div><p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p>`;
+        block.innerHTML = `<p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p><div class="tt-pnum">${p} / ${pagesCount}</div>`;
       }
     }
 
