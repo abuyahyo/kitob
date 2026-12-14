@@ -640,8 +640,8 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
 .reader-frame {
   width: 100%;
   max-width: 1040px;
-  height: calc(100vh - 215px);
-  height: calc(100dvh - 215px);
+  height: calc(100vh - 100px);
+  height: calc(100dvh - 100px);
   min-height: 420px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -651,8 +651,8 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
 .pdf-viewer {
   width: 100%;
   max-width: 1040px;
-  height: calc(100vh - 215px);
-  height: calc(100dvh - 215px);
+  height: calc(100vh - 100px);
+  height: calc(100dvh - 100px);
   min-height: 420px;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
@@ -1085,8 +1085,8 @@ body.in-reader .reader-bar.admin-bar { bottom: calc(env(safe-area-inset-bottom) 
 body.in-reader .drawer-overlay,
 body.in-reader .sidebar { display: none; }
 body.focus-mode .reader-main { padding-left: 0; }
-body.focus-mode .reader-frame { height: calc(100vh - 130px); height: calc(100dvh - 130px); }
-body.focus-mode .pdf-viewer { height: calc(100vh - 130px); height: calc(100dvh - 130px); }
+body.focus-mode .reader-frame { height: calc(100vh - 90px); height: calc(100dvh - 90px); }
+body.focus-mode .pdf-viewer { height: calc(100vh - 90px); height: calc(100dvh - 90px); }
 body.focus-mode .reader-bar { bottom: 14px; }
 
 .arabic { direction: rtl; text-align: right; font-family: var(--font-ar); font-size: 1.15em; }
@@ -1195,14 +1195,14 @@ body.focus-mode .reader-bar { bottom: 14px; }
     padding-bottom: 20px;
   }
   .reader-main { padding-left: 0; }
-  .reader-frame { height: calc(100vh - 240px); height: calc(100dvh - 240px); min-height: 340px; }
-  .pdf-viewer { height: calc(100vh - 240px); height: calc(100dvh - 240px); min-height: 340px; padding: 6px; }
+  .reader-frame { height: calc(100vh - 100px); height: calc(100dvh - 100px); min-height: 340px; }
+  .pdf-viewer { height: calc(100vh - 100px); height: calc(100dvh - 100px); min-height: 340px; padding: 6px; }
   .reader-bar { bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 10px); }
   .reader-bar.admin-bar { bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 10px + 64px); }
   .detail-spacer { height: 240px; }
   .rbtn { padding: 7px 9px; font-size: .74rem; }
-  body.focus-mode .reader-frame { height: calc(100vh - 120px); height: calc(100dvh - 120px); }
-  body.focus-mode .pdf-viewer { height: calc(100vh - 120px); height: calc(100dvh - 120px); }
+  body.focus-mode .reader-frame { height: calc(100vh - 90px); height: calc(100dvh - 90px); }
+  body.focus-mode .pdf-viewer { height: calc(100vh - 90px); height: calc(100dvh - 90px); }
 }
 
 @media (max-width: 480px) {
