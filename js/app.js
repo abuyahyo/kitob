@@ -1681,7 +1681,7 @@
               : isWordBook(book)
                 ? emptyState(ICO.book, 'Word (DOCX) файл', 'Word файллари браузерда тўғридан-тўғри очилмайди. Юклаб олиб, Word ёки мос ўқувчида очинг.',
                   `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-                : `<div class="pdf-viewer" id="pdf-viewer"><div class="turath-status" id="pdf-status">Юкланмоқда…</div><canvas class="pdf-canvas" id="pdf-canvas" style="display:none"></canvas></div>`}
+                : `<div class="pdf-viewer" id="pdf-viewer"><div class="turath-status" id="pdf-status">Юкланмоқда…</div></div>`}
           </div>
         </div>
         <div class="reader-bar">
@@ -1694,9 +1694,7 @@
           <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
           ` : `
           <span class="rb-sep"></span>
-          <button class="rbtn" id="pdf-prev" title="Олдинги саҳифа">‹</button>
           <span class="tt-pos" id="pdf-pos"></span>
-          <button class="rbtn" id="pdf-next" title="Кейинги саҳифа">›</button>
           <span class="rb-sep"></span>
           <button class="rbtn tt-fbtn" id="pdf-zmin" title="Кичайтириш">A−</button>
           <button class="rbtn tt-fbtn" id="pdf-zmax" title="Катталаштириш">A+</button>
@@ -1732,73 +1730,154 @@
       if (!isEpubBook(book) && !isWordBook(book)) {
         const viewerEl = document.getElementById('pdf-viewer');
         const statusEl = document.getElementById('pdf-status');
-        const canvas = document.getElementById('pdf-canvas');
         const posEl = document.getElementById('pdf-pos');
         const pdfPageKey = `kitob-pdfpage:${book.id}`;
         let pdfDoc = null;
         let pdfCount = 0;
         let pdfZoom = Math.min(Math.max(Number(localStorage.getItem('kitob-pdf-zoom')) || 1, 0.5), 3);
-        let pdfPg = 1;
+        let nextPg = 1;
+        let loadingMore = false;
+        let sentinelVisible = false;
+        let reRendering = false;
+        let docReady = false;
+        let estHeight = 400;
 
-        async function showPage(p) {
+        function availWidth() {
+          return Math.max(200, (viewerEl.clientWidth || 320) - 20);
+        }
+
+        function pageBlock(p, estH) {
+          const block = document.createElement('section');
+          block.className = 'pdf-page';
+          block.id = `pdf-p${p}`;
+          block.dataset.pg = String(p);
+          block.innerHTML = `<div class="pdf-pnum">${p} / ${pdfCount}</div><div class="pdf-ph" style="height:${estH}px">Саҳифа ${p} юкланмоқда…</div>`;
+          return block;
+        }
+
+        async function renderInto(block, p) {
+          const page = await pdfDoc.getPage(p);
+          const vp1 = page.getViewport({ scale: 1 });
+          const cssScale = (availWidth() / vp1.width) * pdfZoom;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale: cssScale * dpr });
+          const canvas = document.createElement('canvas');
+          canvas.className = 'pdf-canvas';
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = `${Math.floor(vp1.width * cssScale)}px`;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          block.innerHTML = `<div class="pdf-pnum">${p} / ${pdfCount}</div>`;
+          block.appendChild(canvas);
+        }
+
+        async function appendPage(p, estH) {
+          const block = pageBlock(p, estH);
+          viewerEl.appendChild(block);
           try {
-            pdfPg = Math.max(1, Math.min(p, pdfCount));
-            localStorage.setItem(pdfPageKey, String(pdfPg));
-            posEl.textContent = `${pdfPg} / ${pdfCount}`;
-            statusEl.style.display = '';
-            statusEl.textContent = 'Саҳифа юкланмоқда…';
-            const page = await pdfDoc.getPage(pdfPg);
-            const avail = Math.max(200, (viewerEl.clientWidth || 320) - 20);
-            const vp1 = page.getViewport({ scale: 1 });
-            const cssScale = (avail / vp1.width) * pdfZoom;
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const viewport = page.getViewport({ scale: cssScale * dpr });
-            canvas.width = Math.floor(viewport.width);
-            canvas.height = Math.floor(viewport.height);
-            canvas.style.width = `${Math.floor(vp1.width * cssScale)}px`;
-            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-            canvas.style.display = '';
-            statusEl.style.display = 'none';
+            await renderInto(block, p);
           } catch (err) {
-            statusEl.style.display = '';
-            statusEl.innerHTML = `<h3>Саҳифа очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+            block.innerHTML = `<div class="pdf-pnum">${p} / ${pdfCount}</div><p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p>`;
           }
         }
+
+        const sentinel = document.createElement('div');
+        sentinel.className = 'pdf-sentinel';
+        viewerEl.appendChild(sentinel);
+
+        async function loadMore() {
+          if (!docReady || loadingMore || reRendering || nextPg > pdfCount) return;
+          loadingMore = true;
+          try {
+            for (let i = 0; i < 2 && nextPg <= pdfCount; i++) {
+              await appendPage(nextPg++, estHeight);
+            }
+          } finally {
+            loadingMore = false;
+          }
+          if (sentinelVisible && nextPg <= pdfCount && document.contains(viewerEl)) loadMore();
+        }
+
+        const feedObserver = new IntersectionObserver((entries) => {
+          sentinelVisible = entries.some((e) => e.isIntersecting);
+          if (sentinelVisible) loadMore();
+        }, { root: viewerEl, rootMargin: '800px 0px' });
+        feedObserver.observe(sentinel);
 
         try {
           pdfDoc = await getPdfDoc(book);
           pdfCount = pdfDoc.numPages;
-          pdfPg = Math.min(Math.max(1, Number(localStorage.getItem(pdfPageKey)) || 1), pdfCount);
-          await showPage(pdfPg);
+          const first = await pdfDoc.getPage(1);
+          const vp1 = first.getViewport({ scale: 1 });
+          estHeight = Math.round((availWidth() / vp1.width) * vp1.height * pdfZoom);
+          docReady = true;
+          const savedPg = Math.min(Math.max(1, Number(localStorage.getItem(pdfPageKey)) || 1), pdfCount);
+          statusEl.textContent = 'Саҳифалар тайёрланмоқда…';
+          await loadMore();
+          if (savedPg > 1) {
+            while (nextPg <= savedPg) await appendPage(nextPg++, estHeight);
+          }
+          statusEl.style.display = 'none';
+          posEl.textContent = `${Math.min(savedPg, nextPg - 1)} / ${pdfCount}`;
+          if (savedPg > 1) {
+            const target = document.getElementById(`pdf-p${savedPg}`);
+            if (target) target.scrollIntoView();
+          }
         } catch (err) {
           statusEl.style.display = '';
           statusEl.innerHTML = `<h3>Китоб файли очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
         }
 
-        document.getElementById('pdf-prev').addEventListener('click', () => showPage(pdfPg - 1));
-        document.getElementById('pdf-next').addEventListener('click', () => showPage(pdfPg + 1));
+        let scrollRaf = 0;
+        viewerEl.addEventListener('scroll', () => {
+          if (scrollRaf) return;
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            if (!document.contains(viewerEl)) return;
+            let cur = 1;
+            for (const block of viewerEl.querySelectorAll('.pdf-page')) {
+              if (block.getBoundingClientRect().top - viewerEl.getBoundingClientRect().top <= 100) {
+                cur = Number(block.dataset.pg) || cur;
+              } else break;
+            }
+            posEl.textContent = `${cur} / ${pdfCount}`;
+            localStorage.setItem(pdfPageKey, String(cur));
+          });
+        }, { passive: true });
+
         document.getElementById('pdf-zmin').addEventListener('click', () => {
           pdfZoom = Math.max(0.5, Math.round((pdfZoom - 0.2) * 10) / 10);
           localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
-          showPage(pdfPg);
+          reZoom();
         });
         document.getElementById('pdf-zmax').addEventListener('click', () => {
           pdfZoom = Math.min(3, Math.round((pdfZoom + 0.2) * 10) / 10);
           localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
-          showPage(pdfPg);
+          reZoom();
         });
 
-        let touchX = 0;
-        let touchY = 0;
-        viewerEl.addEventListener('touchstart', (e) => {
-          touchX = e.touches[0].clientX;
-          touchY = e.touches[0].clientY;
-        }, { passive: true });
-        viewerEl.addEventListener('touchend', (e) => {
-          const dx = e.changedTouches[0].clientX - touchX;
-          const dy = e.changedTouches[0].clientY - touchY;
-          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) showPage(pdfPg + (dx < 0 ? 1 : -1));
-        }, { passive: true });
+        async function reZoom() {
+          if (!pdfDoc) return;
+          const blocks = Array.from(viewerEl.querySelectorAll('.pdf-page'));
+          if (!blocks.length) return;
+          reRendering = true;
+          try {
+            const first = await pdfDoc.getPage(Number(blocks[0].dataset.pg));
+            const vp1 = first.getViewport({ scale: 1 });
+            estHeight = Math.round((availWidth() / vp1.width) * vp1.height * pdfZoom);
+            const ratio = viewerEl.scrollTop / Math.max(1, viewerEl.scrollHeight);
+            for (const block of blocks) {
+              if (!document.contains(viewerEl)) return;
+              try {
+                await renderInto(block, Number(block.dataset.pg));
+              } catch (err) { }
+            }
+            viewerEl.scrollTop = ratio * viewerEl.scrollHeight;
+          } finally {
+            reRendering = false;
+          }
+          if (sentinelVisible && nextPg <= pdfCount && document.contains(viewerEl)) loadMore();
+        }
       }
     }
   }
