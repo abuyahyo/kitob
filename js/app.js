@@ -1239,7 +1239,7 @@
     const key = geminiKey();
     if (!key) throw new Error('Gemini калити йўқ');
     const chunks = [];
-    for (let i = 0; i < pagesJpegB64.length; i += 10) chunks.push(pagesJpegB64.slice(i, i + 10));
+    for (let i = 0; i < pagesJpegB64.length; i += 6) chunks.push(pagesJpegB64.slice(i, i + 6));
     const partsOut = [];
     for (let c = 0; c < chunks.length; c++) {
       if (onProgress) onProgress(c + 1, chunks.length);
@@ -1257,7 +1257,11 @@
           if (!res.ok || !j || j.error) throw new Error('Gemini: ' + ((j && j.error && j.error.message) || 'HTTP ' + res.status));
           const cand = j.candidates && j.candidates[0];
           chunkText = cand && cand.content && cand.content.parts ? cand.content.parts.map((p) => p.text || '').join('') : '';
-          if (!chunkText.trim()) throw new Error('Gemini бўш жавоб қайтарди');
+          if (!chunkText.trim()) {
+            const block = j.promptFeedback && j.promptFeedback.blockReason ? ' — блокланди (' + j.promptFeedback.blockReason + ')' : '';
+            const fin = cand && cand.finishReason && cand.finishReason !== 'STOP' ? ' — ' + cand.finishReason : '';
+            throw new Error('Gemini бўш жавоб қайтарди' + block + fin);
+          }
           break;
         } catch (err) {
           const msg = String((err && err.message) || err);
