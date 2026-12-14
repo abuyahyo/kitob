@@ -1504,6 +1504,9 @@
     applyPageDir(pageEl, script);
     const ocrLang = ocrLangForScript(script);
 
+    let pg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
+    if (pagesCount) pg = Math.min(pg, pagesCount);
+
     slideEl.max = pagesCount;
     slideEl.value = pg;
     slideWrap.style.display = '';
@@ -1554,9 +1557,6 @@
       searchPanel.style.display = 'none';
       showPage(Number(btn.dataset.pg));
     });
-
-    let pg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
-    if (pagesCount) pg = Math.min(pg, pagesCount);
 
     async function showPage(target) {
       pg = Math.max(1, Math.min(target, pagesCount));
