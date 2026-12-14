@@ -1701,7 +1701,37 @@
             barEl.style.display = '';
             const searchBtn0 = document.getElementById('tt-search');
             if (searchBtn0) searchBtn0.style.display = 'none';
-            feedEl.innerHTML = renderLines(aiText);
+            const parts = reflowText(aiText);
+            const headIdx = [];
+            parts.forEach((p, i) => { if (p.h) headIdx.push(i); });
+            const tocStart = parts.findIndex((p) => p.h && /мундарижа/i.test(p.t));
+            const tocEnd = tocStart >= 0 ? parts.findIndex((p, i) => i > tocStart && p.h) : -1;
+            if (tocStart >= 0 && tocEnd > tocStart) {
+              let k = 0;
+              const used = new Set();
+              for (let i = tocStart + 1; i < tocEnd; i++) {
+                const p = parts[i];
+                if (p.sep || p.h) continue;
+                const m = p.t.match(/^\d+[.)]\s+(.+)$/);
+                if (!m) continue;
+                let target = headIdx.find((hi) => parts[hi].t === m[1] && !used.has(hi));
+                if (target === undefined && k < headIdx.length) target = headIdx[k];
+                if (target !== undefined) { used.add(target); p.jump = target; }
+                k++;
+              }
+            }
+            feedEl.innerHTML = parts.map((p, i) => {
+              if (p.sep) return '<hr class="tt-sep">';
+              if (p.h) return `<h3 id="tt-h${i}">${esc(p.t)}</h3>`;
+              if (p.jump !== undefined) return `<p><a class="tt-toc-link" data-tt-jump="tt-h${p.jump}">${esc(p.t)}</a></p>`;
+              return `<p>${esc(p.t)}</p>`;
+            }).join('');
+            feedEl.addEventListener('click', (e) => {
+              const a = e.target.closest('[data-tt-jump]');
+              if (!a) return;
+              const el = document.getElementById(a.getAttribute('data-tt-jump'));
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
             window.scrollTo({ top: 0 });
             return;
           }
