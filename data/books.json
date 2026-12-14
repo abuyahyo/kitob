@@ -4,24 +4,6 @@
   "exportedAt": "2026-12-14T05:31:09.575Z",
   "books": [
     {
-      "pid": "demo-namuna-0001",
-      "title": "Намуна китоб (демо)",
-      "author": "Китоб жамоаси",
-      "year": "2025",
-      "publisher": "",
-      "muhaqqiq": "",
-      "categoryId": "umumiy-kitoblar",
-      "description": "Иловани синаб кўриш учун қўшилган кичик намуна нусха — ўқиш режими, фокус режим ва саҳифалар орасида суришни текшириш мумкин. Эгаси уни data/books.json дан олиб ташлаши мумкин.",
-      "sources": "",
-      "textQuality": "verified",
-      "pages": 2,
-      "status": "unread",
-      "addedAt": 1700000000000,
-      "fileSize": 1592,
-      "fileUrl": "files/namuna-kitob.pdf",
-      "fileName": "namuna-kitob.pdf"
-    },
-    {
       "pid": "bmxmu3z0wy3w7",
       "title": "Саҳиҳи Буҳорий ва Муслимдан 100 та ҳадис (1-китоб)",
       "author": "",
