@@ -323,7 +323,7 @@
 
   function bookCard(book, cat) {
     return `
-      <a class="book-card" href="#/book/${book.id}">
+      <a class="book-card" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
         ${statusBadge(book)}
         <div class="book-cover">${coverHtml(book)}</div>
         <div class="book-body">
@@ -430,7 +430,7 @@
       : safeUrl(book.fileUrl);
     return `
       <div class="book-row">
-        <a class="row-main" href="#/book/${book.id}">
+        <a class="row-main" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
           <span class="row-format">${formatLabel(book)}</span>
           ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
           ${book.file ? '<span class="row-off">офлайн</span>' : ''}
@@ -440,6 +440,7 @@
           ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
         </a>
         ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
+        ${canReadText(book) ? `<a class="row-dl" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>` : ''}
         <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? ICO.star : ICO.starOff}</button>
       </div>`;
   }
@@ -717,6 +718,8 @@
       </div>
       <div class="detail-spacer"></div>
       <div class="reader-bar detail-bar">
+        ${canReadText(book) ? `<a class="rbtn" href="#/text/${book.id}">${ICO.bookOpen} <span>Матн</span></a>
+        <span class="rb-sep"></span>` : ''}
         ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.bookOpen} <span>Ўқиш</span></a>
         <span class="rb-sep"></span>` : ''}
         ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
@@ -1083,6 +1086,222 @@
     }
   }
 
+  function canReadText(book) {
+    if (isEpubBook(book)) return false;
+    return Boolean(book.file || safeUrl(book.fileUrl));
+  }
+
+  const pdfDocCache = new Map();
+  const pdfTextCache = new Map();
+  const ocrTextCache = new Map();
+  const ocrWorkers = new Map();
+  const bookScriptCache = new Map();
+
+  async function getPdfDoc(book) {
+    if (pdfDocCache.has(book.id)) return pdfDocCache.get(book.id);
+    const lib = window.pdfjsLib;
+    if (!lib) throw new Error('pdf.js юкланмади — саҳифани янгилаб қайтадан киринг');
+    const src = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
+    if (!src) throw new Error('Китоб файли топилмади');
+    const doc = await lib.getDocument({ url: src }).promise;
+    pdfDocCache.set(book.id, doc);
+    return doc;
+  }
+
+  async function getPdfPageText(doc, bookId, pg) {
+    const key = `${bookId}:${pg}`;
+    if (pdfTextCache.has(key)) return pdfTextCache.get(key);
+    const page = await doc.getPage(pg);
+    const content = await page.getTextContent();
+    let text = '';
+    for (const item of content.items) {
+      if (typeof item.str !== 'string') continue;
+      text += item.str;
+      if (item.hasEOL) text += '\n';
+    }
+    text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    pdfTextCache.set(key, text);
+    return text;
+  }
+
+  function loadMammoth() {
+    if (window.mammoth) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const sc = document.createElement('script');
+      sc.src = './js/mammoth.browser.min.js';
+      sc.onload = resolve;
+      sc.onerror = () => reject(new Error('DOCX кутубхонаси юкланмади'));
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function getDocxBuffer(book) {
+    if (book.file) return await book.file.arrayBuffer();
+    const url = safeUrl(book.fileUrl);
+    if (!url) throw new Error('Китоб файли топилмади');
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.arrayBuffer();
+  }
+
+  async function getOcrWorker(lang) {
+    if (ocrWorkers.has(lang)) return ocrWorkers.get(lang);
+    if (!window.Tesseract) {
+      await new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+        sc.onload = resolve;
+        sc.onerror = () => reject(new Error('OCR кутубхонаси юкланмади — интернет керак'));
+        document.head.appendChild(sc);
+      });
+    }
+    const worker = await window.Tesseract.createWorker(lang);
+    ocrWorkers.set(lang, worker);
+    return worker;
+  }
+
+  async function ocrPdfPage(doc, bookId, pg, statusEl, lang) {
+    const key = `${bookId}:${pg}`;
+    if (ocrTextCache.has(key)) return ocrTextCache.get(key);
+    statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
+    const worker = await getOcrWorker(lang || 'uzb_cyrl');
+    const page = await doc.getPage(pg);
+    const viewport = page.getViewport({ scale: 2 });
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    const { data } = await worker.recognize(canvas);
+    const text = (data.text || '').trim();
+    ocrTextCache.set(key, text);
+    return text;
+  }
+
+  function detectScript(s) {
+    const counts = { ara: 0, cyrl: 0, lat: 0 };
+    for (const ch of String(s || '')) {
+      const c = ch.codePointAt(0);
+      if (c >= 0x600 && c <= 0x6ff) counts.ara++;
+      else if (c >= 0x400 && c <= 0x4ff) counts.cyrl++;
+      else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) counts.lat++;
+    }
+    if (counts.ara > 0 && counts.ara >= counts.cyrl && counts.ara >= counts.lat) return 'ara';
+    if (counts.lat > 0 && counts.lat > counts.cyrl) return 'lat';
+    return 'cyrl';
+  }
+
+  function ocrLangForScript(script) {
+    if (script === 'ara') return 'ara';
+    if (script === 'lat') return 'uzb';
+    return 'uzb_cyrl';
+  }
+
+  function applyPageDir(el, script) {
+    el.setAttribute('dir', script === 'ara' ? 'rtl' : 'ltr');
+  }
+
+  async function detectBookScript(doc, bookId) {
+    if (bookScriptCache.has(bookId)) return bookScriptCache.get(bookId);
+    let sample = '';
+    const limit = Math.min(3, doc.numPages || 1);
+    for (let p = 1; p <= limit; p++) {
+      try {
+        sample += '\n' + ((await getPdfPageText(doc, bookId, p)) || '');
+      } catch (err) { sample += ''; }
+    }
+    const script = detectScript(sample);
+    bookScriptCache.set(bookId, script);
+    return script;
+  }
+
+  async function renderTextReader(id) {
+    const book = await dbGet('books', Number(id));
+    if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
+    const pageKey = `kitob-textpage:${book.id}`;
+    $app.innerHTML = `
+      <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
+      <div class="turath-reader">
+        <div class="turath-status" id="tt-status">Юкланмоқда…</div>
+        <div class="turath-page" id="tt-page"></div>
+      </div>
+      <div class="reader-bar" id="tt-bar" style="display:none">
+        <button class="rbtn" id="tt-prev" title="Олдинги саҳифа">‹</button>
+        <span class="rb-sep"></span>
+        <span class="tt-pos" id="tt-pos"></span>
+        <span class="rb-sep"></span>
+        <button class="rbtn" id="tt-next" title="Кейинги саҳифа">›</button>
+      </div>
+    `;
+    const statusEl = document.getElementById('tt-status');
+    const pageEl = document.getElementById('tt-page');
+    const posEl = document.getElementById('tt-pos');
+    const barEl = document.getElementById('tt-bar');
+
+    if (isWordBook(book)) {
+      try {
+        await loadMammoth();
+        const buf = await getDocxBuffer(book);
+        const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
+        const text = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
+        applyPageDir(pageEl, detectScript(text));
+        statusEl.style.display = 'none';
+        barEl.style.display = 'none';
+        if (text) {
+          pageEl.innerHTML = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => `<p>${esc(line)}</p>`).join('');
+        } else {
+          pageEl.innerHTML = '<p>Файлда матн топилмади.</p>';
+        }
+        window.scrollTo({ top: 0 });
+      } catch (err) {
+        statusEl.innerHTML = `<h3>DOCX очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+      }
+      return;
+    }
+
+    let doc = null;
+    try {
+      doc = await getPdfDoc(book);
+    } catch (err) {
+      statusEl.innerHTML = `<h3>Китоб файли очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+      return;
+    }
+    const pagesCount = doc.numPages;
+    const script = await detectBookScript(doc, book.id);
+    applyPageDir(pageEl, script);
+    const ocrLang = ocrLangForScript(script);
+
+    let pg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
+    if (pagesCount) pg = Math.min(pg, pagesCount);
+
+    async function showPage(target) {
+      pg = Math.max(1, Math.min(target, pagesCount));
+      localStorage.setItem(pageKey, String(pg));
+      statusEl.style.display = '';
+      statusEl.textContent = 'Саҳифа матни ажратиб олинмоқда…';
+      pageEl.innerHTML = '';
+      barEl.style.display = 'none';
+      try {
+        let text = await getPdfPageText(doc, book.id, pg);
+        if (!text) text = await ocrPdfPage(doc, book.id, pg, statusEl, ocrLang);
+        if (text) {
+          pageEl.innerHTML = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => `<p>${esc(line)}</p>`).join('');
+        } else {
+          pageEl.innerHTML = '<p>Бу саҳифада матн топилмади.</p>';
+        }
+        posEl.textContent = `${pg} / ${pagesCount}`;
+        statusEl.style.display = 'none';
+        barEl.style.display = '';
+        window.scrollTo({ top: 0 });
+      } catch (err) {
+        statusEl.innerHTML = `<h3>Саҳифа юкланмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+      }
+    }
+
+    document.getElementById('tt-prev').addEventListener('click', () => showPage(pg - 1));
+    document.getElementById('tt-next').addEventListener('click', () => showPage(pg + 1));
+    showPage(pg);
+  }
+
   async function renderReader(id) {
     const book = await dbGet('books', Number(id));
     if (!book) { location.hash = `#/book/${id}`; return; }
@@ -1184,6 +1403,7 @@
     else if (hash === '#/settings') renderSettings();
     else if (hash.startsWith('#/book/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderBook(id); else await renderLibrary(); }
     else if (hash.startsWith('#/read/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) renderReader(id); else await renderLibrary(); }
+    else if (hash.startsWith('#/text/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderTextReader(id); else await renderLibrary(); }
     else if (hash.startsWith('#/search/')) await renderSearch(safeDecode(hash.replace('#/search/', '')));
     else await renderLibrary();
   }
@@ -1260,7 +1480,7 @@
       }
       if (hits.length) {
         parts.push(hits.map((b) => `
-            <a class="qs-item" href="#/book/${b.id}">
+            <a class="qs-item" href="${canReadText(b) ? '#/text/' + b.id : '#/book/' + b.id}">
               <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
               <span class="qs-meta">${esc(b.author || '')}</span>
             </a>`).join(''));
