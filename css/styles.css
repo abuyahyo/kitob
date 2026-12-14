@@ -711,7 +711,10 @@ img { max-width: 100%; }
   z-index: 70;
   box-shadow: 0 6px 24px rgba(20, 22, 24, .12);
   max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.reader-bar::-webkit-scrollbar { display: none; }
 .rbtn {
   display: inline-flex;
   align-items: center;
