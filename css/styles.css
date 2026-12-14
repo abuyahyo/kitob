@@ -682,7 +682,7 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   color: var(--text-soft);
   text-align: center;
   letter-spacing: .04em;
-  margin: 0 0 8px;
+  margin: 8px 0 0;
 }
 .pdf-ph {
   width: 100%;
