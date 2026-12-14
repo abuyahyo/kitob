@@ -687,11 +687,6 @@
       <div class="detail-card">
         <div>
           <div class="detail-cover">${coverHtml(book)}</div>
-          <div class="progress-box">
-            <input type="number" id="cur-page" min="0"${book.pages ? ` max="${book.pages}"` : ''} value="${book.currentPage || 0}" placeholder="Саҳифа">
-            <span class="progress-label">${book.pages ? `/ ${book.pages} саҳифа` : 'жорий саҳифа'}</span>
-            <button class="btn btn-soft" id="save-progress">Сақлаш</button>
-          </div>
         </div>
         <div class="detail-info">
           <h2 class="${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
@@ -733,14 +728,6 @@
         <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>` : ''}
       </div>
     `;
-
-    document.getElementById('save-progress').addEventListener('click', async () => {
-      const val = Number(document.getElementById('cur-page').value) || 0;
-      book.currentPage = val;
-      book.updatedAt = Date.now();
-      await dbPut('books', book);
-      toast('Жорий саҳифа сақланди');
-    });
 
     document.getElementById('btn-fav').addEventListener('click', async (e) => {
       book.favorite = !book.favorite;
