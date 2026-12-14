@@ -280,6 +280,55 @@
     return normText(s).replace(/'/g, '');
   }
 
+  const CYR_DISPLAY_MAP = {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': 'g\u02BB', 'д': 'd', 'е': 'e', 'ё': 'yo',
+    'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'қ': 'q', 'л': 'l', 'м': 'm',
+    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ў': 'o\u02BB',
+    'ф': 'f', 'х': 'x', 'ҳ': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh',
+    'ъ': '\u02BC', 'ь': '', 'ы': 'i', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+  };
+
+  function translitCyr2Lat(s) {
+    return String(s || '').replace(/[\u0400-\u04FF]/g, (ch) => {
+      const low = ch.toLowerCase();
+      const out = CYR_DISPLAY_MAP[low];
+      if (out === undefined || !out) return out === '' ? '' : ch;
+      if (ch === low) return out;
+      return out[0].toUpperCase() + out.slice(1);
+    });
+  }
+
+  const LAT_CYR_MAP = {
+    'a': 'а', 'b': 'б', 'v': 'в', 'g': 'г', 'd': 'д', 'e': 'е', 'j': 'ж', 'z': 'з',
+    'i': 'и', 'y': 'й', 'k': 'к', 'q': 'қ', 'l': 'л', 'm': 'м', 'n': 'н', 'o': 'о',
+    'p': 'п', 'r': 'р', 's': 'с', 't': 'т', 'u': 'у', 'f': 'ф', 'x': 'х', 'h': 'ҳ',
+    "'": 'ъ', '\u02BB': '', '\u02BC': 'ъ', '\u2018': 'ъ', '\u2019': 'ъ',
+  };
+
+  function translitLat2Cyr(s) {
+    return String(s || '').replace(/o['\u02BB\u02BC\u2018\u2019]|g['\u02BB\u02BC\u2018\u2019]|sh|ch|yo|yu|ya|ts|[a-z'\u02BB\u02BC\u2018\u2019]/gi, (m) => {
+      const low = m.toLowerCase();
+      let out;
+      if (low.length === 2 && low[0] === 'o') out = 'ў';
+      else if (low.length === 2 && low[0] === 'g') out = 'ғ';
+      else if (low === 'sh') out = 'ш';
+      else if (low === 'ch') out = 'ч';
+      else if (low === 'yo') out = 'ё';
+      else if (low === 'yu') out = 'ю';
+      else if (low === 'ya') out = 'я';
+      else if (low === 'ts') out = 'ц';
+      else out = LAT_CYR_MAP[low] !== undefined ? LAT_CYR_MAP[low] : m;
+      if (out === undefined) return m;
+      if (out === '') return '';
+      const isLetter = (c) => c && c.toUpperCase() !== c.toLowerCase();
+      const up1 = isLetter(m[0]) && m[0] === m[0].toUpperCase();
+      const up2 = isLetter(m[1]);
+      if (up1 && up2) return out.toUpperCase();
+      if (up1) return out[0].toUpperCase() + out.slice(1);
+      return out;
+    });
+  }
+
   function toast(msg) {
     const el = document.createElement('div');
     el.className = 'toast';
@@ -1709,6 +1758,8 @@
         <button class="rbtn tt-fbtn" id="tt-fplus" title="Шрифтни катталаштириш">A+</button>
         <span class="rb-sep"></span>
         ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button>`}
+        <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
+        <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
         <span class="tt-pos" id="tt-pos"></span>
       </div>
     `;
@@ -1718,6 +1769,30 @@
     const barEl = document.getElementById('tt-bar');
     const readerCard = document.querySelector('.turath-reader');
     const searchPanel = document.getElementById('tt-search-panel');
+    const scriptBtn = document.getElementById('tt-script');
+    const scriptSep = document.getElementById('tt-script-sep');
+    const sKey = `kitob-script:${book.id}`;
+    function applyScript(text, origScript) {
+      const mode = localStorage.getItem(sKey) || '';
+      if (mode === 'lat' && origScript !== 'lat') return translitCyr2Lat(text);
+      if (mode === 'cyr' && origScript !== 'cyrl') return translitLat2Cyr(text);
+      return text;
+    }
+    function setupScriptBtn(origScript) {
+      if (!scriptBtn || (origScript !== 'lat' && origScript !== 'cyrl')) return;
+      const isLat = origScript === 'lat';
+      const cur = localStorage.getItem(sKey) || '';
+      const dispLat = isLat ? cur !== 'cyr' : cur === 'lat';
+      scriptBtn.textContent = dispLat ? 'Кирилл' : 'Lotin';
+      scriptBtn.style.display = '';
+      scriptSep.style.display = '';
+      scriptBtn.addEventListener('click', () => {
+        const cur2 = localStorage.getItem(sKey) || '';
+        const next = isLat ? (cur2 === 'cyr' ? '' : 'cyr') : (cur2 === 'lat' ? '' : 'lat');
+        if (next) localStorage.setItem(sKey, next); else localStorage.removeItem(sKey);
+        render();
+      });
+    }
     const resultsEl = document.getElementById('tt-results');
 
     let fs = Number(localStorage.getItem('kitob-reader-font')) || 100;
@@ -1741,12 +1816,15 @@
             try { pagesObj = JSON.parse(raw); } catch (err) { pagesObj = null; }
           }
           if (pagesObj && typeof pagesObj === 'object' && !Array.isArray(pagesObj)) {
-            const entries = Object.keys(pagesObj)
+            const entriesRaw = Object.keys(pagesObj)
               .map(Number)
               .filter((n) => Number.isFinite(n) && n > 0 && String(pagesObj[n] || '').trim())
               .sort((a, b) => a - b)
               .map((n) => ({ pg: n, text: String(pagesObj[n]).trim() }));
-            if (entries.length) {
+            if (entriesRaw.length) {
+              const origScript = detectScript(entriesRaw.map((e) => e.text).join('\n'));
+              const entries = entriesRaw.map((e) => ({ pg: e.pg, text: applyScript(e.text, origScript) }));
+              setupScriptBtn(origScript);
               const dirVal = detectScript(entries.map((e) => e.text).join('\n')) === 'ara' ? 'rtl' : 'ltr';
               applyPageDir(feedEl, dirVal === 'rtl' ? 'ara' : 'lat');
               statusEl.style.display = 'none';
@@ -1822,8 +1900,11 @@
               return;
             }
           }
-          const aiText = raw.replace(/\r/g, '').trim();
-          if (aiText) {
+          const aiTextRaw = raw.replace(/\r/g, '').trim();
+          if (aiTextRaw) {
+            const origScript = detectScript(aiTextRaw);
+            const aiText = applyScript(aiTextRaw, origScript);
+            setupScriptBtn(origScript);
             feedEl.classList.add('turath-page');
             applyPageDir(feedEl, detectScript(aiText));
             statusEl.style.display = 'none';
@@ -1873,7 +1954,9 @@
         await loadMammoth();
         const buf = await getDocxBuffer(book);
         const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
-        const text = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
+        const textRaw = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
+        const text = applyScript(textRaw, detectScript(textRaw));
+        setupScriptBtn(detectScript(textRaw));
         feedEl.classList.add('turath-page');
         applyPageDir(feedEl, detectScript(text));
         statusEl.style.display = 'none';
@@ -1930,7 +2013,8 @@
           block.insertAdjacentHTML('beforeend', '<p class="tt-loading">Бу саҳифа OCR қилинмоқда (биринчи марта суст бўлиши мумкин)…</p>');
           text = await ocrPdfPage(doc, book.id, p, null, ocrLang);
         }
-        block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div>` + (text ? renderLines(text) : '<p>Бу саҳифада матн топилмади.</p>');
+        const shown = applyScript(text, script);
+        block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div>` + (shown ? renderLines(shown) : '<p>Бу саҳифада матн топилмади.</p>');
       } catch (err) {
         block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div><p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p>`;
       }
@@ -1964,6 +2048,7 @@
     statusEl.style.display = 'none';
     barEl.style.display = '';
     posEl.textContent = `1 / ${pagesCount}`;
+    setupScriptBtn(script);
 
     if (savedPg > 1) {
       while (nextPg <= savedPg) await appendPage(nextPg++);
