@@ -1,10 +1,12 @@
-const CACHE_NAME = 'kitob-v37';
+const CACHE_NAME = 'kitob-v38';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
   './js/app.js',
+  './js/pdf.mjs',
+  './js/pdf.worker.mjs',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

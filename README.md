@@ -11,7 +11,7 @@ turath.io uslubidagi **ochiq kitob kutubxonasi** — egaligi ma'qul ko'rgan kito
 - **40 ta fan turkumi** — turath.io taksonomiyasi: Aqida, Tafsir, Hadis ilmlari, Fiqh (Hanafiy, Molikiy, Shofeiy, Hanbaliy), Sira, Tarix, Til (lug'atlar, nahv-sarf), Adabiyot, Balog'at, Tibbiyot va boshqalar
 - **Kitob qo'shish (admin)** — nomi, muallifi, yili, nashriyoti, muhaqqiqi, manbalari, tavsifi, muqova rasmi, PDF/EPUB fayli yoki fayl havolasi (URL)
 - **Ichida o'qish** — yuklangan PDF fayllarni ilova ichida ochish; «Diqqat rejimi» (focus-mode), shrift sozlamalari, sahifa belgisi
-- **Matn (OCR) rejimi** — kitobda `turathId` ko'rsatilgan bo'lsa, ro'yxatdan nomini bosganda turath.io dagi toshkil qilingan (OCR) matn to'g'ridan-to'g'ri ochiladi: sahifalar, jild/ortiqcha belgisi va sahifa belgisi saqlanadi
+- **Matn rejimi (PDF)** — kitob nomini bosganda PDF dan matn qatlami to'g'ridan-to'g'ri o'qiladi; skanerlangan sahifalar avtomatik OCR qilinadi (Tesseract.js, arab tili), sahifa belgisi saqlanadi
 - **Izlash** — tezkor qidiruv palitrasi (Ctrl+K), to'liq qidiruv sahifasi; nomi, muallifi yoki tavsifi bo'yicha; qidiruv tarixi
 - **Mualliflar** — barcha mualliflar kitoblar soni bo'yicha, har bir muallifning alohida sahifasi
 - **Zaxira (eksport/import)** — shaxsiy bazani JSON faylga saqlash va tiklash (admin)
@@ -65,7 +65,7 @@ Saytdagi katalog repozitoriydagi `data/books.json` faylidan keladi. Katalog `app
 2. **`data/books.json` ga kitob yozuvini qo'shing** — mavjud yozuvlardan birini nusxa olib, `pid` ni yangilang (masalan, `bukhari-1`)
 3. **Repoga push qiling** — GitHub Pages yangilangach, saytga kirganda ilova katalogni yuklab, kitoblarni mahalliy bazaga sinxronlaydi
 
-OCR matn rejimi uchun yozuvga `turathId` maydonini qo'shing — kitobning turath.io dagi raqami (masalan, `https://app.turath.io/book/147927` → `"turathId": 147927`). Bunday kitoblarda ro'yxatdagi nom bosilganda PDF o'rniga to'g'ridan-to'g'ri matn ochiladi.
+Matn rejimi kitobning o'z PDF faylidan ishlaydi: ichida matn qatlami bo'lsa u o'qiladi, bo'lmasa sahifa rasmdan OCR (arab) qilinadi. Qo'shimcha sozlama shart emas.
 
 Sinxronlash qoidalari:
 
