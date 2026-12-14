@@ -718,7 +718,7 @@
       </div>
       <div class="detail-spacer"></div>
       <div class="reader-bar detail-bar">
-        ${canReadText(book) ? `<a class="rbtn" href="#/text/${book.id}">${ICO.bookOpen} <span>Матн</span></a>
+        ${canReadText(book) ? `<a class="rbtn" href="#/text/${book.id}">${ICO.list} <span>Матн</span></a>
         <span class="rb-sep"></span>` : ''}
         ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.bookOpen} <span>Ўқиш</span></a>
         <span class="rb-sep"></span>` : ''}
