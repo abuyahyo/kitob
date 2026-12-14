@@ -1681,16 +1681,29 @@
               : isWordBook(book)
                 ? emptyState(ICO.book, 'Word (DOCX) файл', 'Word файллари браузерда тўғридан-тўғри очилмайди. Юклаб олиб, Word ёки мос ўқувчида очинг.',
                   `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-                : `<iframe class="reader-frame" src="${esc(url)}" title="${esc(book.title)}"></iframe>`}
+                : `<div class="pdf-viewer" id="pdf-viewer"><div class="turath-status" id="pdf-status">Юкланмоқда…</div><canvas class="pdf-canvas" id="pdf-canvas" style="display:none"></canvas></div>`}
           </div>
         </div>
         <div class="reader-bar">
           <button class="rbtn" id="btn-side" title="Таблар панел">${ICO.panel} <span>Таблар</span></button>
+          ${isEpubBook(book) || isWordBook(book) ? `
           <span class="rb-sep"></span>
           <button class="rbtn" id="btn-focus">${ICO.focus} <span>Диққат режими</span></button>
           <span class="rb-sep"></span>
           <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.ext} <span>Ойна</span></a>
           <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
+          ` : `
+          <span class="rb-sep"></span>
+          <button class="rbtn" id="pdf-prev" title="Олдинги саҳифа">‹</button>
+          <span class="tt-pos" id="pdf-pos"></span>
+          <button class="rbtn" id="pdf-next" title="Кейинги саҳифа">›</button>
+          <span class="rb-sep"></span>
+          <button class="rbtn tt-fbtn" id="pdf-zmin" title="Кичайтириш">A−</button>
+          <button class="rbtn tt-fbtn" id="pdf-zmax" title="Катталаштириш">A+</button>
+          <span class="rb-sep"></span>
+          <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener" title="Ойна">${ICO.ext}</a>
+          <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}" title="Юклаш">${ICO.down}</a>
+          `}
         </div>
       `;
 
@@ -1701,7 +1714,8 @@
         document.getElementById('reader-side').classList.add('closed');
       });
 
-      document.getElementById('btn-focus').addEventListener('click', (e) => {
+      const focusBtn = document.getElementById('btn-focus');
+      if (focusBtn) focusBtn.addEventListener('click', (e) => {
         const on = document.body.classList.toggle('focus-mode');
         e.currentTarget.innerHTML = on ? `${ICO.close} <span>Режимдан чиқиш</span>` : `${ICO.focus} <span>Диққат режими</span>`;
       });
@@ -1714,6 +1728,78 @@
         const target = readerTabs[readerTabs.length - 1];
         location.hash = target ? `#/read/${target.id}` : `#/book/${id}`;
       }));
+
+      if (!isEpubBook(book) && !isWordBook(book)) {
+        const viewerEl = document.getElementById('pdf-viewer');
+        const statusEl = document.getElementById('pdf-status');
+        const canvas = document.getElementById('pdf-canvas');
+        const posEl = document.getElementById('pdf-pos');
+        const pdfPageKey = `kitob-pdfpage:${book.id}`;
+        let pdfDoc = null;
+        let pdfCount = 0;
+        let pdfZoom = Math.min(Math.max(Number(localStorage.getItem('kitob-pdf-zoom')) || 1, 0.5), 3);
+        let pdfPg = 1;
+
+        async function showPage(p) {
+          try {
+            pdfPg = Math.max(1, Math.min(p, pdfCount));
+            localStorage.setItem(pdfPageKey, String(pdfPg));
+            posEl.textContent = `${pdfPg} / ${pdfCount}`;
+            statusEl.style.display = '';
+            statusEl.textContent = 'Саҳифа юкланмоқда…';
+            const page = await pdfDoc.getPage(pdfPg);
+            const avail = Math.max(200, (viewerEl.clientWidth || 320) - 20);
+            const vp1 = page.getViewport({ scale: 1 });
+            const cssScale = (avail / vp1.width) * pdfZoom;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const viewport = page.getViewport({ scale: cssScale * dpr });
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            canvas.style.width = `${Math.floor(vp1.width * cssScale)}px`;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            canvas.style.display = '';
+            statusEl.style.display = 'none';
+          } catch (err) {
+            statusEl.style.display = '';
+            statusEl.innerHTML = `<h3>Саҳифа очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+          }
+        }
+
+        try {
+          pdfDoc = await getPdfDoc(book);
+          pdfCount = pdfDoc.numPages;
+          pdfPg = Math.min(Math.max(1, Number(localStorage.getItem(pdfPageKey)) || 1), pdfCount);
+          await showPage(pdfPg);
+        } catch (err) {
+          statusEl.style.display = '';
+          statusEl.innerHTML = `<h3>Китоб файли очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+        }
+
+        document.getElementById('pdf-prev').addEventListener('click', () => showPage(pdfPg - 1));
+        document.getElementById('pdf-next').addEventListener('click', () => showPage(pdfPg + 1));
+        document.getElementById('pdf-zmin').addEventListener('click', () => {
+          pdfZoom = Math.max(0.5, Math.round((pdfZoom - 0.2) * 10) / 10);
+          localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
+          showPage(pdfPg);
+        });
+        document.getElementById('pdf-zmax').addEventListener('click', () => {
+          pdfZoom = Math.min(3, Math.round((pdfZoom + 0.2) * 10) / 10);
+          localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
+          showPage(pdfPg);
+        });
+
+        let touchX = 0;
+        let touchY = 0;
+        viewerEl.addEventListener('touchstart', (e) => {
+          touchX = e.touches[0].clientX;
+          touchY = e.touches[0].clientY;
+        }, { passive: true });
+        viewerEl.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - touchX;
+          const dy = e.changedTouches[0].clientY - touchY;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) showPage(pdfPg + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+      }
     }
   }
 
