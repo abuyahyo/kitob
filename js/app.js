@@ -1823,7 +1823,7 @@
       tocBtn.style.display = '';
       const sep = document.getElementById('tt-toc-sep');
       if (sep) sep.style.display = '';
-      tocBtn.addEventListener('click', () => { tocPanel.classList.add('open'); });
+      tocBtn.addEventListener('click', () => { tocPanel.classList.toggle('open'); });
       tocPanel.addEventListener('click', (e) => {
         if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); return; }
         const item = e.target.closest('.tt-toc-item');
@@ -2133,8 +2133,9 @@
         }
       }
       tocBtnPdf.addEventListener('click', () => {
-        tocPanelPdf.classList.add('open');
-        if (!tocBuilt) buildPdfToc();
+        const opening = !tocPanelPdf.classList.contains('open');
+        tocPanelPdf.classList.toggle('open');
+        if (opening && !tocBuilt) buildPdfToc();
       });
       tocPanelPdf.addEventListener('click', (e) => {
         if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); return; }
