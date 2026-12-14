@@ -696,6 +696,28 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   font-size: .85rem;
 }
 .pdf-sentinel { height: 1px; }
+.reader-fabs {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: 10px;
+  display: flex;
+  gap: 8px;
+  z-index: 90;
+}
+.r-fab {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(20, 22, 24, .14);
+}
+.r-fab:active { transform: scale(.94); }
+
 .reader-bar {
   position: fixed;
   bottom: 18px;
