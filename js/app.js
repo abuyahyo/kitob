@@ -1062,7 +1062,7 @@
         <p>Китоб қўшиш ва таҳрирлаш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
         <button class="btn btn-primary" id="s-admin-login">${ICO.gear} Админ сифатида кириш</button>
       </div>`;
-    const curTheme = document.documentElement.dataset.theme || 'light';
+    const curTheme = document.documentElement.dataset.theme || 'sepia';
     const themeBtn = (val, label) => `<button class="btn ${curTheme === val ? 'btn-primary' : 'btn-outline'} theme-opt" data-theme="${val}">${label}</button>`;
     $app.innerHTML = `
       <h1 class="page-title">${ICO.gear} Созламалар</h1>
@@ -1070,7 +1070,7 @@
       <div class="settings-block">
         <h3>Мавзу</h3>
         <p>Илова кўринишини танланг — танлов қурилмада сақланади.</p>
-        <div class="theme-opts">${themeBtn('light', 'Ой мавзуси')}${themeBtn('sepia', 'Пергамент')}${themeBtn('dark', 'Тунги мавзу')}</div>
+        <div class="theme-opts">${themeBtn('sepia', 'Кундузги мавзу')}${themeBtn('dark', 'Тунги мавзу')}</div>
       </div>
       ${adminBlock}
       ${adminTools}
@@ -1084,7 +1084,7 @@
           x.classList.toggle('btn-primary', x === b);
           x.classList.toggle('btn-outline', x !== b);
         });
-        toast(next === 'light' ? 'Ой мавзуси' : next === 'sepia' ? 'Пергамент (ўқиш) мавзуси' : 'Тунги мавзу');
+        toast(next === 'sepia' ? 'Кундузги мавзу' : 'Тунги мавзу');
       });
     });
     const adminLogin = document.getElementById('s-admin-login');
@@ -2614,7 +2614,7 @@
   function initTheme() {
     const saved = localStorage.getItem('kitob-theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+    document.documentElement.dataset.theme = saved === 'light' ? 'sepia' : saved || (prefersDark ? 'dark' : 'sepia');
   }
 
   function initDrawer() {
