@@ -1280,9 +1280,17 @@
       text += item.str;
       if (item.hasEOL) text += '\n';
     }
-    text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    text = cleanPageText(text);
     pdfTextCache.set(key, text);
     return text;
+  }
+
+  function cleanPageText(text) {
+    let t = String(text || '').normalize('NFKC');
+    t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD\uF000-\uF8FF]/g, '');
+    t = t.replace(/[ \t]+/g, ' ');
+    const lines = t.split('\n').map((l) => l.trim()).filter(Boolean);
+    return lines.join('\n').trim();
   }
 
   function loadMammoth() {
@@ -1317,6 +1325,9 @@
       });
     }
     const worker = await window.Tesseract.createWorker(lang);
+    try {
+      await worker.setParameters({ preserve_interword_spaces: '1' });
+    } catch (err) { }
     ocrWorkers.set(lang, worker);
     return worker;
   }
@@ -1378,15 +1389,49 @@
   function looksHeading(line) {
     const t = String(line || '').trim();
     if (t.length < 3 || t.length > 60) return false;
+    if (!/^[A-Za-z\u0400-\u04FF\u0600-\u06FF]/.test(t)) return false;
     if (/[.,;:!?\u061F\u060C\u061B]$/.test(t)) return false;
+    if (/[.!?\u061F]\s/.test(t)) return false;
     const words = t.split(/\s+/);
     if (words.length > 10) return false;
-    return /[A-Za-z\u0400-\u04FF\u0600-\u06FF]/.test(t);
+    return true;
+  }
+
+  function reflowText(text) {
+    const lines = String(text).replace(/\r/g, '').split('\n');
+    const out = [];
+    let cur = [];
+    const flush = () => {
+      for (const raw of cur) {
+        const line = raw.replace(/\s+/g, ' ').trim();
+        if (!line) continue;
+        if (/^(\*{3,}|_{3,}|—{3,}|-{3,})$/.test(line)) { out.push({ sep: true, t: '' }); continue; }
+        const prev = out[out.length - 1];
+        const canJoin = Boolean(prev) && !prev.sep && !prev.h
+          && !/[.!?:;»”’)]$/.test(prev.t)
+          && !looksHeading(line)
+          && !/^[-–—•▪\[\d(]/.test(line)
+          && prev.t.length + line.length <= 500;
+        if (canJoin) { prev.t += ' ' + line; prev.merged = true; }
+        else out.push({ t: line, h: false });
+      }
+      cur = [];
+    };
+    for (const l of lines) {
+      if (!l.trim()) flush();
+      else cur.push(l);
+    }
+    flush();
+    for (const p of out) {
+      if (!p.sep && !p.merged) p.h = looksHeading(p.t);
+    }
+    return out;
   }
 
   function renderLines(text) {
-    return String(text).split('\n').map((line) => line.trim()).filter(Boolean)
-      .map((line) => (looksHeading(line) ? `<h3>${esc(line)}</h3>` : `<p>${esc(line)}</p>`)).join('');
+    return reflowText(text)
+      .map((p) => (p.sep ? '<hr class="tt-sep">' : (p.h ? `<h3>${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`)))
+      .join('');
   }
 
   function highlightSnippet(line, q) {
