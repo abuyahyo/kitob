@@ -261,6 +261,25 @@
     }[c]));
   }
 
+  const CYR_TO_LAT = {
+    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': "g'", 'д': 'd', 'е': 'e', 'ё': 'yo',
+    'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'қ': 'q', 'л': 'l', 'м': 'm',
+    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ў': "o'",
+    'ф': 'f', 'х': 'x', 'ҳ': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh',
+    'ъ': '', 'ь': '', 'ы': 'i', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+  };
+
+  function normText(s) {
+    return String(s ?? '').normalize('NFKC').toLowerCase()
+      .replace(/[\u02BB\u02BC\u2018\u2019\u00B4\u02C8`]/g, "'")
+      .replace(/[\u0430-\u04FF]/g, (c) => CYR_TO_LAT[c] || c)
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  function matchText(s) {
+    return normText(s).replace(/'/g, '');
+  }
+
   function toast(msg) {
     const el = document.createElement('div');
     el.className = 'toast';
@@ -360,12 +379,12 @@
     if (filterOpts.favorite) list = list.filter((b) => b.favorite);
     if (filterOpts.author) list = list.filter((b) => bookPeople(b).includes(filterOpts.author));
     if (filterOpts.query) {
-      const q = filterOpts.query.toLowerCase();
+      const q = matchText(filterOpts.query);
       list = list.filter((b) =>
-        (b.title || '').toLowerCase().includes(q) ||
-        (b.author || '').toLowerCase().includes(q) ||
-        (b.tarjimon || '').toLowerCase().includes(q) ||
-        (b.description || '').toLowerCase().includes(q));
+        matchText(b.title).includes(q) ||
+        matchText(b.author).includes(q) ||
+        matchText(b.tarjimon).includes(q) ||
+        matchText(b.description).includes(q));
     }
 
     if (state.sortBy === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'uz'));
@@ -1232,6 +1251,7 @@
     '- Саҳифа рақамлари, колонтитуллар ва нашриёт штампаларини олиб ташланг.',
     '- Асл матнга ўзгартириш киритманг: ҳадислар, арабча иборалар ва номлар айтилганидек сақлансин.',
     '- Сарлавҳаларни # билан белгиланг.',
+    '- Ҳар бир манба саҳифани алоҳида чиқаринг: саҳифа матни олдидан ўз алоҳида қаторида @@SAHIFA@@ белгисини ёзинг (рақамсиз, фақат белги).',
     '- Фақат матнни қайтаринг, изоҳ ёки тушунтириш ёзманг.',
   ].join('\n');
 
@@ -1241,6 +1261,7 @@
     const chunks = [];
     for (let i = 0; i < pagesJpegB64.length; i += 6) chunks.push(pagesJpegB64.slice(i, i + 6));
     const partsOut = [];
+    let pgCounter = 1;
     for (let c = 0; c < chunks.length; c++) {
       if (onProgress) onProgress(c + 1, chunks.length);
       const parts = [{ text: AI_TEXT_PROMPT }];
@@ -1275,9 +1296,17 @@
         }
       }
       if (!chunkText.trim()) throw new Error('Gemini бўш жавоб қайтарди');
-      partsOut.push(chunkText.trim());
+      const segs = chunkText.trim().split(/\s*@@\s*SAHIFA\s*@@\s*/);
+      const list = segs.filter((t, i) => i > 0 || t.trim());
+      if (list.length === chunks[c].length) {
+        for (const t of list) {
+          if (t.trim()) partsOut.push({ pg: pgCounter++, text: t.trim() });
+        }
+      } else {
+        partsOut.push({ pg: pgCounter++, text: chunkText.trim().replace(/\s*@@\s*SAHIFA\s*@@\s*/g, '\n\n') });
+      }
     }
-    return partsOut.join('\n\n');
+    return partsOut;
   }
 
   async function renderBookPagesToJpeg(book, onProgress) {
@@ -1306,10 +1335,14 @@
     const say = statusCb || (() => {});
     if (!ghToken()) throw new Error('GitHub токени йўқ — Созламаларда токенни сақланг');
     if (!book.pid) throw new Error('Аввал китобни нашр этилинг');
-    const path = `text/${book.pid}.txt`;
+    const paged = Array.isArray(text);
+    const path = paged ? `text/${book.pid}.json` : `text/${book.pid}.txt`;
     say('AI матн GitHub га ёзилмоқда…');
     const existing = await ghGetFile(path);
-    await ghPutFile(path, `AI матн: ${book.title}`, utf8ToB64(text), existing ? existing.sha : undefined);
+    const content = paged
+      ? JSON.stringify(Object.assign({}, ...text.map((p) => ({ [p.pg]: p.text }))), null, 1)
+      : text;
+    await ghPutFile(path, `${paged ? 'AI matn (sahifalangan)' : 'AI матн'}: ${book.title}`, utf8ToB64(content), existing ? existing.sha : undefined);
     say('Каталог янгиланмоқда…');
     const cat = await ghGetFile('data/books.json');
     if (!cat) throw new Error('books.json топилмади');
@@ -1363,7 +1396,8 @@
       say('Саҳифа расмлари тайёрланмоқда…');
       const images = await renderBookPagesToJpeg(book, (p, n) => say(`Саҳифа расмлари тайёрланмоқда: ${p} / ${n}…`));
       say('Gemini ишлаяпти…');
-      const text = buildToc(await geminiExtract(images, (c, n, msg) => say(msg || `Gemini ишлаяпти: ${c} / ${n} гуруҳ…`)));
+      const pages = await geminiExtract(images, (c, n, msg) => say(msg || `Gemini ишлаяпти: ${c} / ${n} гуруҳ…`));
+      const text = buildToc(pages.map((p) => p.text).join('\n\n'));
       area.value = text;
       area.style.display = '';
       saveBtn.style.display = '';
@@ -1371,7 +1405,8 @@
       saveBtn.addEventListener('click', async () => {
         saveBtn.disabled = true;
         try {
-          await aiTextPublish(book, area.value, say);
+          const edited = area.value !== text;
+          await aiTextPublish(book, edited ? area.value : pages, say);
           closeModal();
           toast('AI матн сақланди — барча фойдаланувчиларга кўринади');
         } catch (err) {
@@ -1594,7 +1629,7 @@
       for (const raw of cur) {
         const line = raw.replace(/\s+/g, ' ').trim();
         if (!line) continue;
-        if (/^#{1,3}\s+/.test(line)) { out.push({ t: line.replace(/^#{1,3}\s+/, ''), h: true }); continue; }
+        if (/^#{1,3}\s+/.test(line)) { out.push({ t: line.replace(/^#{1,3}\s+/, ''), h: true, md: true }); continue; }
         if (/^(\*{3,}|_{3,}|—{3,}|-{3,})$/.test(line)) { out.push({ sep: true, t: '' }); continue; }
         const prev = out[out.length - 1];
         const canJoin = Boolean(prev) && !prev.sep && !prev.h
@@ -1613,7 +1648,8 @@
     }
     flush();
     for (const p of out) {
-      if (!p.sep && !p.merged) p.h = looksHeading(p.t);
+      if (p.sep || p.merged || p.md) continue;
+      p.h = looksHeading(p.t);
     }
     return out;
   }
@@ -1625,8 +1661,14 @@
   }
 
   function highlightSnippet(line, q) {
-    const escQ = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return esc(line).replace(new RegExp(escQ, 'gi'), (m) => `<mark>${m}</mark>`);
+    const nq = normText(q);
+    if (!nq) return esc(line);
+    const pat = [...nq].map((ch) => (ch === "'"
+      ? "['\\u02BB\\u02BC\\u2018\\u2019\\u00B4\\u02C8`]"
+      : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
+    try {
+      return esc(line).replace(new RegExp(pat, 'gi'), (m) => `<mark>${m}</mark>`);
+    } catch (err) { return esc(line); }
   }
 
   async function getBookPageTexts(doc, bookId, pagesCount, onProgress) {
@@ -1693,7 +1735,94 @@
       try {
         const res = await fetch(safeUrl(book.textUrl), { cache: 'no-cache' });
         if (res.ok) {
-          const aiText = (await res.text()).replace(/\r/g, '').trim();
+          const raw = (await res.text()).trim();
+          let pagesObj = null;
+          if (book.textUrl.endsWith('.json')) {
+            try { pagesObj = JSON.parse(raw); } catch (err) { pagesObj = null; }
+          }
+          if (pagesObj && typeof pagesObj === 'object' && !Array.isArray(pagesObj)) {
+            const entries = Object.keys(pagesObj)
+              .map(Number)
+              .filter((n) => Number.isFinite(n) && n > 0 && String(pagesObj[n] || '').trim())
+              .sort((a, b) => a - b)
+              .map((n) => ({ pg: n, text: String(pagesObj[n]).trim() }));
+            if (entries.length) {
+              const dirVal = detectScript(entries.map((e) => e.text).join('\n')) === 'ara' ? 'rtl' : 'ltr';
+              applyPageDir(feedEl, dirVal === 'rtl' ? 'ara' : 'lat');
+              statusEl.style.display = 'none';
+              barEl.style.display = '';
+              const parts = [];
+              for (const e of entries) for (const p of reflowText(e.text)) parts.push({ ...p, pg: e.pg });
+              const headIds = [];
+              parts.forEach((p, i) => { if (p.h) headIds.push(i); });
+              const hasToc = headIds.some((i) => /мундарижа/i.test(parts[i].t));
+              let tocHtml = '';
+              if (!hasToc && headIds.length >= 2) {
+                tocHtml = `<section class="turath-page" id="tt-ptoc" dir="${dirVal}"><h3>Мундарижа</h3>`
+                  + headIds.map((hi, k) => `<p><a class="tt-toc-link" data-tt-jump="tt-h${hi}">${k + 1}. ${esc(parts[hi].t)}</a></p>`).join('')
+                  + `</section>`;
+              }
+              const lastPg = entries[entries.length - 1].pg;
+              let last = null;
+              let buf = [];
+              const blocks = [];
+              const flushBlock = () => { if (last !== null) blocks.push({ pg: last, html: buf.join('') }); buf = []; };
+              parts.forEach((p, i) => {
+                if (p.pg !== last) { flushBlock(); last = p.pg; }
+                buf.push(p.sep ? '<hr class="tt-sep">' : p.h ? `<h3 id="tt-h${i}">${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`);
+              });
+              flushBlock();
+              feedEl.innerHTML = tocHtml
+                + blocks.map((b) => `<section class="turath-page" id="tt-p${b.pg}" dir="${dirVal}"><div class="tt-pnum">${b.pg} / ${lastPg}</div>${b.html}</section>`).join('');
+              feedEl.addEventListener('click', (e) => {
+                const a = e.target.closest('[data-tt-jump]');
+                if (!a) return;
+                const el = document.getElementById(a.getAttribute('data-tt-jump'));
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+              posEl.textContent = `${entries.length} саҳифа`;
+              document.getElementById('tt-search').addEventListener('click', () => {
+                searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
+                if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
+              });
+              document.getElementById('tt-sclose').addEventListener('click', () => { searchPanel.style.display = 'none'; });
+              async function runPagedSearch() {
+                const q = document.getElementById('tt-q').value.trim();
+                if (!q || q.length < 2) return;
+                const nq = matchText(q);
+                statusEl.style.display = '';
+                statusEl.textContent = 'Қидирилмоқда…';
+                resultsEl.innerHTML = '';
+                const out = [];
+                for (const e of entries) {
+                  for (const line of e.text.split('\n')) {
+                    const t = line.trim();
+                    if (t && matchText(t).includes(nq)) {
+                      out.push({ pg: e.pg, line: t });
+                      if (out.length >= 200) break;
+                    }
+                  }
+                  if (out.length >= 200) break;
+                }
+                statusEl.style.display = 'none';
+                resultsEl.innerHTML = out.length
+                  ? out.map((r) => `<button class="tt-result" data-pg="${r.pg}"><span class="tt-rpage">${r.pg}</span>${highlightSnippet(r.line, q)}</button>`).join('')
+                  : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
+              }
+              document.getElementById('tt-go').addEventListener('click', runPagedSearch);
+              document.getElementById('tt-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runPagedSearch(); });
+              resultsEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('.tt-result');
+                if (!btn) return;
+                searchPanel.style.display = 'none';
+                const block = document.getElementById(`tt-p${btn.dataset.pg}`);
+                if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              });
+              window.scrollTo({ top: 0 });
+              return;
+            }
+          }
+          const aiText = raw.replace(/\r/g, '').trim();
           if (aiText) {
             feedEl.classList.add('turath-page');
             applyPageDir(feedEl, detectScript(aiText));
@@ -1855,7 +1984,7 @@
     async function runSearch() {
       const q = document.getElementById('tt-q').value.trim();
       if (!q || q.length < 2) return;
-      const ql = q.toLowerCase();
+      const ql = matchText(q);
       statusEl.style.display = '';
       resultsEl.innerHTML = '';
       try {
@@ -1866,7 +1995,7 @@
         for (let p = 1; p <= pagesCount && out.length < 200; p++) {
           for (const line of (texts[p] || '').split('\n')) {
             const t = line.trim();
-            if (t && t.toLowerCase().includes(ql)) {
+            if (t && matchText(t).includes(ql)) {
               out.push({ page: p, line: t });
               if (out.length >= 200) break;
             }
@@ -2246,16 +2375,17 @@
       }
 
       const books = await dbGetAll('books');
+      const nq = matchText(q);
       const hits = books
         .filter((b) =>
-          (b.title || '').toLowerCase().includes(q) ||
-          (b.author || '').toLowerCase().includes(q) ||
-          (b.tarjimon || '').toLowerCase().includes(q))
+          matchText(b.title).includes(nq) ||
+          matchText(b.author).includes(nq) ||
+          matchText(b.tarjimon).includes(nq))
         .sort((a, b) => b.addedAt - a.addedAt)
         .slice(0, 6);
       const authorHits = [...new Set(books
         .flatMap(bookPeople)
-        .filter((a) => a && a.toLowerCase().includes(q)))].slice(0, 3);
+        .filter((a) => a && matchText(a).includes(nq)))].slice(0, 3);
 
       const parts = [];
       if (matchedCmds.length) {
