@@ -718,6 +718,19 @@ img { max-width: 100%; }
 }
 .turath-page[dir="ltr"] h3 { color: var(--accent); font-size: 1.05em; margin: 1.7em 0 .45em; }
 .turath-page p { margin: 0 0 .35em; }
+.turath-feed { display: block; }
+.turath-feed .turath-page { margin: 0 0 2.4em; padding-bottom: 2.2em; border-bottom: 1px solid var(--border); }
+.turath-feed .turath-page:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.tt-pnum {
+  font-family: var(--font-head);
+  font-size: .78rem;
+  color: var(--text-soft);
+  text-align: center;
+  letter-spacing: .04em;
+  margin: 0 0 1em;
+}
+.tt-loading { color: var(--text-soft); font-style: italic; font-size: .9em; }
+.tt-sentinel { height: 1px; }
 
 .tt-search {
   max-width: 780px;
@@ -751,24 +764,8 @@ img { max-width: 100%; }
 .tt-empty { color: var(--text-soft); text-align: center; padding: 10px 0; margin: 0; }
 .tt-search mark, .turath-page mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
 
-.tt-slider-wrap {
-  position: fixed;
-  bottom: 78px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(640px, calc(100% - 28px));
-  z-index: 40;
-}
-.tt-slider-wrap input[type="range"] {
-  width: 100%;
-  accent-color: var(--primary);
-  margin: 0;
-}
 .tt-fbtn { font-family: var(--font-head); font-weight: 700; font-size: .85rem; }
 
-@media (max-width: 480px) {
-  .tt-slider-wrap { bottom: 66px; }
-}
 .turath-status { text-align: center; padding: 46px 16px; color: var(--text-soft); }
 .turath-status h3 { color: var(--ink); font-family: var(--font-head); }
 .turath-status .btn { margin-top: 10px; }

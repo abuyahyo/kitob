@@ -1336,7 +1336,7 @@
   async function ocrPdfPage(doc, bookId, pg, statusEl, lang) {
     const key = `${bookId}:${pg}`;
     if (ocrTextCache.has(key)) return ocrTextCache.get(key);
-    statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
+    if (statusEl) statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
     const worker = await getOcrWorker(lang || 'uzb_cyrl');
     const page = await doc.getPage(pg);
     const viewport = page.getViewport({ scale: 2 });
@@ -1435,7 +1435,7 @@
       </div>
       <div class="turath-reader">
         <div class="turath-status" id="tt-status">Юкланмоқда…</div>
-        <div class="turath-page" id="tt-page"></div>
+        <div class="turath-feed" id="tt-feed"></div>
       </div>
       <div class="reader-bar" id="tt-bar" style="display:none">
         <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
@@ -1443,23 +1443,16 @@
         <button class="rbtn tt-fbtn" id="tt-fminus" title="Шрифтни кичайтириш">A−</button>
         <button class="rbtn tt-fbtn" id="tt-fplus" title="Шрифтни катталаштириш">A+</button>
         <span class="rb-sep"></span>
-        <button class="rbtn" id="tt-prev" title="Олдинги саҳифа">‹</button>
         <span class="tt-pos" id="tt-pos"></span>
-        <button class="rbtn" id="tt-next" title="Кейинги саҳифа">›</button>
-      </div>
-      <div class="tt-slider-wrap" id="tt-slide-wrap" style="display:none">
-        <input type="range" id="tt-slide" min="1" max="1" value="1" aria-label="Саҳифа">
       </div>
     `;
     const statusEl = document.getElementById('tt-status');
-    const pageEl = document.getElementById('tt-page');
+    const feedEl = document.getElementById('tt-feed');
     const posEl = document.getElementById('tt-pos');
     const barEl = document.getElementById('tt-bar');
     const readerCard = document.querySelector('.turath-reader');
     const searchPanel = document.getElementById('tt-search-panel');
     const resultsEl = document.getElementById('tt-results');
-    const slideWrap = document.getElementById('tt-slide-wrap');
-    const slideEl = document.getElementById('tt-slide');
 
     let fs = Number(localStorage.getItem('kitob-reader-font')) || 100;
     function applyFs() {
@@ -1476,13 +1469,14 @@
         const buf = await getDocxBuffer(book);
         const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
         const text = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
-        applyPageDir(pageEl, detectScript(text));
+        feedEl.classList.add('turath-page');
+        applyPageDir(feedEl, detectScript(text));
         statusEl.style.display = 'none';
         barEl.style.display = 'none';
         if (text) {
-          pageEl.innerHTML = renderLines(text);
+          feedEl.innerHTML = renderLines(text);
         } else {
-          pageEl.innerHTML = '<p>Файлда матн топилмади.</p>';
+          feedEl.innerHTML = '<p>Файлда матн топилмади.</p>';
         }
         window.scrollTo({ top: 0 });
       } catch (err) {
@@ -1501,16 +1495,76 @@
     }
     const pagesCount = doc.numPages;
     const script = await detectBookScript(doc, book.id);
-    applyPageDir(pageEl, script);
+    const dirVal = script === 'ara' ? 'rtl' : 'ltr';
+    feedEl.setAttribute('dir', dirVal);
     const ocrLang = ocrLangForScript(script);
 
-    let pg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
-    if (pagesCount) pg = Math.min(pg, pagesCount);
+    let savedPg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
+    if (pagesCount) savedPg = Math.min(savedPg, pagesCount);
 
-    slideEl.max = pagesCount;
-    slideEl.value = pg;
-    slideWrap.style.display = '';
-    slideEl.addEventListener('change', () => showPage(Number(slideEl.value)));
+    let nextPg = 1;
+    let loadingMore = false;
+    let sentinelVisible = false;
+
+    function pageBlock(p) {
+      const block = document.createElement('section');
+      block.className = 'turath-page';
+      block.id = `tt-p${p}`;
+      block.dataset.pg = String(p);
+      block.setAttribute('dir', dirVal);
+      block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div>`;
+      return block;
+    }
+
+    async function appendPage(p) {
+      const block = pageBlock(p);
+      feedEl.appendChild(block);
+      try {
+        let text = await getPdfPageText(doc, book.id, p);
+        if (!text) {
+          block.insertAdjacentHTML('beforeend', '<p class="tt-loading">Бу саҳифа OCR қилинмоқда (биринчи марта суст бўлиши мумкин)…</p>');
+          text = await ocrPdfPage(doc, book.id, p, null, ocrLang);
+        }
+        block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div>` + (text ? renderLines(text) : '<p>Бу саҳифада матн топилмади.</p>');
+      } catch (err) {
+        block.innerHTML = `<div class="tt-pnum">${p} / ${pagesCount}</div><p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p>`;
+      }
+    }
+
+    const sentinel = document.createElement('div');
+    sentinel.className = 'tt-sentinel';
+    readerCard.appendChild(sentinel);
+
+    async function loadMore() {
+      if (loadingMore || nextPg > pagesCount) return;
+      loadingMore = true;
+      try {
+        for (let i = 0; i < 2 && nextPg <= pagesCount; i++) {
+          await appendPage(nextPg++);
+        }
+      } finally {
+        loadingMore = false;
+      }
+      if (sentinelVisible && nextPg <= pagesCount && document.contains(feedEl)) loadMore();
+    }
+
+    const feedObserver = new IntersectionObserver((entries) => {
+      sentinelVisible = entries.some((e) => e.isIntersecting);
+      if (sentinelVisible) loadMore();
+    }, { rootMargin: '600px 0px' });
+    feedObserver.observe(sentinel);
+
+    statusEl.textContent = 'Саҳифа матни ажратиб олинмоқда…';
+    await loadMore();
+    statusEl.style.display = 'none';
+    barEl.style.display = '';
+    posEl.textContent = `1 / ${pagesCount}`;
+
+    if (savedPg > 1) {
+      while (nextPg <= savedPg) await appendPage(nextPg++);
+      const target = document.getElementById(`tt-p${savedPg}`);
+      if (target) target.scrollIntoView();
+    }
 
     function highlightSnippetFor(line, q) { return highlightSnippet(line, q); }
 
@@ -1555,37 +1609,35 @@
       const btn = e.target.closest('.tt-result');
       if (!btn) return;
       searchPanel.style.display = 'none';
-      showPage(Number(btn.dataset.pg));
+      gotoPage(Number(btn.dataset.pg));
     });
 
-    async function showPage(target) {
-      pg = Math.max(1, Math.min(target, pagesCount));
-      localStorage.setItem(pageKey, String(pg));
-      statusEl.style.display = '';
-      statusEl.textContent = 'Саҳифа матни ажратиб олинмоқда…';
-      pageEl.innerHTML = '';
-      barEl.style.display = 'none';
-      try {
-        let text = await getPdfPageText(doc, book.id, pg);
-        if (!text) text = await ocrPdfPage(doc, book.id, pg, statusEl, ocrLang);
-        if (text) {
-          pageEl.innerHTML = renderLines(text);
-        } else {
-          pageEl.innerHTML = '<p>Бу саҳифада матн топилмади.</p>';
-        }
-        posEl.textContent = `${pg} / ${pagesCount}`;
-        slideEl.value = pg;
-        statusEl.style.display = 'none';
-        barEl.style.display = '';
-        window.scrollTo({ top: 0 });
-      } catch (err) {
-        statusEl.innerHTML = `<h3>Саҳифа юкланмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
-      }
+    async function gotoPage(p) {
+      const target = Math.max(1, Math.min(p, pagesCount));
+      while (nextPg <= target) await appendPage(nextPg++);
+      const block = document.getElementById(`tt-p${target}`);
+      if (block) block.scrollIntoView({ behavior: 'smooth' });
     }
 
-    document.getElementById('tt-prev').addEventListener('click', () => showPage(pg - 1));
-    document.getElementById('tt-next').addEventListener('click', () => showPage(pg + 1));
-    showPage(pg);
+    let scrollRaf = 0;
+    function onScroll() {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (!document.contains(feedEl)) {
+          window.removeEventListener('scroll', onScroll);
+          return;
+        }
+        let cur = 1;
+        for (const block of feedEl.children) {
+          if (block.getBoundingClientRect().top <= 120) cur = Number(block.dataset.pg) || cur;
+          else break;
+        }
+        posEl.textContent = `${cur} / ${pagesCount}`;
+        localStorage.setItem(pageKey, String(cur));
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
   }
 
   async function renderReader(id) {
