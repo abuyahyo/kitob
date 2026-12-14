@@ -1273,7 +1273,10 @@
     if (!lib) throw new Error('pdf.js юкланмади — саҳифани янгилаб қайтадан киринг');
     const src = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
     if (!src) throw new Error('Китоб файли топилмади');
-    const doc = await lib.getDocument({ url: src }).promise;
+    const doc = await Promise.race([
+      lib.getDocument({ url: src }).promise,
+      new Promise((_, rej) => setTimeout(() => rej(new Error('PDF юклаш кутилмади (тайм-аут) — саҳифани тўлиқ ёпиб, қайта киринг')), 45000)),
+    ]);
     pdfDocCache.set(book.id, doc);
     return doc;
   }
@@ -1489,6 +1492,7 @@
     }
 
     let doc = null;
+    statusEl.textContent = 'Китоб файли юкланмоқда…';
     try {
       doc = await getPdfDoc(book);
     } catch (err) {
@@ -1961,6 +1965,14 @@
       $app.innerHTML = `<div class='empty-state' style='text-align:center;padding:60px 20px'><h2>Маълумотлар базаси очилмади</h2><p>Браузер хотираси блокланган бўлиши мумкин — иловани ёпиб, қайта очинг ёки махсус режимдан чиқинг.</p></div>`;
     });
   }
+
+  window.addEventListener('error', (e) => {
+    try { toast('Хатолик: ' + ((e && e.message) || 'номаълум')); } catch (err) {}
+  });
+  window.addEventListener('unhandledrejection', (e) => {
+    const r = e && e.reason;
+    try { toast('Хатолик: ' + ((r && r.message) || String(r || 'номаълум'))); } catch (err) {}
+  });
 
   init();
 })();
