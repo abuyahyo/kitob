@@ -1784,6 +1784,21 @@
       if (mode === 'cyr' && origScript !== 'cyrl') return translitLat2Cyr(text);
       return text;
     }
+    function tocWorthy(t, origScript) {
+      const str = String(t || '').trim();
+      if (!str) return false;
+      if (origScript !== 'ara' && detectScript(str) === 'ara') return false;
+      const bt = normText(book.title || '');
+      if (!bt) return true;
+      const nt = normText(str);
+      if (nt === bt) return false;
+      const clean = (x) => x.replace(/x/g, 'h').replace(/[^a-z0-9' ]/g, '').split(' ').filter(Boolean);
+      const tw = clean(nt);
+      const bw = new Set(clean(bt));
+      if (tw.length >= 3 && tw.every((w) => bw.has(w))) return false;
+      return true;
+    }
+
     function setupTocPanel(headEntries) {
       const tocBtn = document.getElementById('tt-toc-btn');
       const tocPanel = document.getElementById('tt-toc-panel');
@@ -1861,7 +1876,9 @@
               for (const e of entries) for (const p of reflowText(e.text)) parts.push({ ...p, pg: e.pg });
               const headIds = [];
               parts.forEach((p, i) => { if (p.h) headIds.push(i); });
-              setupTocPanel(headIds.map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
+              setupTocPanel(headIds
+                .filter((hi) => tocWorthy(parts[hi].t, origScript))
+                .map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
               const lastPg = entries[entries.length - 1].pg;
               let last = null;
               let buf = [];
@@ -1939,7 +1956,7 @@
             const tocEnd = tocStart >= 0 ? parts.findIndex((p, i) => i > tocStart && p.h) : -1;
             const hideToc = tocStart >= 0 && tocEnd > tocStart ? [tocStart, tocEnd] : null;
             setupTocPanel(headIdx
-              .filter((hi) => !hideToc || hi < hideToc[0] || hi >= hideToc[1])
+              .filter((hi) => (!hideToc || hi < hideToc[0] || hi >= hideToc[1]) && tocWorthy(parts[hi].t, origScript))
               .map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
             feedEl.innerHTML = parts.map((p, i) => {
               if (hideToc && i >= hideToc[0] && i < hideToc[1]) return '';
