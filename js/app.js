@@ -323,7 +323,7 @@
 
   function bookCard(book, cat) {
     return `
-      <a class="book-card" href="#/book/${book.id}">
+      <a class="book-card" href="${book.turathId ? '#/text/' + book.id : '#/book/' + book.id}">
         ${statusBadge(book)}
         <div class="book-cover">${coverHtml(book)}</div>
         <div class="book-body">
@@ -430,7 +430,7 @@
       : safeUrl(book.fileUrl);
     return `
       <div class="book-row">
-        <a class="row-main" href="#/book/${book.id}">
+        <a class="row-main" href="${book.turathId ? '#/text/' + book.id : '#/book/' + book.id}">
           <span class="row-format">${formatLabel(book)}</span>
           ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
           ${book.file ? '<span class="row-off">офлайн</span>' : ''}
@@ -440,6 +440,7 @@
           ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
         </a>
         ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
+        ${book.turathId ? `<a class="row-dl" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>` : ''}
         <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? ICO.star : ICO.starOff}</button>
       </div>`;
   }
@@ -717,6 +718,8 @@
       </div>
       <div class="detail-spacer"></div>
       <div class="reader-bar detail-bar">
+        ${book.turathId ? `<a class="rbtn" href="#/text/${book.id}">${ICO.bookOpen} <span>Матн</span></a>
+        <span class="rb-sep"></span>` : ''}
         ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.bookOpen} <span>Ўқиш</span></a>
         <span class="rb-sep"></span>` : ''}
         ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
@@ -855,6 +858,10 @@
             <label>Жорий саҳифа</label>
             <input name="currentPage" type="number" min="0" value="${b.currentPage || 0}">
           </div>
+          <div class="field">
+            <label>Turath ID (OCR матн)</label>
+            <input name="turathId" type="number" min="1" value="${b.turathId || ''}" placeholder="app.turath.io/book/ID">
+          </div>
           <div class="field full">
             <label>Тавсиф / изоҳ</label>
             <textarea name="description">${esc(b.description || '')}</textarea>
@@ -912,6 +919,7 @@
       rec.categoryId = fd.get('categoryId') || null;
       rec.pages = Number(fd.get('pages')) || null;
       rec.currentPage = Number(fd.get('currentPage')) || 0;
+      rec.turathId = Number(fd.get('turathId')) || null;
       rec.description = fd.get('description').trim();
       rec.sources = fd.get('sources').trim();
       rec.textQuality = fd.get('textQuality') || null;
@@ -1083,6 +1091,99 @@
     }
   }
 
+  const turathBookCache = new Map();
+
+  async function fetchTurathBook(tid) {
+    if (turathBookCache.has(tid)) return turathBookCache.get(tid);
+    const res = await fetch(`https://api.turath.io/book?id=${tid}&include=indexes&ver=3`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    turathBookCache.set(tid, data);
+    return data;
+  }
+
+  function sanitizeTurathHtml(html) {
+    return String(html)
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/<style[\s\S]*?<\/style>/gi, '')
+      .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+      .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*')/gi, '');
+  }
+
+  async function renderTurathText(id) {
+    const book = await dbGet('books', Number(id));
+    if (!book || !book.turathId) { location.hash = `#/book/${id}`; return; }
+    const tid = book.turathId;
+    const pageKey = `kitob-textpage:${book.id}`;
+    $app.innerHTML = `
+      <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
+      <div class="turath-reader">
+        <div class="turath-status" id="tt-status">Юкланмоқда…</div>
+        <div class="turath-page" id="tt-page" dir="rtl"></div>
+      </div>
+      <div class="reader-bar" id="tt-bar" style="display:none">
+        <button class="rbtn" id="tt-prev" title="Олдинги саҳифа">‹</button>
+        <span class="rb-sep"></span>
+        <span class="tt-pos" id="tt-pos"></span>
+        <span class="rb-sep"></span>
+        <button class="rbtn" id="tt-next" title="Кейинги саҳифа">›</button>
+      </div>
+    `;
+    const statusEl = document.getElementById('tt-status');
+    const pageEl = document.getElementById('tt-page');
+    const posEl = document.getElementById('tt-pos');
+    const barEl = document.getElementById('tt-bar');
+
+    let meta = {};
+    let indexes = {};
+    let pagesCount = 0;
+    try {
+      const data = await fetchTurathBook(tid);
+      meta = data.meta || {};
+      indexes = data.indexes || {};
+      pagesCount = Number(meta.pages_count) || 0;
+    } catch (err) {
+      statusEl.innerHTML = `
+        <h3>Матн юкланмади</h3>
+        <p>Turath сервери билан алоқа ўрнатилмади — интернет билан кириш имконини текшириб кўринг.</p>
+        <p><a class="btn btn-outline" href="https://app.turath.io/book/${tid}" target="_blank" rel="noopener">app.turath.io да очиш</a></p>`;
+      return;
+    }
+
+    let pg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
+    if (pagesCount) pg = Math.min(pg, pagesCount);
+
+    const volLabel = (n) => {
+      const m = indexes.page_map && indexes.page_map[n - 1];
+      return m ? String(m) : String(n);
+    };
+
+    async function showPage(target) {
+      pg = pagesCount ? Math.max(1, Math.min(target, pagesCount)) : Math.max(1, target);
+      localStorage.setItem(pageKey, String(pg));
+      statusEl.style.display = '';
+      statusEl.textContent = 'Юкланмоқда…';
+      pageEl.innerHTML = '';
+      barEl.style.display = 'none';
+      try {
+        const res = await fetch(`https://api.turath.io/page?book_id=${tid}&pg=${pg}&ver=3`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        pageEl.innerHTML = sanitizeTurathHtml(data.text || '');
+        posEl.textContent = `${volLabel(pg)} — ${pg} / ${pagesCount || '?'}`;
+        statusEl.style.display = 'none';
+        barEl.style.display = '';
+        window.scrollTo({ top: 0 });
+      } catch (err) {
+        statusEl.innerHTML = `<h3>Саҳифа юкланмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+      }
+    }
+
+    document.getElementById('tt-prev').addEventListener('click', () => showPage(pg - 1));
+    document.getElementById('tt-next').addEventListener('click', () => showPage(pg + 1));
+    showPage(pg);
+  }
+
   async function renderReader(id) {
     const book = await dbGet('books', Number(id));
     if (!book) { location.hash = `#/book/${id}`; return; }
@@ -1184,6 +1285,7 @@
     else if (hash === '#/settings') renderSettings();
     else if (hash.startsWith('#/book/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderBook(id); else await renderLibrary(); }
     else if (hash.startsWith('#/read/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) renderReader(id); else await renderLibrary(); }
+    else if (hash.startsWith('#/text/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderTurathText(id); else await renderLibrary(); }
     else if (hash.startsWith('#/search/')) await renderSearch(safeDecode(hash.replace('#/search/', '')));
     else await renderLibrary();
   }
@@ -1260,7 +1362,7 @@
       }
       if (hits.length) {
         parts.push(hits.map((b) => `
-            <a class="qs-item" href="#/book/${b.id}">
+            <a class="qs-item" href="${b.turathId ? '#/text/' + b.id : '#/book/' + b.id}">
               <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
               <span class="qs-meta">${esc(b.author || '')}</span>
             </a>`).join(''));

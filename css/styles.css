@@ -682,6 +682,30 @@ img { max-width: 100%; }
 .rbtn:hover { background: var(--surface-2); }
 .rb-sep { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
 
+.turath-reader {
+  max-width: 780px;
+  margin: 0 auto 130px;
+  background: var(--surface);
+  background-image: var(--pattern-star);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 34px 30px;
+}
+.turath-page {
+  font-family: var(--font-ar);
+  font-size: 1.35rem;
+  line-height: 2.15;
+  direction: rtl;
+  text-align: right;
+  color: var(--text);
+}
+.turath-page img { max-width: 100%; height: auto; }
+.turath-page h1, .turath-page h2, .turath-page h3, .turath-page h4 { font-family: var(--font-ar); color: var(--ink); line-height: 1.8; }
+.turath-status { text-align: center; padding: 46px 16px; color: var(--text-soft); }
+.turath-status h3 { color: var(--ink); font-family: var(--font-head); }
+.turath-status .btn { margin-top: 10px; }
+.tt-pos { font-size: .78rem; color: var(--text-soft); font-family: var(--font-head); font-weight: 600; padding: 0 4px; white-space: nowrap; }
+
 .settings-block {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -990,6 +1014,7 @@ body.focus-mode .reader-bar { bottom: 14px; }
 
   .section-title { margin: 24px 0 12px; }
   .settings-block { padding: 16px; }
+  .turath-reader { padding: 22px 16px; }
 
   .icon-btn { width: 38px; height: 38px; }
 }
