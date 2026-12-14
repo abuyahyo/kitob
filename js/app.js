@@ -1270,6 +1270,7 @@
   const ocrTextCache = new Map();
   const ocrWorkers = new Map();
   const bookScriptCache = new Map();
+  const bookFullTextCache = new Map();
 
   async function getPdfDoc(book) {
     if (pdfDocCache.has(book.id)) return pdfDocCache.get(book.id);
@@ -1388,28 +1389,88 @@
     return script;
   }
 
+  function looksHeading(line) {
+    const t = String(line || '').trim();
+    if (t.length < 3 || t.length > 60) return false;
+    if (/[.,;:!?\u061F\u060C\u061B]$/.test(t)) return false;
+    const words = t.split(/\s+/);
+    if (words.length > 10) return false;
+    return /[A-Za-z\u0400-\u04FF\u0600-\u06FF]/.test(t);
+  }
+
+  function renderLines(text) {
+    return String(text).split('\n').map((line) => line.trim()).filter(Boolean)
+      .map((line) => (looksHeading(line) ? `<h3>${esc(line)}</h3>` : `<p>${esc(line)}</p>`)).join('');
+  }
+
+  function highlightSnippet(line, q) {
+    const escQ = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return esc(line).replace(new RegExp(escQ, 'gi'), (m) => `<mark>${m}</mark>`);
+  }
+
+  async function getBookPageTexts(doc, bookId, pagesCount, onProgress) {
+    if (bookFullTextCache.has(bookId)) return bookFullTextCache.get(bookId);
+    const arr = new Array(pagesCount + 1).fill('');
+    for (let p = 1; p <= pagesCount; p++) {
+      if (onProgress) onProgress(p);
+      try {
+        arr[p] = (await getPdfPageText(doc, bookId, p)) || '';
+      } catch (err) { arr[p] = ''; }
+    }
+    bookFullTextCache.set(bookId, arr);
+    return arr;
+  }
+
   async function renderTextReader(id) {
     const book = await dbGet('books', Number(id));
     if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
     const pageKey = `kitob-textpage:${book.id}`;
     $app.innerHTML = `
       <a href="#/book/${book.id}" class="back-link">← ${esc(book.title)}</a>
+      <div class="tt-search" id="tt-search-panel" style="display:none">
+        <div class="tt-search-row">
+          <input type="search" id="tt-q" placeholder="Китоб ичида қидириш…">
+          <button class="btn btn-primary" id="tt-go">Топиш</button>
+          <button class="icon-btn" id="tt-sclose" aria-label="Ёпиш">${ICO.close}</button>
+        </div>
+        <div class="tt-results" id="tt-results"></div>
+      </div>
       <div class="turath-reader">
         <div class="turath-status" id="tt-status">Юкланмоқда…</div>
         <div class="turath-page" id="tt-page"></div>
       </div>
       <div class="reader-bar" id="tt-bar" style="display:none">
+        <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
+        <span class="rb-sep"></span>
+        <button class="rbtn tt-fbtn" id="tt-fminus" title="Шрифтни кичайтириш">A−</button>
+        <button class="rbtn tt-fbtn" id="tt-fplus" title="Шрифтни катталаштириш">A+</button>
+        <span class="rb-sep"></span>
         <button class="rbtn" id="tt-prev" title="Олдинги саҳифа">‹</button>
-        <span class="rb-sep"></span>
         <span class="tt-pos" id="tt-pos"></span>
-        <span class="rb-sep"></span>
         <button class="rbtn" id="tt-next" title="Кейинги саҳифа">›</button>
+      </div>
+      <div class="tt-slider-wrap" id="tt-slide-wrap" style="display:none">
+        <input type="range" id="tt-slide" min="1" max="1" value="1" aria-label="Саҳифа">
       </div>
     `;
     const statusEl = document.getElementById('tt-status');
     const pageEl = document.getElementById('tt-page');
     const posEl = document.getElementById('tt-pos');
     const barEl = document.getElementById('tt-bar');
+    const readerCard = document.querySelector('.turath-reader');
+    const searchPanel = document.getElementById('tt-search-panel');
+    const resultsEl = document.getElementById('tt-results');
+    const slideWrap = document.getElementById('tt-slide-wrap');
+    const slideEl = document.getElementById('tt-slide');
+
+    let fs = Number(localStorage.getItem('kitob-reader-font')) || 100;
+    function applyFs() {
+      readerCard.style.setProperty('--tt-fs', String(fs / 100));
+      localStorage.setItem('kitob-reader-font', String(fs));
+    }
+    applyFs();
+    document.getElementById('tt-fminus').addEventListener('click', () => { fs = Math.max(70, fs - 10); applyFs(); });
+    document.getElementById('tt-fplus').addEventListener('click', () => { fs = Math.min(200, fs + 10); applyFs(); });
 
     if (isWordBook(book)) {
       try {
@@ -1421,7 +1482,7 @@
         statusEl.style.display = 'none';
         barEl.style.display = 'none';
         if (text) {
-          pageEl.innerHTML = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => `<p>${esc(line)}</p>`).join('');
+          pageEl.innerHTML = renderLines(text);
         } else {
           pageEl.innerHTML = '<p>Файлда матн топилмади.</p>';
         }
@@ -1444,6 +1505,57 @@
     applyPageDir(pageEl, script);
     const ocrLang = ocrLangForScript(script);
 
+    slideEl.max = pagesCount;
+    slideEl.value = pg;
+    slideWrap.style.display = '';
+    slideEl.addEventListener('change', () => showPage(Number(slideEl.value)));
+
+    function highlightSnippetFor(line, q) { return highlightSnippet(line, q); }
+
+    document.getElementById('tt-search').addEventListener('click', () => {
+      searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
+      if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
+    });
+    document.getElementById('tt-sclose').addEventListener('click', () => { searchPanel.style.display = 'none'; });
+    document.getElementById('tt-go').addEventListener('click', runSearch);
+    document.getElementById('tt-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+
+    async function runSearch() {
+      const q = document.getElementById('tt-q').value.trim();
+      if (!q || q.length < 2) return;
+      const ql = q.toLowerCase();
+      statusEl.style.display = '';
+      resultsEl.innerHTML = '';
+      try {
+        const texts = await getBookPageTexts(doc, book.id, pagesCount, (p) => {
+          statusEl.textContent = `Қидирилмоқда: ${p} / ${pagesCount} саҳифа…`;
+        });
+        const out = [];
+        for (let p = 1; p <= pagesCount && out.length < 200; p++) {
+          for (const line of (texts[p] || '').split('\n')) {
+            const t = line.trim();
+            if (t && t.toLowerCase().includes(ql)) {
+              out.push({ page: p, line: t });
+              if (out.length >= 200) break;
+            }
+          }
+        }
+        statusEl.style.display = 'none';
+        resultsEl.innerHTML = out.length
+          ? out.map((r) => `<button class="tt-result" data-pg="${r.page}"><span class="tt-rpage">${r.page}</span>${highlightSnippetFor(r.line, q)}</button>`).join('')
+          : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
+      } catch (err) {
+        statusEl.innerHTML = `<h3>Қидирувда хатолик</h3><p>${esc(String((err && err.message) || err))}</p>`;
+      }
+    }
+
+    resultsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tt-result');
+      if (!btn) return;
+      searchPanel.style.display = 'none';
+      showPage(Number(btn.dataset.pg));
+    });
+
     let pg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
     if (pagesCount) pg = Math.min(pg, pagesCount);
 
@@ -1458,11 +1570,12 @@
         let text = await getPdfPageText(doc, book.id, pg);
         if (!text) text = await ocrPdfPage(doc, book.id, pg, statusEl, ocrLang);
         if (text) {
-          pageEl.innerHTML = text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => `<p>${esc(line)}</p>`).join('');
+          pageEl.innerHTML = renderLines(text);
         } else {
           pageEl.innerHTML = '<p>Бу саҳифада матн топилмади.</p>';
         }
         posEl.textContent = `${pg} / ${pagesCount}`;
+        slideEl.value = pg;
         statusEl.style.display = 'none';
         barEl.style.display = '';
         window.scrollTo({ top: 0 });

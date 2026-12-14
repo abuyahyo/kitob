@@ -691,9 +691,10 @@ img { max-width: 100%; }
   border-radius: 12px;
   padding: 34px 30px;
 }
+.turath-reader { --tt-fs: 1; }
 .turath-page {
   font-family: var(--font-ar);
-  font-size: 1.35rem;
+  font-size: calc(1.35rem * var(--tt-fs, 1));
   line-height: 2.15;
   direction: rtl;
   text-align: right;
@@ -703,11 +704,71 @@ img { max-width: 100%; }
 .turath-page h1, .turath-page h2, .turath-page h3, .turath-page h4 { font-family: var(--font-ar); color: var(--ink); line-height: 1.8; }
 .turath-page[dir="ltr"] {
   font-family: var(--font-body);
-  font-size: 1.08rem;
+  font-size: calc(1.08rem * var(--tt-fs, 1));
   line-height: 1.9;
   text-align: left;
 }
 .turath-page[dir="ltr"] h1, .turath-page[dir="ltr"] h2, .turath-page[dir="ltr"] h3, .turath-page[dir="ltr"] h4 { font-family: var(--font-head); line-height: 1.6; }
+.turath-page h3 {
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.05em;
+  margin: 1.7em 0 .45em;
+}
+.turath-page[dir="ltr"] h3 { color: var(--accent); font-size: 1.05em; margin: 1.7em 0 .45em; }
+.turath-page p { margin: 0 0 .35em; }
+
+.tt-search {
+  max-width: 780px;
+  margin: 0 auto 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.tt-search-row { display: flex; gap: 8px; align-items: center; }
+.tt-search-row input[type="search"] { flex: 1; min-width: 0; font-size: 16px; }
+.tt-results { margin-top: 10px; max-height: 45vh; overflow: auto; }
+.tt-result {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+.tt-result:hover { background: var(--surface-2); }
+.tt-result:last-child { border-bottom: 0; }
+.tt-rpage { color: var(--accent); font-weight: 700; margin-right: 8px; font-size: .8rem; }
+[dir="rtl"] .tt-rpage { margin-right: 0; margin-left: 8px; }
+.tt-empty { color: var(--text-soft); text-align: center; padding: 10px 0; margin: 0; }
+.tt-search mark, .turath-page mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+.tt-slider-wrap {
+  position: fixed;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 28px));
+  z-index: 40;
+}
+.tt-slider-wrap input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  margin: 0;
+}
+.tt-fbtn { font-family: var(--font-head); font-weight: 700; font-size: .85rem; }
+
+@media (max-width: 480px) {
+  .tt-slider-wrap { bottom: 66px; }
+}
 .turath-status { text-align: center; padding: 46px 16px; color: var(--text-soft); }
 .turath-status h3 { color: var(--ink); font-family: var(--font-head); }
 .turath-status .btn { margin-top: 10px; }
