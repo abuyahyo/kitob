@@ -35,6 +35,7 @@
     star: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     starOff: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     panel: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>',
+    home: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 21v-8h6v8"/></svg>',
     back: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>',
   };
   let readerTabs = [];
@@ -1750,6 +1751,10 @@
     if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
     const pageKey = `kitob-textpage:${book.id}`;
     $app.innerHTML = `
+      <div class="reader-fabs">
+      <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
+      <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
+      </div>
       <div class="tt-search" id="tt-search-panel" style="display:none">
         <div class="tt-search-row">
           <input type="search" id="tt-q" placeholder="Китоб ичида қидириш…">
@@ -2241,6 +2246,10 @@
       if (!url) { location.hash = `#/book/${book.id}`; return; }
       const sideOpen = window.matchMedia('(min-width: 901px)').matches;
       $app.innerHTML = `
+        <div class="reader-fabs">
+          <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
+          <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
+        </div>
         <div class="reader-layout">
           <aside class="reader-side ${sideOpen ? '' : 'closed'}" id="reader-side">
             <div class="reader-side-head">${ICO.panel} Очилган китоблар
