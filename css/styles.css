@@ -886,6 +886,8 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
   padding: 22px;
   margin-bottom: 14px;
 }
+.theme-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+
 .settings-block h3 { font-family: var(--font-head); margin: 0 0 6px; color: var(--ink); }
 .settings-block p { color: var(--text-soft); font-size: .92rem; margin: 0 0 14px; }
 
