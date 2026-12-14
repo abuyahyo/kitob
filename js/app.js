@@ -1245,17 +1245,33 @@
       if (onProgress) onProgress(c + 1, chunks.length);
       const parts = [{ text: AI_TEXT_PROMPT }];
       for (const b64 of chunks[c]) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1 } }),
-      });
-      const j = await res.json().catch(() => null);
-      if (!res.ok || !j || j.error) throw new Error('Gemini: ' + ((j && j.error && j.error.message) || 'HTTP ' + res.status));
-      const cand = j.candidates && j.candidates[0];
-      const text = cand && cand.content && cand.content.parts ? cand.content.parts.map((p) => p.text || '').join('') : '';
-      if (!text.trim()) throw new Error('Gemini бўш жавоб қайтарди');
-      partsOut.push(text.trim());
+      let chunkText = '';
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1 } }),
+          });
+          const j = await res.json().catch(() => null);
+          if (!res.ok || !j || j.error) throw new Error('Gemini: ' + ((j && j.error && j.error.message) || 'HTTP ' + res.status));
+          const cand = j.candidates && j.candidates[0];
+          chunkText = cand && cand.content && cand.content.parts ? cand.content.parts.map((p) => p.text || '').join('') : '';
+          if (!chunkText.trim()) throw new Error('Gemini бўш жавоб қайтарди');
+          break;
+        } catch (err) {
+          const msg = String((err && err.message) || err);
+          const retriable = /HTTP (429|500|503|504)|high demand|overloaded|unavailable|бўш жавоб/.test(msg);
+          if (attempt < 3 && retriable) {
+            if (onProgress) onProgress(c + 1, chunks.length, `Gemini банд — қайта уринмоқда (${attempt}/2), ~15 сония кутинг…`);
+            await new Promise((r) => setTimeout(r, 15000));
+          } else {
+            throw err;
+          }
+        }
+      }
+      if (!chunkText.trim()) throw new Error('Gemini бўш жавоб қайтарди');
+      partsOut.push(chunkText.trim());
     }
     return partsOut.join('\n\n');
   }
@@ -1343,7 +1359,7 @@
       say('Саҳифа расмлари тайёрланмоқда…');
       const images = await renderBookPagesToJpeg(book, (p, n) => say(`Саҳифа расмлари тайёрланмоқда: ${p} / ${n}…`));
       say('Gemini ишлаяпти…');
-      const text = buildToc(await geminiExtract(images, (c, n) => say(`Gemini ишлаяпти: ${c} / ${n} гуруҳ…`)));
+      const text = buildToc(await geminiExtract(images, (c, n, msg) => say(msg || `Gemini ишлаяпти: ${c} / ${n} гуруҳ…`)));
       area.value = text;
       area.style.display = '';
       saveBtn.style.display = '';
