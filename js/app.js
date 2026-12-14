@@ -35,6 +35,7 @@
     star: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     starOff: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     panel: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>',
+    back: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
   };
   let readerTabs = [];
 
@@ -1775,6 +1776,8 @@
         <div class="turath-feed" id="tt-feed"></div>
       </div>
       <div class="reader-bar" id="tt-bar" style="display:none">
+        <a class="rbtn" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back} <span>Китоб</span></a>
+        <span class="rb-sep"></span>
         <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
         <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
         <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
@@ -2266,6 +2269,8 @@
           </div>
         </div>
         <div class="reader-bar">
+          <a class="rbtn" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back} <span>Китоб</span></a>
+          <span class="rb-sep"></span>
           <button class="rbtn" id="btn-side" title="Таблар панел">${ICO.panel} <span>Таблар</span></button>
           ${isEpubBook(book) || isWordBook(book) ? `
           <span class="rb-sep"></span>
@@ -2488,6 +2493,7 @@
     }
     state.route = hash;
     syncNavActive();
+    document.body.classList.toggle('in-reader', hash.startsWith('#/text/') || hash.startsWith('#/read/'));
 
     if (hash === '#/' || hash === '' || hash === '#/library') await renderLibrary();
     else if (hash.startsWith('#/category/')) await renderCategory(hash.split('/')[2]);
