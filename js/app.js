@@ -6,12 +6,6 @@
 
   const ADMIN_HASH = '31f2a6b8c864f9ce0f0d787bd06e09ebb2280a2c53dc6343158c84c951ca51bb';
 
-  const STATUS = {
-    unread: 'Ўқилмаган',
-    reading: 'Ўқилаётган',
-    read: 'Ўқилган',
-  };
-
   const TEXT_QUALITY = {
     verified: '✓ Таҳқиқланган матн',
     ocr: 'OCR — сканерланган',
@@ -94,7 +88,6 @@
     route: '#/',
     filterCategory: '',
     filterAuthor: '',
-    filterStatus: '',
     sortBy: 'newest',
     view: localStorage.getItem('kitob-view') || 'list',
     libTab: ['all', 'fav', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
@@ -133,7 +126,6 @@
         if (!d.objectStoreNames.contains('books')) {
           const s = d.createObjectStore('books', { keyPath: 'id', autoIncrement: true });
           s.createIndex('categoryId', 'categoryId');
-          s.createIndex('status', 'status');
         }
         if (!d.objectStoreNames.contains('categories')) {
           d.createObjectStore('categories', { keyPath: 'id' });
@@ -309,8 +301,6 @@
 
   function statusBadge(book) {
     if (book.favorite) return `<span class="badge fav">${ICO.star}</span>`;
-    if (book.status === 'reading') return '<span class="badge reading">Ўқилаётган</span>';
-    if (book.status === 'read') return '<span class="badge read">Ўқилган</span>';
     return '';
   }
 
@@ -326,7 +316,7 @@
   }
 
   function progressHtml(book) {
-    if (!book.pages || book.status === 'unread') return '';
+    if (!book.pages || !book.currentPage) return '';
     const pct = Math.min(100, Math.round(((book.currentPage || 0) / book.pages) * 100));
     return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
   }
@@ -366,7 +356,6 @@
     let list = books;
     if (filterOpts.includeIds) list = list.filter((b) => filterOpts.includeIds.includes(b.categoryId));
     else if (filterOpts.categoryId) list = list.filter((b) => b.categoryId === filterOpts.categoryId);
-    if (filterOpts.status) list = list.filter((b) => b.status === filterOpts.status);
     if (filterOpts.favorite) list = list.filter((b) => b.favorite);
     if (filterOpts.author) list = list.filter((b) => bookPeople(b).includes(filterOpts.author));
     if (filterOpts.query) {
@@ -385,7 +374,7 @@
     return { list, catMap, cats };
   }
 
-  function filterBarHtml(cats, selectedCat, authors, noStatus) {
+  function filterBarHtml(cats, selectedCat, authors) {
     return `
       <div class="filters">
         <select id="f-cat">
@@ -396,11 +385,6 @@
           <option value="">Барча муаллифлар</option>
           ${(authors || []).map((a) => `<option value="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
         </select>
-        ${noStatus ? '' : `
-        <select id="f-status">
-          <option value="">Барча ҳолатлар</option>
-          ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${state.filterStatus === k ? 'selected' : ''}>${v}</option>`).join('')}
-        </select>`}
         <select id="f-sort">
           <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>Аввало янгилари</option>
           <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Номи бўйича</option>
@@ -483,7 +467,6 @@
   function bindFilterBar(rerender) {
     const fCat = document.getElementById('f-cat');
     const fAuthor = document.getElementById('f-author');
-    const fStatus = document.getElementById('f-status');
     const fSort = document.getElementById('f-sort');
     if (fAuthor) fAuthor.addEventListener('change', () => { state.filterAuthor = fAuthor.value; rerender(); });
     if (fCat) fCat.addEventListener('change', () => {
@@ -494,7 +477,6 @@
         rerender();
       }
     });
-    if (fStatus) fStatus.addEventListener('change', () => { state.filterStatus = fStatus.value; rerender(); });
     if (fSort) fSort.addEventListener('change', () => { state.sortBy = fSort.value; rerender(); });
   }
 
@@ -503,7 +485,7 @@
     if (!cat) { renderLibrary(); return; }
     const cats = await getCategories();
     const childIds = cats.filter((c) => c.parent === cat.id).map((c) => c.id);
-    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds], status: state.filterStatus, author: state.filterAuthor });
+    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds], author: state.filterAuthor });
     const children = cats.filter((c) => c.parent === cat.id);
     const allBooks = await dbGetAll('books');
     const childCounts = {};
@@ -528,7 +510,7 @@
   }
 
   async function renderFavorites() {
-    const { list, catMap, cats } = await renderList({ favorite: true, status: state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory });
+    const { list, catMap, cats } = await renderList({ favorite: true, author: state.filterAuthor, categoryId: state.filterCategory });
     const authors = uniqueAuthors(await dbGetAll('books'));
     $app.innerHTML = `
       <h1 class="page-title">${ICO.bookmark} Саҳифа белгиси</h1>
@@ -583,21 +565,6 @@
     bindBookRows(() => renderAuthor(name));
   }
 
-  async function renderReading() {
-    const { list, catMap, cats } = await renderList({ status: 'reading', author: state.filterAuthor, categoryId: state.filterCategory });
-    const authors = uniqueAuthors(await dbGetAll('books'));
-    $app.innerHTML = `
-      <h1 class="page-title">${ICO.bookOpen} Ўқилаётган китоблар</h1>
-      <p class="page-sub">Ўқишни давом эттириш учун китобни танланг</p>
-      ${filterBarHtml(cats, state.filterCategory, authors, true)}
-      ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState(ICO.bookOpen, 'Ҳозирча ўқилаётган китоб йўқ', 'Китоб ҳолатини «Ўқилаётган» деб белгиланг')}
-    `;
-    bindFilterBar(() => renderReading());
-    bindViewToggle(() => renderReading());
-    bindBookRows(() => renderReading());
-  }
-
   async function renderLibrary() {
     const books = await dbGetAll('books');
     const cats = await getCategories();
@@ -618,7 +585,7 @@
         ${tabs.map((t) => `<button class="lib-tab ${tab === t.id ? 'active' : ''}" data-tab="${t.id}">${esc(t.label)}${t.count != null ? ` <b>${t.count}</b>` : ''}</button>`).join('')}
       </div>`;
 
-    const emptyAction = tab === 'all' && !state.filterCategory && !state.filterAuthor && !state.filterStatus && isAdmin()
+    const emptyAction = tab === 'all' && !state.filterCategory && !state.filterAuthor && isAdmin()
       ? '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>'
       : '';
     let body = '';
@@ -662,7 +629,7 @@
           }).join('')}</div>`
         : emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
     } else {
-      const opts = { status: state.filterStatus, author: state.filterAuthor, categoryId: state.filterCategory };
+      const opts = { author: state.filterAuthor, categoryId: state.filterCategory };
       if (tab === 'fav') opts.favorite = true;
       const { list } = await renderList(opts);
       const authors = uniqueAuthors(books);
@@ -733,7 +700,6 @@
             ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
             ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
             ${book.tarjimon ? `<span class="meta-chip ${isArabic(book.tarjimon) ? 'arabic' : ''}">Таржимон: <b>${esc(book.tarjimon)}</b></span>` : ''}
-            <span class="meta-chip">Ҳолат: <b>${STATUS[book.status] || '—'}</b></span>
             ${book.textQuality ? `<span class="meta-chip">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
             <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
             ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
@@ -766,10 +732,6 @@
     document.getElementById('save-progress').addEventListener('click', async () => {
       const val = Number(document.getElementById('cur-page').value) || 0;
       book.currentPage = val;
-      if (book.pages && val >= book.pages && book.status !== 'read') {
-        book.status = 'read';
-        toast('Китоб ўқилган деб белгиланди');
-      }
       book.updatedAt = Date.now();
       await dbPut('books', book);
       toast('Жорий саҳифа сақланди');
@@ -842,7 +804,7 @@
   async function openBookForm(existing) {
     if (!requireAdmin()) return;
     const cats = await getCategories();
-    const b = existing || { status: 'unread', favorite: false };
+    const b = existing || { favorite: false };
     const modal = openModal(`
       <h3>${existing ? 'Китобни таҳрирлаш' : 'Янги китоб қўшиш'}</h3>
       <form id="book-form">
@@ -876,12 +838,6 @@
             <select name="categoryId">
               <option value="">— Танланмаган —</option>
               ${catSelectHtml(cats, b.categoryId)}
-            </select>
-          </div>
-          <div class="field">
-            <label>Ҳолат</label>
-            <select name="status">
-              ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
           </div>
           <div class="field full">
@@ -954,7 +910,6 @@
       rec.muhaqqiq = fd.get('muhaqqiq').trim();
       rec.tarjimon = fd.get('tarjimon').trim();
       rec.categoryId = fd.get('categoryId') || null;
-      rec.status = fd.get('status');
       rec.pages = Number(fd.get('pages')) || null;
       rec.currentPage = Number(fd.get('currentPage')) || 0;
       rec.description = fd.get('description').trim();
@@ -1061,7 +1016,6 @@
         if (existing) {
           rec.id = existing.id;
           rec.favorite = existing.favorite || false;
-          rec.status = existing.status || rec.status || 'unread';
           rec.currentPage = existing.currentPage || 0;
           rec.lastOpenedAt = existing.lastOpenedAt;
           if (existing.file) rec.file = existing.file;
@@ -1072,7 +1026,6 @@
           delete rec.id;
           rec.addedAt = item.addedAt || Date.now();
           rec.favorite = false;
-          rec.status = rec.status || 'unread';
         }
         await dbPut('books', rec);
       }
@@ -1134,7 +1087,6 @@
     const book = await dbGet('books', Number(id));
     if (!book) { location.hash = `#/book/${id}`; return; }
     book.lastOpenedAt = Date.now();
-    if (book.status === 'unread') book.status = 'reading';
     await dbPut('books', book);
 
     const existingTab = readerTabs.find((t) => t.id === book.id);
@@ -1229,7 +1181,6 @@
     else if (hash === '#/authors') await renderAuthors();
     else if (hash.startsWith('#/author/')) await renderAuthor(hash.slice(9));
     else if (hash === '#/favorites') await renderFavorites();
-    else if (hash === '#/reading') await renderReading();
     else if (hash === '#/settings') renderSettings();
     else if (hash.startsWith('#/book/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderBook(id); else await renderLibrary(); }
     else if (hash.startsWith('#/read/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) renderReader(id); else await renderLibrary(); }
