@@ -34,11 +34,9 @@
     share: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
     star: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
     starOff: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    panel: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>',
     home: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 21v-8h6v8"/></svg>',
     back: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>',
   };
-  let readerTabs = [];
 
   ICO.gear = '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
 
@@ -2208,54 +2206,30 @@
     book.lastOpenedAt = Date.now();
     await dbPut('books', book);
 
-    const existingTab = readerTabs.find((t) => t.id === book.id);
-    if (existingTab) existingTab.title = book.title;
-    else readerTabs.push({ id: book.id, title: book.title });
-    if (readerTabs.length > 6) readerTabs = readerTabs.slice(-6);
-
     {
       const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
       if (!url) { location.hash = `#/book/${book.id}`; return; }
-      const sideOpen = window.matchMedia('(min-width: 901px)').matches;
       $app.innerHTML = `
         <div class="reader-fabs">
           <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
           <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
         </div>
-        <div class="reader-layout">
-          <aside class="reader-side ${sideOpen ? '' : 'closed'}" id="reader-side">
-            <div class="reader-side-head">${ICO.panel} Очилган китоблар
-              <button class="icon-btn reader-side-close" id="rs-close" aria-label="Ёпиш">${ICO.close}</button>
-            </div>
-            <nav class="reader-side-nav">
-              ${readerTabs.map((t) => `
-                <a class="reader-tab ${t.id === book.id ? 'active' : ''}" href="#/read/${t.id}">
-                  <span class="rtab-title ${isArabic(t.title) ? 'arabic' : ''}">${esc(t.title)}</span>
-                  ${t.id !== book.id ? `<span class="rtab-close" data-id="${t.id}" title="Ёпиш">${ICO.close}</span>` : ''}
-                </a>`).join('')}
-            </nav>
-            <p class="reader-side-hint">Солиштириш учун бошқа китобни ҳам очинг — табларда ўтиш мумкин</p>
-          </aside>
-          <div class="reader-main">
-            ${isEpubBook(book)
-              ? emptyState(ICO.book, 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
+        <div class="reader-main">
+          ${isEpubBook(book)
+            ? emptyState(ICO.book, 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
+              `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
+            : isWordBook(book)
+              ? emptyState(ICO.book, 'Word (DOCX) файл', 'Word файллари браузерда тўғридан-тўғри очилмайди. Юклаб олиб, Word ёки мос ўқувчида очинг.',
                 `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-              : isWordBook(book)
-                ? emptyState(ICO.book, 'Word (DOCX) файл', 'Word файллари браузерда тўғридан-тўғри очилмайди. Юклаб олиб, Word ёки мос ўқувчида очинг.',
-                  `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-                : `<div class="pdf-viewer" id="pdf-viewer"><div class="turath-status" id="pdf-status">Юкланмоқда…</div></div>`}
-          </div>
+              : `<div class="pdf-viewer" id="pdf-viewer"><div class="turath-status" id="pdf-status">Юкланмоқда…</div></div>`}
         </div>
         <div class="reader-bar">
-          <button class="rbtn" id="btn-side" title="Таблар панел">${ICO.panel} <span>Таблар</span></button>
           ${isEpubBook(book) || isWordBook(book) ? `
-          <span class="rb-sep"></span>
           <button class="rbtn" id="btn-focus">${ICO.focus} <span>Диққат режими</span></button>
           <span class="rb-sep"></span>
           <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.ext} <span>Ойна</span></a>
           <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
           ` : `
-          <span class="rb-sep"></span>
           <a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.bookOpen} <span>Матн</span></a>
           <span class="rb-sep"></span>
           <span class="tt-pos" id="pdf-pos"></span>
@@ -2268,27 +2242,11 @@
         </div>
       `;
 
-      document.getElementById('btn-side').addEventListener('click', () => {
-        document.getElementById('reader-side').classList.toggle('closed');
-      });
-      document.getElementById('rs-close').addEventListener('click', () => {
-        document.getElementById('reader-side').classList.add('closed');
-      });
-
       const focusBtn = document.getElementById('btn-focus');
       if (focusBtn) focusBtn.addEventListener('click', (e) => {
         const on = document.body.classList.toggle('focus-mode');
         e.currentTarget.innerHTML = on ? `${ICO.close} <span>Режимдан чиқиш</span>` : `${ICO.focus} <span>Диққат режими</span>`;
       });
-
-      document.querySelectorAll('.rtab-close').forEach((x) => x.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const id = Number(x.dataset.id);
-        readerTabs = readerTabs.filter((t) => t.id !== id);
-        const target = readerTabs[readerTabs.length - 1];
-        location.hash = target ? `#/read/${target.id}` : `#/book/${id}`;
-      }));
 
       if (!isEpubBook(book) && !isWordBook(book)) {
         const viewerEl = document.getElementById('pdf-viewer');
