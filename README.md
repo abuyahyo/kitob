@@ -100,3 +100,10 @@ Eslatma: bu klient tomonidagi cheklov — uni texnik foydalanuvchi chetlab o'tis
 ## Ma'lumotlar xavfsizligi
 
 Kitoblar, fayllar va sozlamalar faqat qurilmaning brauzer xotirasida saqlanadi. Brauzer ma'lumotlarini tozalash ilova ma'lumotlarini o'chiradi — shuning uchun muntazam ravishda **Zaxiraga saqlash** funksiyasidan foydalaning.
+
+
+## ⚠️ Хавфсизлик бўйича муҳим огоҳлантиришлар
+
+- **GitHub токени:** шахсий GitHub токенини браузерда сақлаш хавфсиз эмас — минимал рухсатлар (Fine-grained token) билан ишлатинг ва умумий қурилмаларда сақламанг.
+- **`ADMIN_HASH`:** клиент томонидаги `ADMIN_HASH` ҳақиқий сервер авторизацияси эмас.
+- **Чекловлар:** DOCX, PDF ва OCR имкониятлари файл ҳажми ҳамда сифатга боғлиқ; GitHub API'да rate limit ва файл ҳажми чекловлари мавжуд.
