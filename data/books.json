@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T20:39:08.000Z",
+  "exportedAt": "2026-12-18T20:41:42.914Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -59,10 +59,11 @@
       "textQuality": null,
       "pages": 85,
       "addedAt": 1797626348958,
-      "updatedAt": 1797626348958,
+      "updatedAt": 1797626502914,
       "fileSize": 5038975,
       "fileUrl": "files/bsarfimlo1.pdf",
       "fileName": "Sarf va Imlo fanidan tanlangan mavzular.pdf",
+      "coverUrl": "covers/bsarfimlo1.jpg",
       "preferPdf": true
     }
   ]
