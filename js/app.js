@@ -784,52 +784,42 @@ function bookCard(book, cat) {
 
  $app.innerHTML = `
  <a href="${esc(bookBackHref(book.id))}" class="back-link">← Орқага</a>
- <div class="detail-card">
- <div>
- <div class="detail-cover">${coverHtml(book, cat)}</div>
+ <div class="detail-card detail-v2">
+   <div class="detail-cover-wrap">
+     <div class="detail-cover">${coverHtml(book, cat)}</div>
+   </div>
+   <div class="detail-info">
+     ${cat ? `<div class="detail-cat-eyebrow">${esc(cat.name)}</div>` : ''}
+     <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
+     ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : (book.tarjimon ? `<p class="detail-author ${isArabic(book.tarjimon) ? 'arabic' : ''}">${esc(book.tarjimon)}</p>` : '')}
+     <div class="detail-actions">
+       ${canReadText(book) ? `<a class="btn-read-primary" href="#/text/${book.id}">${ICO.bookOpen} <span>Ўқиш</span></a>` : (fileUrl ? `<a class="btn-read-primary" href="#/read/${book.id}">${ICO.pdf} <span>Ўқиш</span></a>` : '')}
+       ${(canReadText(book) && fileUrl) ? `<a class="btn-act" href="#/read/${book.id}" title="PDF">${ICO.pdf} <span>PDF</span></a>` : ''}
+       ${fileUrl ? `<a class="btn-act btn-act-ico" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}" title="Юклаш">${ICO.down}</a>` : ''}
+       <button class="btn-act btn-act-ico ${book.favorite ? 'on' : ''}" id="btn-fav" title="Белгилаш">${book.favorite ? ICO.bookmarkOn : ICO.bookmarkOff}</button>
+       <button class="btn-act btn-act-ico" id="btn-share" title="Улашиш">${ICO.share}</button>
+     </div>
+     ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
+     <div class="detail-meta-grid">
+       ${book.tarjimon ? `<div class="dm-item"><span>Таржимон</span><b class="${isArabic(book.tarjimon) ? 'arabic' : ''}">${esc(book.tarjimon)}</b></div>` : ''}
+       ${book.muhaqqiq ? `<div class="dm-item"><span>Муҳаққиқ</span><b class="${isArabic(book.muhaqqiq) ? 'arabic' : ''}">${esc(book.muhaqqiq)}</b></div>` : ''}
+       ${book.year ? `<div class="dm-item"><span>Йил</span><b>${esc(book.year)}</b></div>` : ''}
+       ${book.publisher ? `<div class="dm-item"><span>Нашриёт</span><b>${esc(book.publisher)}</b></div>` : ''}
+       ${book.pages ? `<div class="dm-item"><span>Саҳифа</span><b>${esc(String(book.pages))}</b></div>` : ''}
+       ${sizeLabel((book.file && book.file.size) || book.fileSize) ? `<div class="dm-item"><span>Ҳажм</span><b>${sizeLabel((book.file && book.file.size) || book.fileSize)}</b></div>` : ''}
+       <div class="dm-item"><span>Қўшилган</span><b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></div>
+       ${book.textQuality ? `<div class="dm-item"><span>Матн</span><b>${TEXT_QUALITY[book.textQuality] || '—'}</b></div>` : ''}
+     </div>
+     ${book.sources ? `<div class="sources-block"><h4>Манбалар</h4><p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p></div>` : ''}
+     ${isAdmin() ? `
+     <div class="detail-admin-row">
+       ${book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="adm-btn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>` : ''}
+       ${!book.published && book.file ? `<button class="adm-btn" id="btn-publish">${ICO.up} <span>Нашр</span></button>` : ''}
+       <button class="adm-btn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
+       <button class="adm-btn adm-del" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>
+     </div>` : ''}
+   </div>
  </div>
- <div class="detail-info">
- <h2 class="${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
- ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : '<p class="detail-author">Муаллиф кўрсатилмаган</p>'}
- <div class="meta-list">
- ${cat ? `<span class="meta-chip"><b>${esc(cat.name)}</b></span>` : ''}
- ${book.year ? `<span class="meta-chip">Йил: <b>${esc(book.year)}</b></span>` : ''}
- ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
- ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
- ${book.tarjimon ? `<span class="meta-chip ${isArabic(book.tarjimon) ? 'arabic' : ''}">Таржимон: <b>${esc(book.tarjimon)}</b></span>` : ''}
- ${book.textQuality ? `<span class="meta-chip">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
- <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
- ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
- ${(book.file || book.fileUrl) ? `<span class="meta-chip">Формат: <b>${formatLabel(book)}</b></span>` : ''}
- ${sizeLabel((book.file && book.file.size) || book.fileSize) ? `<span class="meta-chip">Ҳажм: <b>${sizeLabel((book.file && book.file.size) || book.fileSize)}</b></span>` : ''}
- </div>
- ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
- ${book.sources ? `
- <div class="sources-block">
- <h4>Манбалар</h4>
- <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
- </div>` : ''}
-
- </div>
- </div>
- <div class="detail-spacer"></div>
- <div class="reader-bar detail-bar">
- ${canReadText(book) ? `<a class="rbtn" href="#/text/${book.id}">${ICO.bookOpen} <span>Матн</span></a>
- <span class="rb-sep"></span>` : ''}
- ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.pdf} <span>Ўқиш</span></a>
- <span class="rb-sep"></span>` : ''}
- ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
- <span class="rb-sep"></span>` : ''}
- <button class="rbtn" id="btn-fav">${book.favorite ? ICO.bookmarkOn + ' <span>Белгиланган</span>' : ICO.bookmarkOff + ' <span>Белгилаш</span>'}</button>
- <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
- </div>
- ${isAdmin() ? `
- <div class="reader-bar admin-bar">
- ${book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="rbtn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>` : ''}
- ${!book.published && book.file ? `<button class="rbtn" id="btn-publish">${ICO.up} <span>Нашр</span></button>` : ''}
- <button class="rbtn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
- <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>
- </div>` : ''}
  `;
 
  document.getElementById('btn-fav').addEventListener('click', async (e) => {
@@ -1744,7 +1734,7 @@ function startUiScriptObserver() {
 function canReadText(book) {
  if (book.preferPdf) return false;
  if (isEpubBook(book)) return false;
- return Boolean(book.file || safeUrl(book.fileUrl));
+ return Boolean(book.file || safeUrl(book.fileUrl) || safeUrl(book.textUrl));
  }
 
  const pdfDocCache = new Map();
