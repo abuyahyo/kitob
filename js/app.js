@@ -438,8 +438,7 @@
  }
 
  async function renderList(filterOpts) {
- const books = await dbGetAll('books');
- const cats = await getCategories();
+ const [books, cats] = await Promise.all([dbGetAll('books'), getCategories()]);
  const catMap = new Map(cats.map((c) => [c.id, c]));
 
  let list = books;
@@ -1202,12 +1201,7 @@ function startUiScriptObserver() {
 
  function renderSettings() {
  const adminTools = isAdmin() ? `
- <div class="settings-block">
- <h3>Захирадан тиклаш</h3>
- <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
- <input type="file" id="s-import" accept=".json,application/json" style="display:none">
- <button class="btn btn-soft" id="s-import-btn">${ICO.down} Импорт қилиш</button>
- </div>
+ 
  <div class="settings-block">
  <h3>GitHub нашр</h3>
  <p>Бу токен билан формадан қўшилган ҳар бир китоб автоматик равишда репозиторийга ёзилади: файл <b>files/</b> папкасига, маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Токен олиш: GitHub → Settings → Developer settings → Fine-grained personal access tokens → «abuyahyo/kitob» репозиторийини танлаб, <b>Contents: Read and write</b> рухсатини беринг. Токен фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди.</p>
@@ -3390,54 +3384,3 @@ window.__kDeb = window.__kDeb || function(fn){
 })();
 // ===== /KITOB-V12 =====
 
-// ===== KITOB-V13: hide "Захирадан тиклаш" (import) card =====
-(function(){
-  function removeImport(){
-    try{
-      // 1) Find heading containing "Захирадан тиклаш"
-      var nodes = document.querySelectorAll('h1,h2,h3,h4,h5,.card-title,.section-title,div,span');
-      for (var i = 0; i < nodes.length; i++){
-        var el = nodes[i];
-        if (el.children.length) continue;
-        var txt = (el.textContent || '').trim();
-        if (!/Захирадан\s+тиклаш/i.test(txt)) continue;
-
-        // Climb up to the card container
-        var card = el;
-        var steps = 0;
-        while (card && steps < 6){
-          var cls = (card.className || '') + ' ' + (card.id || '');
-          if (/card|panel|box|section/i.test(cls)) break;
-          card = card.parentElement;
-          steps++;
-        }
-
-        if (card){
-          // Only hide card if it also contains "Импорт қилиш"
-          if (/Импорт\s+қилиш/i.test(card.textContent || '')){
-            card.style.display = 'none';
-            card.setAttribute('data-kitob-hidden','v13');
-          }
-        }
-      }
-
-      // 2) Also hide any standalone "Импорт қилиш" button if left behind
-      document.querySelectorAll('button,a').forEach(function(b){
-        if (/^\s*Импорт\s+қилиш\s*$/i.test(b.textContent || '')){
-          var box = b.closest('.card,.panel,.box,section') || b.parentElement;
-          if (box) box.style.display = 'none';
-          b.style.display = 'none';
-        }
-      });
-    }catch(e){}
-  }
-  function run(){ removeImport(); }
-  if (document.readyState !== 'loading'){
-    run();
-  } else {
-    document.addEventListener('DOMContentLoaded', run);
-  }
-  window.addEventListener('hashchange', function(){ setTimeout(run, 80); });
-  try{ new MutationObserver(window.__kDeb(run)).observe(document.body, {childList:true, subtree:true}); }catch(e){}
-})();
-// ===== /KITOB-V13 =====
