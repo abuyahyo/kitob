@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-14T09:36:06.720Z",
+  "exportedAt": "2026-12-18T16:16:08.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -23,6 +23,26 @@
       "fileName": "100 ta hadis .pdf",
       "coverUrl": "covers/bmxmu3z0wy3w7.jpg",
       "textUrl": "text/bmxmu3z0wy3w7.txt"
+    },
+    {
+      "pid": "barabmumtoz1",
+      "title": "Arab mumtoz grammatikasi",
+      "author": "Mirsamat Mirkamol",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "categoryId": "nahv-sarf",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": 149,
+      "addedAt": 1797610568404,
+      "updatedAt": 1797610568404,
+      "fileSize": 33854176,
+      "fileUrl": "files/barabmumtoz1.pdf",
+      "fileName": "Arab mumtoz grammatikasi.pdf",
+      "preferPdf": true
     }
   ]
 }
