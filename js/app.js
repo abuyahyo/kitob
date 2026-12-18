@@ -419,7 +419,7 @@
  <div class="book-title">${esc(book.title)}</div>
  ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
  ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : ''}
- ${progressHtml(book)}
+ 
  </div>
  </a>`;
  }

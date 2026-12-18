@@ -1662,3 +1662,5 @@ body.in-reader .pdf-viewer {
 body.in-reader .pdf-viewer > :first-child {
   margin-top: calc(env(safe-area-inset-top) + 54px) !important;
 }
+
+.progress-track{display:none!important}
