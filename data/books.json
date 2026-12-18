@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T21:18:56.000Z",
+  "exportedAt": "2026-12-18T21:59:30.549Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -116,17 +116,16 @@
       "muhaqqiq": "",
       "tarjimon": "Хасанбоев Абдумалик",
       "categoryId": "sunnat-kitoblar",
-      "description": "Саҳиҳи Бухорий ва Муслимдан танлаб олинган ҳадислар тўплами (2-китоб).",
+      "description": "",
       "sources": "",
       "textQuality": null,
       "pages": 18,
       "addedAt": 1797628558601,
-      "updatedAt": 1797628558601,
+      "updatedAt": 1797631170549,
       "fileSize": 203059,
       "fileUrl": "files/b100hadis2.pdf",
-      "textUrl": "text/b100hadis2.txt",
       "fileName": "Саҳиҳи Буҳорий ва Муслимдан 100 та ҳадис (2-китоб).pdf",
-      "preferPdf": false
+      "textUrl": "text/b100hadis2.txt"
     }
   ]
 }
