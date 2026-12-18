@@ -122,7 +122,7 @@
  }
 
  function bookPeople(b) {
- return [...new Set([(b.author || '').trim(), (b.tarjimon || '').trim()].filter(Boolean))];
+ return [...new Set([(b.author || '').trim(), (b.tarjimon || '').trim(), (b.tayyorlovchi || '').trim()].filter(Boolean))];
  }
 
  function uniqueAuthors(books) {
@@ -409,7 +409,12 @@
  return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
  }
 
- function bookByline(b){const a=(b.author||'').trim(),t=(b.tarjimon||'').trim();return [a,t&&t.toLowerCase()!==a.toLowerCase()?t:''].filter(Boolean).join(' · ');}
+ function bookByline(b){
+ const a=(b.author||'').trim();
+ const t=(b.tarjimon||'').trim();
+ const p=(b.tayyorlovchi||'').trim();
+ return [a, t && t.toLowerCase()!==a.toLowerCase()?t:'', p && ![a.toLowerCase(),t.toLowerCase()].includes(p.toLowerCase())?p:''].filter(Boolean).join(' · ');
+ }
 
 function bookCard(book, cat) {
  return `
@@ -438,8 +443,38 @@ function bookCard(book, cat) {
  </div>`;
  }
 
+ function dedupeBooks(books) {
+ const out = [];
+ const seen = new Map();
+ for (const b of books) {
+ const titleKey = normText(b.title || '');
+ const authorKey = normText(bookByline(b) || '');
+ const fileKey = normText(String(b.fileName || b.fileUrl || '').split('/').pop());
+ const key = b.pid ? ('pid:' + b.pid) : ('ta:' + titleKey + '|' + authorKey + '|' + fileKey);
+ const prev = seen.get(key);
+ if (!prev) { seen.set(key, b); out.push(b); continue; }
+ const score = (x) => (x.published ? 4 : 0) + (x.file ? 2 : 0) + (x.cover ? 1 : 0) + (x.textUrl ? 1 : 0);
+ if (score(b) > score(prev) || (score(b) === score(prev) && (b.updatedAt || 0) >= (prev.updatedAt || 0))) {
+ b.favorite = b.favorite || prev.favorite;
+ b.currentPage = b.currentPage || prev.currentPage;
+ b.lastOpenedAt = Math.max(b.lastOpenedAt || 0, prev.lastOpenedAt || 0) || b.lastOpenedAt;
+ b.addedAt = b.addedAt || prev.addedAt;
+ const i = out.indexOf(prev);
+ if (i >= 0) out[i] = b;
+ seen.set(key, b);
+ } else {
+ prev.favorite = prev.favorite || b.favorite;
+ prev.currentPage = prev.currentPage || b.currentPage;
+ prev.lastOpenedAt = Math.max(prev.lastOpenedAt || 0, b.lastOpenedAt || 0) || prev.lastOpenedAt;
+ prev.addedAt = prev.addedAt || b.addedAt;
+ }
+ }
+ return out;
+ }
+
  async function renderList(filterOpts) {
- const [books, cats] = await Promise.all([dbGetAll('books'), getCategories()]);
+ const [booksRaw, cats] = await Promise.all([dbGetAll('books'), getCategories()]);
+ const books = dedupeBooks(booksRaw);
  const catMap = new Map(cats.map((c) => [c.id, c]));
 
  let list = books;
@@ -453,6 +488,7 @@ function bookCard(book, cat) {
  matchText(b.title).includes(q) ||
  matchText(b.author).includes(q) ||
  matchText(b.tarjimon).includes(q) ||
+ matchText(b.tayyorlovchi).includes(q) ||
  matchText(b.description).includes(q));
  }
 
@@ -679,8 +715,8 @@ function bookCard(book, cat) {
  }
 
  async function renderLibrary() {
- const books = await dbGetAll('books');
- const cats = await getCategories();
+ const [booksRaw, cats] = await Promise.all([dbGetAll('books'), getCategories()]);
+ const books = dedupeBooks(booksRaw);
  const catMap = new Map(cats.map((c) => [c.id, c]));
  const emptyAction = !state.filterCategory && !state.filterAuthor && isAdmin()
  ? '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>'
@@ -743,7 +779,7 @@ function bookCard(book, cat) {
    <div class="detail-info">
      ${cat ? `<div class="detail-cat-eyebrow">${esc(cat.name)}</div>` : ''}
      <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
-     ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : (book.tarjimon ? `<p class="detail-author ${isArabic(book.tarjimon) ? 'arabic' : ''}">${esc(book.tarjimon)}</p>` : '')}
+     ${(book.author || book.tarjimon || book.tayyorlovchi) ? `<p class="detail-author ${isArabic(bookByline(book)) ? 'arabic' : ''}">${esc(bookByline(book))}</p>` : ''}
      <div class="detail-read-cta">
        ${canReadText(book) ? `<a class="cta-btn cta-primary" href="#/text/${book.id}">${ICO.bookOpen} <span>Матнни ўқиш</span></a>` : ''}
        ${fileUrl ? `<a class="cta-btn ${canReadText(book) ? 'cta-secondary' : 'cta-primary'}" href="#/read/${book.id}">${ICO.pdf} <span>PDF ўқиш</span></a>` : ''}
@@ -756,15 +792,11 @@ function bookCard(book, cat) {
      ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
      <div class="detail-meta-grid">
        ${book.tarjimon ? `<div class="dm-item"><span>Таржимон</span><b class="${isArabic(book.tarjimon) ? 'arabic' : ''}">${esc(book.tarjimon)}</b></div>` : ''}
-       ${book.muhaqqiq ? `<div class="dm-item"><span>Муҳаққиқ</span><b class="${isArabic(book.muhaqqiq) ? 'arabic' : ''}">${esc(book.muhaqqiq)}</b></div>` : ''}
-       ${book.year ? `<div class="dm-item"><span>Йил</span><b>${esc(book.year)}</b></div>` : ''}
-       ${book.publisher ? `<div class="dm-item"><span>Нашриёт</span><b>${esc(book.publisher)}</b></div>` : ''}
+       ${book.tayyorlovchi ? `<div class="dm-item"><span>Тайёрловчи</span><b class="${isArabic(book.tayyorlovchi) ? 'arabic' : ''}">${esc(book.tayyorlovchi)}</b></div>` : ''}
        ${book.pages ? `<div class="dm-item"><span>Саҳифа</span><b>${esc(String(book.pages))}</b></div>` : ''}
        ${sizeLabel((book.file && book.file.size) || book.fileSize) ? `<div class="dm-item"><span>Ҳажм</span><b>${sizeLabel((book.file && book.file.size) || book.fileSize)}</b></div>` : ''}
        <div class="dm-item"><span>Қўшилган</span><b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></div>
-       ${book.textQuality ? `<div class="dm-item"><span>Матн</span><b>${TEXT_QUALITY[book.textQuality] || '—'}</b></div>` : ''}
      </div>
-     ${book.sources ? `<div class="sources-block"><h4>Манбалар</h4><p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p></div>` : ''}
      ${isAdmin() ? `
      <div class="detail-admin-row">
        ${book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="adm-btn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>` : ''}
@@ -892,21 +924,14 @@ function bookCard(book, cat) {
  <label>Муаллиф</label>
  <input name="author" value="${esc(b.author || '')}">
  </div>
- <div class="field">
- <label>Нашр йили</label>
- <input name="year" value="${esc(b.year || '')}">
- </div>
- <div class="field">
- <label>Нашриёт</label>
- <input name="publisher" value="${esc(b.publisher || '')}">
- </div>
- <div class="field">
- <label>Муҳаққиқ / тартиблаган</label>
- <input name="muhaqqiq" value="${esc(b.muhaqqiq || '')}">
- </div>
+
  <div class="field">
  <label>Таржимон</label>
  <input name="tarjimon" value="${esc(b.tarjimon || '')}">
+ </div>
+ <div class="field">
+ <label>Тайёрловчи</label>
+ <input name="tayyorlovchi" value="${esc(b.tayyorlovchi || '')}">
  </div>
  <div class="field">
  <label>Туркум</label>
@@ -915,13 +940,7 @@ function bookCard(book, cat) {
  ${catSelectHtml(cats, b.categoryId)}
  </select>
  </div>
- <div class="field full">
- <label>Матн сифати</label>
- <select name="textQuality">
- <option value="" ${!b.textQuality ? 'selected' : ''}>— Кўрсатилмаган —</option>
- ${Object.entries(TEXT_QUALITY).map(([k, v]) => `<option value="${k}" ${b.textQuality === k ? 'selected' : ''}>${v}</option>`).join('')}
- </select>
- </div>
+
  <div class="field">
  <label>Умумий саҳифалар сони</label>
  <input name="pages" type="number" min="0" value="${b.pages || ''}">
@@ -929,10 +948,6 @@ function bookCard(book, cat) {
  <div class="field full">
  <label>Тавсиф / изоҳ</label>
  <textarea name="description">${esc(b.description || '')}</textarea>
- </div>
- <div class="field full">
- <label>Манбалар (хатмда ўтган нашрлар, асосланган манбалар)</label>
- <textarea name="sources" style="min-height:60px">${esc(b.sources || '')}</textarea>
  </div>
  <div class="field">
  <label>Муқова расми</label>
@@ -942,10 +957,7 @@ function bookCard(book, cat) {
  <label>Китоб файли (PDF / EPUB / DOCX)</label>
  <input name="file" type="file" accept=".pdf,.epub,.docx,.doc,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
  </div>
- <div class="field full">
- <label>Файл ҳаволаси (URL) — нашр этилган каталог учун</label>
- <input name="fileUrl" value="${esc(b.fileUrl || '')}" placeholder="Масалан: files/kitob.pdf ёки https://…">
- </div>
+
  <div class="field full">
  <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
  <input name="preferPdf" type="checkbox" ${b.preferPdf ? 'checked' : ''} style="width:auto;margin:0">
@@ -1007,16 +1019,15 @@ async function extractPdfFirstPageCover(pdfFile) {
  const rec = { ...b };
  rec.title = fd.get('title').trim();
  rec.author = fd.get('author').trim();
- rec.year = fd.get('year').trim();
- rec.publisher = fd.get('publisher').trim();
- rec.muhaqqiq = fd.get('muhaqqiq').trim();
+ rec.muhaqqiq = (fd.get('muhaqqiq') || '').trim();
  rec.tarjimon = fd.get('tarjimon').trim();
+ rec.tayyorlovchi = (fd.get('tayyorlovchi') || '').trim();
  rec.categoryId = fd.get('categoryId') || null;
  rec.pages = Number(fd.get('pages')) || null;
- rec.description = fd.get('description').trim();
- rec.sources = fd.get('sources').trim();
- rec.textQuality = fd.get('textQuality') || null;
- rec.fileUrl = fd.get('fileUrl').trim();
+ rec.description = (fd.get('description') || '').trim();
+ rec.sources = (fd.get('sources') || '').trim();
+ rec.textQuality = fd.get('textQuality') || (existing && b.textQuality) || null;
+ rec.fileUrl = (fd.get('fileUrl') || b.fileUrl || '').trim();
  rec.preferPdf = fd.get('preferPdf') === 'on';
  rec.updatedAt = Date.now();
  if (!existing && !rec.pid) rec.pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -1320,6 +1331,34 @@ function startUiScriptObserver() {
  for (const p of published) {
  if (!keep.has(p.pid)) await dbDelete('books', p.id);
  }
+
+ // Cleanup accidental local duplicates (same book saved twice before publish/pid).
+ const after = await dbGetAll('books');
+ const groups = new Map();
+ for (const b of after) {
+ const titleKey = normText(b.title || '');
+ const authorKey = normText(bookByline(b) || '');
+ const fileKey = normText(String(b.fileName || b.fileUrl || '').split('/').pop());
+ const key = b.pid ? ('pid:' + b.pid) : ('ta:' + titleKey + '|' + authorKey + '|' + fileKey);
+ if (!groups.has(key)) groups.set(key, []);
+ groups.get(key).push(b);
+ }
+ for (const arr of groups.values()) {
+ if (arr.length < 2) continue;
+ const score = (x) => (x.published ? 4 : 0) + (x.file ? 2 : 0) + (x.cover ? 1 : 0) + (x.textUrl ? 1 : 0);
+ arr.sort((a, b) => (score(b) - score(a)) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
+ const keepBook = arr[0];
+ let changed = false;
+ for (const d of arr.slice(1)) {
+ keepBook.favorite = keepBook.favorite || d.favorite;
+ keepBook.currentPage = keepBook.currentPage || d.currentPage;
+ keepBook.lastOpenedAt = Math.max(keepBook.lastOpenedAt || 0, d.lastOpenedAt || 0) || keepBook.lastOpenedAt;
+ keepBook.addedAt = keepBook.addedAt || d.addedAt;
+ changed = true;
+ await dbDelete('books', d.id);
+ }
+ if (changed) await dbPut('books', keepBook);
+ }
  } catch {}
  }
 
@@ -1429,6 +1468,7 @@ function startUiScriptObserver() {
  publisher: book.publisher || '',
  muhaqqiq: book.muhaqqiq || '',
  tarjimon: book.tarjimon || '',
+ tayyorlovchi: book.tayyorlovchi || '',
  categoryId: book.categoryId || null,
  description: book.description || '',
  sources: book.sources || '',
@@ -2309,7 +2349,8 @@ function canReadText(book) {
  }
  const pagesCount = doc.numPages;
  const script = await detectBookScript(doc, book.id);
- const dirVal = (script === 'ara' || script === 'ara+uzb') ? 'rtl' : 'ltr';
+ // Mixed pages (Uzbek + Arabic quotes) use LTR base; Arabic runs render via Unicode bidi.
+ const dirVal = (script === 'ara') ? 'rtl' : 'ltr';
  feedEl.setAttribute('dir', dirVal);
  const ocrLang = ocrLangForScript(script);
 
@@ -2844,7 +2885,8 @@ function canReadText(book) {
  .filter((b) =>
  matchText(b.title).includes(nq) ||
  matchText(b.author).includes(nq) ||
- matchText(b.tarjimon).includes(nq))
+ matchText(b.tarjimon).includes(nq) ||
+ matchText(b.tayyorlovchi).includes(nq))
  .sort((a, b) => b.addedAt - a.addedAt)
  .slice(0, 6);
  const authorHits = [...new Set(books
@@ -2856,7 +2898,7 @@ function canReadText(book) {
  parts.push(matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join(''));
  }
  if (authorHits.length) {
- parts.push(authorHits.map((a) => `<a class="qs-cmd" href="#/author/${encodeURIComponent(a)}"><span class="qs-title ${isArabic(a) ? 'arabic' : ''}">${esc(a)}</span><span class="qs-meta">муаллиф</span></a>`).join(''));
+ parts.push(authorHits.map((a) => `<a class="qs-cmd" href="#/author/${encodeURIComponent(a)}"><span class="qs-title ${isArabic(a) ? 'arabic' : ''}">${esc(a)}</span><span class="qs-meta">муаллиф/таржимон</span></a>`).join(''));
  }
  if (hits.length) {
  parts.push(hits.map((b) => `
