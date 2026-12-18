@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T23:29:18.205Z",
+  "exportedAt": "2026-12-18T23:31:55.786Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -208,6 +208,27 @@
       "fileUrl": "files/bmxtmdzzez9fh.pdf",
       "fileName": "Ashuro roʻzasining diniy hukmlari.pdf",
       "coverUrl": "covers/bmxtmdzzez9fh.jpg"
+    },
+    {
+      "pid": "bmxtmhbl398b0",
+      "title": "مكارم لأخلاق",
+      "author": "Muhammad Solih Usaymin",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abu Hojar Abdurahmon",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797636706483,
+      "updatedAt": 1797636715786,
+      "fileSize": 402956,
+      "fileUrl": "files/bmxtmhbl398b0.pdf",
+      "fileName": "makaarim-akhlaq.pdf",
+      "coverUrl": "covers/bmxtmhbl398b0.jpg",
+      "preferPdf": true
     }
   ]
 }
