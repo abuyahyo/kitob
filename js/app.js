@@ -1593,15 +1593,19 @@ function canReadText(book) {
  const bookScriptCache = new Map();
  const bookFullTextCache = new Map();
 
- async function getPdfDoc(book) {
+ async function getPdfDoc(book, onProgress) {
  if (pdfDocCache.has(book.id)) return pdfDocCache.get(book.id);
  const lib = window.pdfjsLib;
  if (!lib) throw new Error('pdf.js юкланмади — саҳифани янгилаб қайтадан киринг');
  const src = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
  if (!src) throw new Error('Китоб файли топилмади');
+ const task = lib.getDocument({ url: src });
+ if (onProgress) {
+ task.onProgress = (p) => onProgress(p.loaded || 0, p.total || book.fileSize || 0);
+ }
  const doc = await Promise.race([
- lib.getDocument({ url: src }).promise,
- new Promise((_, rej) => setTimeout(() => rej(new Error('PDF юклаш кутилмади (тайм-аут) — саҳифани тўлиқ ёпиб, қайта киринг')), 45000)),
+ task.promise,
+ new Promise((_, rej) => setTimeout(() => rej(new Error('PDF юклаш кутилмади (тайм-аут) — саҳифани тўлиқ ёпиб, қайта киринг')), 120000)),
  ]);
  pdfDocCache.set(book.id, doc);
  return doc;
@@ -2468,7 +2472,15 @@ function canReadText(book) {
  feedObserver.observe(sentinel);
 
  try {
- pdfDoc = await getPdfDoc(book);
+ pdfDoc = await getPdfDoc(book, (loaded, total) => {
+ const mb = (n) => (n / 1048576).toFixed(1);
+ if (total > 0) {
+ const pct = Math.min(100, Math.round((loaded / total) * 100));
+ statusEl.innerHTML = `<div class="pdf-prog-wrap"><div class="pdf-prog-label">Юкланмоқда… ${pct}%</div><div class="pdf-prog-bar"><div class="pdf-prog-fill" style="width:${pct}%"></div></div><div class="pdf-prog-sub">${mb(loaded)} / ${mb(total)} MB</div></div>`;
+ } else {
+ statusEl.innerHTML = `<div class="pdf-prog-wrap"><div class="pdf-prog-label">Юкланмоқда…</div><div class="pdf-prog-bar"><div class="pdf-prog-fill indet"></div></div><div class="pdf-prog-sub">${mb(loaded)} MB</div></div>`;
+ }
+ });
  pdfCount = pdfDoc.numPages;
  const first = await pdfDoc.getPage(1);
  const vp1 = first.getViewport({ scale: 1 });
