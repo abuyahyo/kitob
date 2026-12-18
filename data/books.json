@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T23:25:02.002Z",
+  "exportedAt": "2026-12-18T23:26:28.126Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -167,6 +167,27 @@
       "fileUrl": "files/bmxtm8dhgh3zj.pdf",
       "fileName": "Luqmon_Hakim_qissasidan_foydalar.pdf",
       "coverUrl": "covers/bmxtm8dhgh3zj.jpg"
+    },
+    {
+      "pid": "bmxtma7gzmfoz",
+      "title": "Ҳадис китоблар ўқишдан олинадиган 50 ТА фоида ва Ҳадис мажлислари одоблари",
+      "author": "Ваҳид Ибн Абдуссалом Балий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "categoryId": "hadis-ulum",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797636374454,
+      "updatedAt": 1797636388126,
+      "fileSize": 381414,
+      "fileUrl": "files/bmxtma7gzmfoz.pdf",
+      "fileName": "Hadis oqishdan 50 foyda.pdf",
+      "coverUrl": "covers/bmxtma7gzmfoz.jpg",
+      "preferPdf": true
     }
   ]
 }
