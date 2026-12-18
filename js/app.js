@@ -1583,6 +1583,7 @@
 }
 
 function canReadText(book) {
+ if (book.preferPdf) return false;
  if (isEpubBook(book)) return false;
  return Boolean(book.file || safeUrl(book.fileUrl));
  }
@@ -2371,8 +2372,8 @@ function canReadText(book) {
  <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.ext} <span>Ойна</span></a>
  <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
  ` : `
- <a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.bookOpen} <span>Матн</span></a>
- <span class="rb-sep"></span>
+ ${book.preferPdf ? '' : `<a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.bookOpen} <span>Матн</span></a>
+ <span class="rb-sep"></span>`}
  <span class="tt-pos" id="pdf-pos"></span>
  <span class="rb-sep"></span>
  <button class="rbtn tt-fbtn" id="pdf-zoom" title="Зум ўлчами">Aa</button>
