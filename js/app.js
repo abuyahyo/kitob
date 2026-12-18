@@ -1760,12 +1760,12 @@
  <div class="turath-feed" id="tt-feed"></div>
  </div>
  <div class="reader-bar" id="tt-bar" style="display:none">
- <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
- <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
+ ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button><span class="rb-sep"></span>`}
  <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
  <span class="rb-sep" id="tt-search-sep"></span>
  <button class="rbtn tt-fbtn" id="tt-fsize" title="Шрифт ўлчами">Aa</button>
- ${isWordBook(book) ? '' : `<span class="rb-sep"></span><button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button>`}
+ <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
+ <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
  <span class="rb-sep" id="tt-toc-sep" style="display:none"></span>
  <button class="rbtn" id="tt-toc-btn" style="display:none" title="Мундарижа">${ICO.list} <span>Мундарижа</span></button>
  <span class="tt-pos" id="tt-pos"></span>
