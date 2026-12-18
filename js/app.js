@@ -412,7 +412,7 @@
 
  function bookCard(book, cat) {
  return `
- <a class="book-card" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
+ <a class="book-card" href="${bookDefaultHref(book)}">
  ${statusBadge(book)}
  <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
@@ -519,7 +519,7 @@
  : safeUrl(book.fileUrl);
  return `
  <div class="book-row">
- <a class="row-main" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
+ <a class="row-main" href="${bookDefaultHref(book)}">
  <span class="row-format">${formatLabel(book)}</span>
  ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
  ${book.file ? '<span class="row-off">офлайн</span>' : ''}
@@ -1003,6 +1003,12 @@
  <label>Файл ҳаволаси (URL) — нашр этилган каталог учун</label>
  <input name="fileUrl" value="${esc(b.fileUrl || '')}" placeholder="Масалан: files/kitob.pdf ёки https://…">
  </div>
+ <div class="field full">
+ <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+ <input name="preferPdf" type="checkbox" ${b.preferPdf ? 'checked' : ''} style="width:auto;margin:0">
+ Стандарт PDF ҳолида очиш (жадвал ва схемали китоблар учун)
+ </label>
+ </div>
  </div>
  <div class="modal-actions">
  <button type="button" class="btn btn-outline" id="bf-cancel">Бекор қилиш</button>
@@ -1043,6 +1049,7 @@
  rec.sources = fd.get('sources').trim();
  rec.textQuality = fd.get('textQuality') || null;
  rec.fileUrl = fd.get('fileUrl').trim();
+ rec.preferPdf = fd.get('preferPdf') === 'on';
  rec.updatedAt = Date.now();
  if (!existing && !rec.pid) rec.pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -1332,6 +1339,7 @@
  };
  if (coverUrl) entry.coverUrl = coverUrl;
  if (book.textUrl) entry.textUrl = book.textUrl;
+ if (book.preferPdf) entry.preferPdf = true;
  const idx = data.books.findIndex((x) => x && x.pid === pid);
  if (idx >= 0) data.books[idx] = entry;
  else data.books.push(entry);
@@ -1569,7 +1577,12 @@
  }
  }
 
- function canReadText(book) {
+ function bookDefaultHref(book) {
+ if (book.preferPdf && (book.file || safeUrl(book.fileUrl))) return "#/read/" + book.id;
+ return canReadText(book) ? "#/text/" + book.id : "#/book/" + book.id;
+}
+
+function canReadText(book) {
  if (isEpubBook(book)) return false;
  return Boolean(book.file || safeUrl(book.fileUrl));
  }
@@ -2675,7 +2688,7 @@
  }
  if (hits.length) {
  parts.push(hits.map((b) => `
- <a class="qs-item" href="${canReadText(b) ? '#/text/' + b.id : '#/book/' + b.id}">
+ <a class="qs-item" href="${bookDefaultHref(b)}">
  <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
  <span class="qs-meta">${esc(b.author || '')}</span>
  </a>`).join(''));
