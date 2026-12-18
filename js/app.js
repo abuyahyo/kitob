@@ -625,14 +625,15 @@ function bookCard(book, cat) {
  <h1 class="page-title">Муаллифлар</h1>
  <p class="page-sub">${authors.length} та муаллиф — китоблар сони бўйича</p>
  ${authors.length
- ? `<div class="sec-grid">${authors.map(([name, count]) => `
- <a class="sec-card" href="#/author/${encodeURIComponent(name)}">
- <span class="sec-num">${count}</span>
- <span class="sec-info">
- <span class="sec-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span><br>
- <span class="sec-count">${count} китоб</span>
- </span>
- </a>`).join('')}</div>`
+ ? `<div class="author-list">${authors.map(([name, count]) => {
+   const ch = (name || '?').trim().charAt(0).toUpperCase();
+   return `<a class="author-row" href="#/author/${encodeURIComponent(name)}">
+     <span class="ar-avatar" data-no-translit>${esc(ch)}</span>
+     <span class="ar-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span>
+     <span class="ar-count">${count} китоб</span>
+     <span class="ar-chev" aria-hidden="true">›</span>
+   </a>`;
+ }).join('')}</div>`
  : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади')}
  `;
  }
