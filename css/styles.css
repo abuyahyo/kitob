@@ -1640,3 +1640,25 @@ body.in-reader .pdf-viewer > :first-child {
   color: var(--primary);
   margin-left: 4px;
 }
+
+/* pdf-fullscreen-v104 */
+body.in-reader .container {
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+body.in-reader .reader-main {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+body.in-reader .pdf-viewer {
+  max-width: 100% !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  padding: 0 4px calc(env(safe-area-inset-bottom) + 76px) !important;
+  box-sizing: border-box !important;
+}
+body.in-reader .pdf-viewer > :first-child {
+  margin-top: calc(env(safe-area-inset-top) + 54px) !important;
+}
