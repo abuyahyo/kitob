@@ -527,9 +527,6 @@ function bookCard(book, cat) {
  <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
  ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size hide-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
  </a>
- ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
- <a class="row-dl" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>
- <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Белги">${book.favorite ? ICO.bookmarkOn : ICO.bookmarkOff}</button>
  </div>`;
  }
 
