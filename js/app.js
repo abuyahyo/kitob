@@ -383,7 +383,7 @@
  return '';
  }
 
- function coverHtml(book, cls) {
+ function coverHtml(book, cat) {
  if (book.cover) {
  return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(book.title)}">`;
  }
@@ -391,7 +391,15 @@
  if (coverUrl) {
  return `<img src="${esc(coverUrl)}" alt="${esc(book.title)}" loading="lazy">`;
  }
- return `<div class="no-cover">${esc(book.title)}</div>`;
+ const catName = cat && cat.name ? cat.name : '';
+ return `
+ <div class="no-cover typo-cover">
+ <div class="tc-frame">
+ ${catName ? `<span class="tc-cat">${esc(catName)}</span>` : '<span class="tc-orn">✦</span>'}
+ <div class="tc-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</div>
+ ${book.author ? `<div class="tc-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</div>` : ''}
+ </div>
+ </div>`;
  }
 
  function progressHtml(book) {
@@ -404,7 +412,7 @@
  return `
  <a class="book-card" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
  ${statusBadge(book)}
- <div class="book-cover">${coverHtml(book)}</div>
+ <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
  <div class="book-title">${esc(book.title)}</div>
  ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
@@ -696,8 +704,7 @@
  const parents = cats
  .filter((c) => !c.parent)
  .sort((a, b) => (catCounts[b.id] || 0) - (catCounts[a.id] || 0));
- body = parents.length
- ? `<div class="sec-grid">${parents.map((c) => {
+ const renderCatCard = (c) => {
  const kids = cats.filter((k) => k.parent === c.id);
  return `
  <a class="sec-card" href="#/category/${c.id}">
@@ -708,8 +715,20 @@
  ${kids.length ? `<span class="sec-chips">${kids.slice(0, 4).map((k) => `<span class="sec-chip">${esc(k.name)} <b>${catCounts[k.id] || 0}</b></span>`).join('')}${kids.length > 4 ? `<span class="sec-chip">+${kids.length - 4}</span>` : ''}</span>` : ''}
  </span>
  </a>`;
- }).join('')}</div>`
- : emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
+ };
+ if (!parents.length) {
+ body = emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
+ } else {
+ const nonEmpty = parents.filter((c) => (catCounts[c.id] || 0) > 0);
+ const emptyParents = parents.filter((c) => (catCounts[c.id] || 0) === 0);
+ body = nonEmpty.length && emptyParents.length
+ ? `<div class="sec-grid">${nonEmpty.map(renderCatCard).join('')}</div>
+ <details class="empty-cats-wrap">
+ <summary class="empty-cats-toggle">Бошқа туркумлар (${emptyParents.length})</summary>
+ <div class="sec-grid">${emptyParents.map(renderCatCard).join('')}</div>
+ </details>`
+ : `<div class="sec-grid">${parents.map(renderCatCard).join('')}</div>`;
+ }
  } else {
  const opts = { author: state.filterAuthor, categoryId: state.filterCategory };
  if (tab === 'fav') opts.favorite = true;
@@ -766,7 +785,7 @@
  <a href="${esc(bookBackHref(book.id))}" class="back-link">← Орқага</a>
  <div class="detail-card">
  <div>
- <div class="detail-cover">${coverHtml(book)}</div>
+ <div class="detail-cover">${coverHtml(book, cat)}</div>
  </div>
  <div class="detail-info">
  <h2 class="${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
