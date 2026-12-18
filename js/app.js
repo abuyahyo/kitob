@@ -2939,7 +2939,7 @@
     try{
       document.querySelectorAll('a,button,span,div').forEach(function(el){
         if(el.children.length) return;
-        if((el.textContent||'').trim()==='Саҳифа белгилари') el.textContent='Белгилар';
+        if((el.textContent||'').trim()==='Белгилар') el.textContent='Белгилар';
       });
     }catch(e){}
   }
@@ -2965,3 +2965,58 @@
   run();
 })();
 // ===== /KITOB-V8 =====
+
+// ===== KITOB-V9 =====
+(function(){
+  function walkText(fn){
+    try{
+      var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);
+      var n, arr=[]; while(n=w.nextNode()) arr.push(n);
+      arr.forEach(fn);
+    }catch(e){}
+  }
+  function fixTexts(){
+    walkText(function(n){
+      if(!n.nodeValue) return;
+      var v=n.nodeValue;
+      if(/Саҳифа\s+белгилари/i.test(v)) v=v.replace(/Саҳифа\s+белгилари/gi,'Белгилар');
+      if(/Саҳифа\s+белгиси/i.test(v))  v=v.replace(/Саҳифа\s+белгиси/gi,'Белги');
+      if(v!==n.nodeValue) n.nodeValue=v;
+    });
+  }
+  function hideSizeChips(){
+    walkText(function(n){
+      if(!n.nodeValue) return;
+      if(!/Ҳажм/i.test(n.nodeValue)) return;
+      var el=n.parentElement; if(!el) return;
+      var cur=el, hidden=false;
+      for(var i=0;i<4 && cur;i++){
+        if(cur.matches && cur.matches('[class*="chip"],[class*="badge"],[class*="tag"],[class*="pill"],[class*="meta"]')){
+          cur.style.display='none'; hidden=true; break;
+        }
+        cur=cur.parentElement;
+      }
+      if(!hidden){
+        var p=el.parentElement;
+        if(p && (p.textContent||'').trim().length<40) p.style.display='none';
+        else el.style.display='none';
+      }
+    });
+  }
+  function fixFavEmpty(){
+    try{
+      if(location.hash!=='#/favorites') return;
+      var appEl=document.getElementById('app')||document.body;
+      if(!appEl.querySelector('.empty-state')) return;
+      var f=appEl.querySelector('.filters');
+      if(f) f.style.display='none';
+      appEl.querySelectorAll('.view-toggle,.view-switch').forEach(function(v){v.style.display='none';});
+    }catch(e){}
+  }
+  function run(){ fixTexts(); hideSizeChips(); fixFavEmpty(); }
+  document.addEventListener('DOMContentLoaded', run);
+  window.addEventListener('hashchange', function(){ setTimeout(run,80); });
+  try{ new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  run();
+})();
+// ===== /KITOB-V9 =====

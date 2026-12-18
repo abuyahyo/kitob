@@ -1435,3 +1435,20 @@ html, body { overflow-x: hidden; }
 .turath-page, .text-page, .text-view, .reader-text, #app{
   padding-bottom:130px!important;
 }
+
+
+/* ===== KITOB-V9 ===== */
+.theme-opts .theme-opt::before{
+  width:14px!important;height:14px!important;
+  border:1px solid var(--border)!important;
+}
+.theme-opts .theme-opt[data-theme="light"]::before{background:#f7f7f5!important}
+.theme-opts .theme-opt[data-theme="sepia"]::before{background:#f6f1e5!important}
+.theme-opts .theme-opt[data-theme="dark"]::before{background:#101112!important}
+
+.pdf-wrap,.pdf-viewer,#pdf-container,.reader,.reader-content,.pdf-canvas-wrap{
+  padding-bottom:130px!important;
+}
+.turath-page,.text-page,.text-view,.reader-text{
+  padding-bottom:150px!important;
+}
