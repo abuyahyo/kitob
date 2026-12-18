@@ -792,12 +792,14 @@ function bookCard(book, cat) {
      ${cat ? `<div class="detail-cat-eyebrow">${esc(cat.name)}</div>` : ''}
      <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
      ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : (book.tarjimon ? `<p class="detail-author ${isArabic(book.tarjimon) ? 'arabic' : ''}">${esc(book.tarjimon)}</p>` : '')}
-     <div class="detail-actions">
-       ${canReadText(book) ? `<a class="btn-read-primary" href="#/text/${book.id}">${ICO.bookOpen} <span>Ўқиш</span></a>` : (fileUrl ? `<a class="btn-read-primary" href="#/read/${book.id}">${ICO.pdf} <span>Ўқиш</span></a>` : '')}
-       ${(canReadText(book) && fileUrl) ? `<a class="btn-act" href="#/read/${book.id}" title="PDF">${ICO.pdf} <span>PDF</span></a>` : ''}
-       ${fileUrl ? `<a class="btn-act btn-act-ico" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}" title="Юклаш">${ICO.down}</a>` : ''}
-       <button class="btn-act btn-act-ico ${book.favorite ? 'on' : ''}" id="btn-fav" title="Белгилаш">${book.favorite ? ICO.bookmarkOn : ICO.bookmarkOff}</button>
-       <button class="btn-act btn-act-ico" id="btn-share" title="Улашиш">${ICO.share}</button>
+     <div class="detail-read-cta">
+       ${canReadText(book) ? `<a class="cta-btn cta-primary" href="#/text/${book.id}">${ICO.bookOpen} <span>Матнни ўқиш</span></a>` : ''}
+       ${fileUrl ? `<a class="cta-btn ${canReadText(book) ? 'cta-secondary' : 'cta-primary'}" href="#/read/${book.id}">${ICO.pdf} <span>PDF ўқиш</span></a>` : ''}
+     </div>
+     <div class="detail-util-row">
+       ${fileUrl ? `<a class="util-btn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>` : ''}
+       <button class="util-btn ${book.favorite ? 'on' : ''}" id="btn-fav">${book.favorite ? ICO.bookmarkOn : ICO.bookmarkOff} <span>${book.favorite ? 'Белгиланган' : 'Белгилаш'}</span></button>
+       <button class="util-btn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
      </div>
      ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
      <div class="detail-meta-grid">
@@ -1726,10 +1728,7 @@ function startUiScriptObserver() {
  }
  }
 
- function bookDefaultHref(book) {
- if (book.preferPdf && (book.file || safeUrl(book.fileUrl))) return "#/read/" + book.id;
- return canReadText(book) ? "#/text/" + book.id : "#/book/" + book.id;
-}
+ function bookDefaultHref(book) { return "#/book/" + book.id; }
 
 function canReadText(book) {
  if (book.preferPdf) return false;
