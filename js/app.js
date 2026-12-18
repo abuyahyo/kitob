@@ -2003,7 +2003,7 @@ function canReadText(book) {
  const pageKey = `kitob-textpage:${book.id}`;
  $app.innerHTML = `
  <div class="reader-fabs">
- <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
+ <a class="r-fab" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>
  <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
  </div>
  <div class="tt-search" id="tt-search-panel" style="display:none">
@@ -2547,7 +2547,7 @@ function canReadText(book) {
  if (!url) { location.hash = `#/book/${book.id}`; return; }
  $app.innerHTML = `
  <div class="reader-fabs">
- <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
+ <a class="r-fab" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>
  <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
  </div>
  <div class="reader-main">
