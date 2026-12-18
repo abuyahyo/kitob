@@ -404,7 +404,7 @@
  </div>`;
  }
 
- function progressHtml(book) {
+ function progressHtml(book) { return "";
  if (!book.pages || !book.currentPage) return '';
  const pct = Math.min(100, Math.round(((book.currentPage || 0) / book.pages) * 100));
  return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
