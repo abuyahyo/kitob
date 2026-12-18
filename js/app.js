@@ -32,6 +32,8 @@
  focus: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
  theme: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>',
  bookmark: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
+ bookmarkOn: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
+ bookmarkOff: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
  pen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
  bookOpen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>',
  pdf: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><text x="12" y="17.5" font-size="6.5" font-weight="bold" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif">PDF</text></svg>',
@@ -379,7 +381,7 @@
  }
 
  function statusBadge(book) {
- if (book.favorite) return `<span class="badge fav">${ICO.star}</span>`;
+ if (book.favorite) return `<span class="badge fav">${ICO.bookmarkOn}</span>`;
  return '';
  }
 
@@ -528,7 +530,7 @@
  </a>
  ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
  ${canReadText(book) ? `<a class="row-dl" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>` : ''}
- <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? ICO.star : ICO.starOff}</button>
+ <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Белги">${book.favorite ? ICO.bookmarkOn : ICO.bookmarkOff}</button>
  </div>`;
  }
 
@@ -539,7 +541,7 @@
  book.favorite = !book.favorite;
  book.updatedAt = Date.now();
  await dbPut('books', book);
- toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
+ toast(book.favorite ? 'Белгига қўшилди' : 'Белгидан олиб ташланди');
  rerender();
  }));
  }
@@ -605,7 +607,7 @@
  <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
  ${filterBarHtml(cats, state.filterCategory, authors)}
  ${list.length ? booksAreaHtml(list, catMap)
- : emptyState(ICO.bookmark, 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасидаги юлдузча тугмаси билан китобни белгилаб қўйинг')}
+ : emptyState(ICO.bookmark, 'Ҳозирча белги йўқ', 'Китоб саҳифасидаги белги тугмаси билан китобни белгилаб қўйинг')}
  `;
  bindFilterBar(() => renderFavorites());
  bindViewToggle(() => renderFavorites());
@@ -664,7 +666,7 @@
  const tab = state.libTab;
  const tabs = [
  { id: 'all', label: 'Барчаси', count: counts.all },
- { id: 'fav', label: 'Сараланганлар', count: counts.fav },
+ { id: 'fav', label: 'Белгилар', count: counts.fav },
  { id: 'authors', label: 'Муаллифлар' },
  { id: 'cats', label: 'Туркумлар' },
  ];
@@ -819,7 +821,7 @@
  <span class="rb-sep"></span>` : ''}
  ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
  <span class="rb-sep"></span>` : ''}
- <button class="rbtn" id="btn-fav">${book.favorite ? ICO.star + ' <span>Белгиланган</span>' : ICO.starOff + ' <span>Белгилаш</span>'}</button>
+ <button class="rbtn" id="btn-fav">${book.favorite ? ICO.bookmarkOn + ' <span>Белгиланган</span>' : ICO.bookmarkOff + ' <span>Белгилаш</span>'}</button>
  <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
  </div>
  ${isAdmin() ? `
@@ -836,9 +838,9 @@
  book.updatedAt = Date.now();
  await dbPut('books', book);
  e.currentTarget.innerHTML = book.favorite
- ? `${ICO.star} <span>Белгиланган</span>`
- : `${ICO.starOff} <span>Белгилаш</span>`;
- toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
+ ? `${ICO.bookmarkOn} <span>Белгиланган</span>`
+ : `${ICO.bookmarkOff} <span>Белгилаш</span>`;
+ toast(book.favorite ? 'Белгига қўшилди' : 'Белгидан олиб ташланди');
  });
 
  document.getElementById('btn-share').addEventListener('click', async () => {
@@ -1109,11 +1111,11 @@
  const themeBtn = (val, label) => `<button class="btn ${curTheme === val ? 'btn-primary' : 'btn-outline'} theme-opt" data-theme="${val}">${label}</button>`;
  $app.innerHTML = `
  <h1 class="page-title">${ICO.gear} Созламалар</h1>
- <p class="page-sub">Очиқ кутубхона созламалари</p>
+ <p class="page-sub">Кутубхона созламалари</p>
  <div class="settings-block">
  <h3>Мавзу</h3>
  <p>Илова кўринишини танланг — танлов қурилмада сақланади.</p>
- <div class="theme-opts">${themeBtn('light', 'Ёруғ мавзу')}${themeBtn('sepia', 'Сепия мавзу')}${themeBtn('dark', 'Тунги мавзу')}</div>
+ <div class="theme-opts">${themeBtn('light', 'Ёруғ')}${themeBtn('sepia', 'Сепия')}${themeBtn('dark', 'Тунги')}</div>
  </div>
  ${adminBlock}
  ${adminTools}
@@ -1128,7 +1130,7 @@
  x.classList.toggle('btn-primary', x === b);
  x.classList.toggle('btn-outline', x !== b);
  });
- const labels = { light: 'Ёруғ мавзу', sepia: 'Сепия мавзу', dark: 'Тунги мавзу' };
+ const labels = { light: 'Ёруғ', sepia: 'Сепия', dark: 'Тунги' };
  toast(labels[next] || next);
  });
  });
@@ -2621,7 +2623,7 @@
  return [
  { label: 'Кутубхона', hash: '#/' },
  { label: 'Муаллифлар', hash: '#/authors' },
- { label: 'Саҳифа белгилари', hash: '#/favorites' },
+ { label: 'Белгилар', hash: '#/favorites' },
  { label: 'Созламалар', hash: '#/settings' },
  ...parents.map((c) => ({ label: c.name, hash: `#/category/${c.id}` })),
  ];
@@ -2874,3 +2876,23 @@
 
  init();
 })();
+// ===== KITOB-V3 =====
+(function(){
+  function f(){
+    if(location.hash!=='#/favorites')return;
+    var a=document.getElementById('app')||document.querySelector('main')||document.body;
+    var x=a.querySelector('.filters');
+    if(x)x.style.display=a.querySelector('.empty-state')?'none':'';
+  }
+  function c(){
+    var h=document.querySelector('.app-header,header');
+    if(h)h.classList.toggle('is-scrolled',(window.scrollY||0)>40);
+  }
+  function b(){f();c();}
+  document.addEventListener('DOMContentLoaded',b);
+  if(document.readyState!=='loading')b();
+  window.addEventListener('hashchange',function(){setTimeout(b,80)});
+  window.addEventListener('scroll',c,{passive:true});
+  try{new MutationObserver(f).observe(document.body,{childList:true,subtree:true})}catch(e){}
+})();
+// ===== /KITOB-V3 =====
