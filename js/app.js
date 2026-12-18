@@ -1789,7 +1789,8 @@ function canReadText(book) {
  }
 
  async function getOcrWorker(lang) {
- if (ocrWorkers.has(lang)) return ocrWorkers.get(lang);
+ const key = lang || 'uzb_cyrl';
+ if (ocrWorkers.has(key)) return ocrWorkers.get(key);
  if (!window.Tesseract) {
  await new Promise((resolve, reject) => {
  const sc = document.createElement('script');
@@ -1799,40 +1800,60 @@ function canReadText(book) {
  document.head.appendChild(sc);
  });
  }
- const worker = await window.Tesseract.createWorker(lang);
+ const langs = String(key).split('+').map((x) => x.trim()).filter(Boolean);
+ let worker;
+ try {
+ worker = await window.Tesseract.createWorker(langs.length > 1 ? langs : (langs[0] || 'uzb_cyrl'));
+ } catch (err) {
+ // Fallback: if mixed-language pack fails, try Arabic-only then Cyrillic-only.
+ const fallback = langs.includes('ara') ? 'ara' : (langs[0] || 'uzb_cyrl');
+ worker = await window.Tesseract.createWorker(fallback);
+ }
  try {
  await worker.setParameters({ preserve_interword_spaces: '1' });
  } catch (err) { }
- ocrWorkers.set(lang, worker);
+ ocrWorkers.set(key, worker);
  return worker;
  }
 
  async function ocrPdfPage(doc, bookId, pg, statusEl, lang) {
- const key = `${bookId}:${pg}`;
+ const key = `${bookId}:${pg}:${lang || ''}`;
  if (ocrTextCache.has(key)) return ocrTextCache.get(key);
  if (statusEl) statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
  const worker = await getOcrWorker(lang || 'uzb_cyrl');
  const page = await doc.getPage(pg);
- const viewport = page.getViewport({ scale: 2 });
+ const viewport = page.getViewport({ scale: 2.2 });
  const canvas = document.createElement('canvas');
- canvas.width = viewport.width;
- canvas.height = viewport.height;
+ canvas.width = Math.round(viewport.width);
+ canvas.height = Math.round(viewport.height);
  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
  const { data } = await worker.recognize(canvas);
- const text = (data.text || '').trim();
+ const text = cleanPageText(data.text || '');
  ocrTextCache.set(key, text);
+ try { page.cleanup(); } catch (e) {}
  return text;
  }
 
- function detectScript(s) {
+ function scriptCounts(s) {
  const counts = { ara: 0, cyrl: 0, lat: 0 };
  for (const ch of String(s || '')) {
  const c = ch.codePointAt(0);
- if (c >= 0x600 && c <= 0x6ff) counts.ara++;
- else if (c >= 0x400 && c <= 0x4ff) counts.cyrl++;
+ if (c >= 0x0600 && c <= 0x06FF || c >= 0x0750 && c <= 0x077F || c >= 0x08A0 && c <= 0x08FF || c >= 0xFB50 && c <= 0xFDFF || c >= 0xFE70 && c <= 0xFEFF) counts.ara++;
+ else if (c >= 0x0400 && c <= 0x04FF) counts.cyrl++;
  else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) counts.lat++;
  }
+ return counts;
+ }
+
+ function detectScript(s) {
+ const counts = scriptCounts(s);
  const uzTotal = counts.cyrl + counts.lat;
+ const hasAra = counts.ara >= 20;
+ const hasUz = uzTotal >= 20;
+ if (hasAra && hasUz) {
+ if (counts.ara > uzTotal * 1.2) return 'ara+uzb';
+ return counts.lat > counts.cyrl ? 'lat+ara' : 'cyrl+ara';
+ }
  if (counts.ara > 0 && (uzTotal < 20 || uzTotal <= counts.ara * 0.25) && counts.ara >= counts.cyrl && counts.ara >= counts.lat) return 'ara';
  if (counts.lat > 0 && counts.lat > counts.cyrl) return 'lat';
  return 'cyrl';
@@ -1841,6 +1862,9 @@ function canReadText(book) {
  function ocrLangForScript(script) {
  if (script === 'ara') return 'ara';
  if (script === 'lat') return 'uzb';
+ if (script === 'ara+uzb') return 'ara+uzb_cyrl';
+ if (script === 'lat+ara') return 'uzb+ara';
+ if (script === 'cyrl+ara') return 'uzb_cyrl+ara';
  return 'uzb_cyrl';
  }
 
@@ -1857,7 +1881,9 @@ function canReadText(book) {
  sample += '\n' + ((await getPdfPageText(doc, bookId, p)) || '');
  } catch (err) { sample += ''; }
  }
- const script = detectScript(sample);
+ let script = detectScript(sample);
+ // No embedded text layer (scan): default to Uzbek Cyrillic + Arabic OCR.
+ if (!sample.replace(/\s+/g, '').trim()) script = 'cyrl+ara';
  bookScriptCache.set(bookId, script);
  return script;
  }
@@ -2283,7 +2309,7 @@ function canReadText(book) {
  }
  const pagesCount = doc.numPages;
  const script = await detectBookScript(doc, book.id);
- const dirVal = script === 'ara' ? 'rtl' : 'ltr';
+ const dirVal = (script === 'ara' || script === 'ara+uzb') ? 'rtl' : 'ltr';
  feedEl.setAttribute('dir', dirVal);
  const ocrLang = ocrLangForScript(script);
 
