@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T21:59:30.549Z",
+  "exportedAt": "2026-12-18T23:23:51.352Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -126,6 +126,27 @@
       "fileUrl": "files/b100hadis2.pdf",
       "fileName": "Саҳиҳи Буҳорий ва Муслимдан 100 та ҳадис (2-китоб).pdf",
       "textUrl": "text/b100hadis2.txt"
+    },
+    {
+      "pid": "bmxtm6wqh8nch",
+      "title": "Қуроъонда аёл",
+      "author": "Шайҳ Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797636220594,
+      "updatedAt": 1797636231351,
+      "fileSize": 739893,
+      "fileUrl": "files/bmxtm6wqh8nch.pdf",
+      "fileName": "Quronda_ayol.pdf",
+      "coverUrl": "covers/bmxtm6wqh8nch.jpg",
+      "preferPdf": true
     }
   ]
 }
