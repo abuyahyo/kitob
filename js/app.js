@@ -3037,9 +3037,17 @@ function canReadText(book) {
  try { toast('Хатолик: ' + ((r && r.message) || String(r || 'номаълум'))); } catch (err) {}
  });
 
- startUiScriptObserver();
+ try { startUiScriptObserver(); } catch (err) { console.error(err); }
  init();
 })();
+/* kDeb-v99 */
+window.__kDeb = window.__kDeb || function(fn){
+  var t = 0;
+  return function(){
+    if (t) clearTimeout(t);
+    t = setTimeout(function(){ t = 0; try { fn(); } catch(e){} }, 120);
+  };
+};
 // ===== KITOB-V3 =====
 (function(){
   function f(){
@@ -3057,7 +3065,7 @@ function canReadText(book) {
   if(document.readyState!=='loading')b();
   window.addEventListener('hashchange',function(){setTimeout(b,80)});
   window.addEventListener('scroll',c,{passive:true});
-  try{new MutationObserver(f).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  try{new MutationObserver(window.__kDeb(f)).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
 // ===== /KITOB-V3 =====
 
@@ -3125,7 +3133,7 @@ function canReadText(book) {
   function run(){ hideSizeChips(); fixSidebarText(); readerPad(); }
   document.addEventListener('DOMContentLoaded', run);
   window.addEventListener('hashchange', function(){ setTimeout(run, 80); });
-  try{ new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  try{ new MutationObserver(window.__kDeb(run)).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   run();
 })();
 // ===== /KITOB-V8 =====
@@ -3180,7 +3188,7 @@ function canReadText(book) {
   function run(){ fixTexts(); hideSizeChips(); fixFavEmpty(); }
   document.addEventListener('DOMContentLoaded', run);
   window.addEventListener('hashchange', function(){ setTimeout(run,80); });
-  try{ new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  try{ new MutationObserver(window.__kDeb(run)).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   run();
 })();
 // ===== /KITOB-V9 =====
@@ -3209,7 +3217,7 @@ function canReadText(book) {
   }
   document.addEventListener('DOMContentLoaded', hideBottomNav);
   window.addEventListener('hashchange', function(){ setTimeout(hideBottomNav, 80); });
-  try{ new MutationObserver(hideBottomNav).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  try{ new MutationObserver(window.__kDeb(hideBottomNav)).observe(document.body,{childList:true,subtree:true}); }catch(e){}
   hideBottomNav();
 })();
 // ===== /KITOB-V10 =====
@@ -3339,7 +3347,7 @@ function canReadText(book) {
     run();
     document.addEventListener('change', onChange);
     try {
-      new MutationObserver(run).observe(document.body, {childList: true, subtree: true});
+      new MutationObserver(window.__kDeb(run)).observe(document.body, {childList: true, subtree: true});
     } catch(e){}
   }
 
@@ -3399,6 +3407,6 @@ function canReadText(book) {
     document.addEventListener('DOMContentLoaded', run);
   }
   window.addEventListener('hashchange', function(){ setTimeout(run, 80); });
-  try{ new MutationObserver(run).observe(document.body, {childList:true, subtree:true}); }catch(e){}
+  try{ new MutationObserver(window.__kDeb(run)).observe(document.body, {childList:true, subtree:true}); }catch(e){}
 })();
 // ===== /KITOB-V13 =====
