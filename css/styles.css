@@ -1385,3 +1385,15 @@ html, body { overflow-x: hidden; }
   align-items: center !important;
   justify-content: center !important;
 }
+
+
+/* ===== KITOB-V6-SIZE ===== */
+.hide-size,
+.row-size,
+.card-size,
+.book-size,
+.size-label,
+.badge.size,
+.size-chip {
+  display: none !important;
+}

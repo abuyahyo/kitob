@@ -526,7 +526,7 @@
  <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
  <span class="row-author">${esc(book.author || '')}</span>
  <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
- ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
+ ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size hide-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
  </a>
  ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
  ${canReadText(book) ? `<a class="row-dl" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>` : ''}
