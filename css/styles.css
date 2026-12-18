@@ -1620,3 +1620,23 @@ body.in-reader .pdf-viewer > :first-child {
     align-self: center;
   }
 }
+
+/* settings-script-match-v98 */
+.settings-block .ui-script-opt {
+  flex: 1 1 0;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.settings-block .ui-script-opt.btn-primary {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary-soft) inset;
+  font-weight: 600;
+}
+.settings-block .ui-script-opt.btn-primary::after {
+  content: " ✓";
+  color: var(--primary);
+  margin-left: 4px;
+}
