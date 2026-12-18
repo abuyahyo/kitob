@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T21:05:52.000Z",
+  "exportedAt": "2026-12-18T21:07:29.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -98,13 +98,14 @@
       "description": "Қуръони каримдан тақвонинг дунё ва охиратдаги 81 та фойдаси ва далиллари ҳақидаги рисола.",
       "sources": "",
       "textQuality": null,
-      "pages": null,
+      "pages": 22,
       "addedAt": 1797627952839,
       "updatedAt": 1797627952839,
-      "fileSize": 33965,
+      "fileSize": 223260,
       "textUrl": "text/bqurontaqvo1.txt",
-      "fileName": "bqurontaqvo1.txt",
-      "preferPdf": false
+      "fileName": "Qurondan taqvoga oid foidalar.pdf",
+      "preferPdf": false,
+      "fileUrl": "files/bqurontaqvo1.pdf"
     }
   ]
 }
