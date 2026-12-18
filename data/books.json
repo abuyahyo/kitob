@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T20:25:45.685Z",
+  "exportedAt": "2026-12-18T20:39:08.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -43,6 +43,26 @@
       "fileUrl": "files/barabmumtoz1.pdf",
       "fileName": "Arab mumtoz grammatikasi.pdf",
       "coverUrl": "covers/barabmumtoz1.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bsarfimlo1",
+      "title": "Сарф ва имло фанидан танланган мавзулар",
+      "author": "Мирсамат Миркамол",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "categoryId": "nahv-sarf",
+      "description": "Араб тили сарф (морфология) ва имло (орфография) фанидан босқичма-босқич дарслик, жадваллар ва машқлар.",
+      "sources": "",
+      "textQuality": null,
+      "pages": 85,
+      "addedAt": 1797626348958,
+      "updatedAt": 1797626348958,
+      "fileSize": 5038975,
+      "fileUrl": "files/bsarfimlo1.pdf",
+      "fileName": "Sarf va Imlo fanidan tanlangan mavzular.pdf",
       "preferPdf": true
     }
   ]
