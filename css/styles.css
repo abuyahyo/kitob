@@ -21,7 +21,7 @@
  --font-ar: "Amiri", "Noto Naskh Arabic", serif;
 }
 
-[data-theme="sepia"] {
+:root[data-theme="sepia"] {
  --bg: #f6f1e5;
  --surface: #fdfaf1;
  --surface-2: #efe8d6;
@@ -37,7 +37,7 @@
  --danger: #a63d2a;
 }
 
-[data-theme="dark"] {
+:root[data-theme="dark"] {
  --bg: #101112;
  --surface: #18191b;
  --surface-2: #212326;
@@ -1291,9 +1291,9 @@ html, body { overflow-x: hidden; }
 .theme-opts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
 .theme-opts .theme-opt{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 4px;font-size:13px;font-weight:500;line-height:1.1;background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--border)!important;border-radius:10px;cursor:pointer}
 .theme-opts .theme-opt::before{content:"";width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.25);flex-shrink:0}
-.theme-opts .theme-opt[data-theme="light"]::before{background:#f7f7f5}
-.theme-opts .theme-opt[data-theme="sepia"]::before{background:#f6f1e5}
-.theme-opts .theme-opt[data-theme="dark"]::before{background:#101112}
+.theme-opts .theme-opt:root[data-theme="light"]::before{background:#f7f7f5}
+.theme-opts .theme-opt:root[data-theme="sepia"]::before{background:#f6f1e5}
+.theme-opts .theme-opt:root[data-theme="dark"]::before{background:#101112}
 .theme-opts .theme-opt.btn-primary{border-color:var(--primary,#0d5b46)!important;box-shadow:0 0 0 3px rgba(13,91,70,.16)}
 .theme-opts .theme-opt.btn-primary::after{content:"✓";font-weight:700;margin-left:2px}
 @media(max-width:640px){
@@ -1409,4 +1409,29 @@ html, body { overflow-x: hidden; }
 /* Mobile: never show Ctrl+K hint */
 @media (max-width: 640px){
   kbd, .kbd, [class*="kbd"] { display: none !important; }
+}
+
+
+/* ===== KITOB-V8 ===== */
+/* Theme buttons uniform */
+.theme-opts .theme-opt{
+  background:var(--surface)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--border)!important;
+}
+.theme-opts .theme-opt.btn-primary{
+  border-color:var(--primary,#0d5b46)!important;
+  box-shadow:0 0 0 3px rgba(13,91,70,.16)!important;
+}
+
+/* PDF reader safe area */
+.pdf-wrap, .pdf-viewer, #pdf-container, .reader-content, .reader, .pdf-canvas-wrap{
+  padding-top:56px!important;
+  padding-bottom:96px!important;
+  box-sizing:border-box;
+}
+
+/* Text reader bottom clearance */
+.turath-page, .text-page, .text-view, .reader-text, #app{
+  padding-bottom:130px!important;
 }

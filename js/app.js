@@ -1104,7 +1104,7 @@
  </div>` : `
  <div class="settings-block">
  <h3>Бошқарув</h3>
- <p>Китоб қўшиш ва таҳрирлаш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
+ <p>Китоб қўшиш ва таҳрирлаш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва Белги қўйиши мумкин.</p>
  <button class="btn btn-primary" id="s-admin-login">${ICO.gear} Админ сифатида кириш</button>
  </div>`;
  const curTheme = document.documentElement.dataset.theme || 'sepia';
@@ -2919,3 +2919,49 @@
   run();
 })();
 // ===== /KITOB-V7 =====
+
+// ===== KITOB-V8 =====
+(function(){
+  function hideSizeChips(){
+    try{
+      document.querySelectorAll('span,div,small,b').forEach(function(el){
+        if(el.children.length) return;
+        var txt = (el.textContent||'').trim();
+        if(/^Ҳажм\s*:/i.test(txt) || /^Ҳажми\s*:/i.test(txt)){
+          var p = el.closest('.chip,.badge,.meta-chip,.info-chip,li') || el.parentElement;
+          if(p) p.style.display='none';
+          el.style.display='none';
+        }
+      });
+    }catch(e){}
+  }
+  function fixSidebarText(){
+    try{
+      document.querySelectorAll('a,button,span,div').forEach(function(el){
+        if(el.children.length) return;
+        if((el.textContent||'').trim()==='Саҳифа белгилари') el.textContent='Белгилар';
+      });
+    }catch(e){}
+  }
+  function readerPad(){
+    try{
+      var h = location.hash||'';
+      var isRead = h.indexOf('#/read/')===0;
+      var isText = h.indexOf('#/text/')===0;
+      if(isRead){
+        document.querySelectorAll('#app,.pdf-wrap,.pdf-viewer,#pdf-container,.reader,.reader-content,.pdf-canvas-wrap')
+          .forEach(function(el){ el.style.paddingTop='56px'; el.style.paddingBottom='96px'; });
+      }
+      if(isText){
+        document.querySelectorAll('#app,.turath-page,.text-page,.text-view,.reader-text')
+          .forEach(function(el){ el.style.paddingBottom='130px'; });
+      }
+    }catch(e){}
+  }
+  function run(){ hideSizeChips(); fixSidebarText(); readerPad(); }
+  document.addEventListener('DOMContentLoaded', run);
+  window.addEventListener('hashchange', function(){ setTimeout(run, 80); });
+  try{ new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  run();
+})();
+// ===== /KITOB-V8 =====
