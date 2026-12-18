@@ -1,2717 +1,2742 @@
 (() => {
-  'use strict';
-
-  const DB_NAME = 'kitob-db';
-  const DB_VERSION = 1;
-
-  const ADMIN_HASH = '31f2a6b8c864f9ce0f0d787bd06e09ebb2280a2c53dc6343158c84c951ca51bb';
-
-  const TEXT_QUALITY = {
-    verified: '✓ Таҳқиқланган матн',
-    ocr: 'OCR — сканерланган',
-  };
-
-
-  const ICO = {
-    menu: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
-    grid: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>',
-    list: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
-    down: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 9l6 6 6-6M4 21h16"/></svg>',
-    up: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M6 15l6-6 6 6M4 3h16"/></svg>',
-    close: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
-    focus: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
-    theme: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>',
-    bookmark: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
-    pen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
-    bookOpen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>',
-    pdf: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><text x="12" y="17.5" font-size="6.5" font-weight="bold" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif">PDF</text></svg>',
-    book: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
-    library: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>',
-    inbox: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>',
-    search: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>',
-    ext: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
-    trash: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
-    share: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
-    star: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    starOff: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    home: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 21v-8h6v8"/></svg>',
-    back: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>',
-  };
-
-  ICO.gear = '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
-
-  const PRESET_CATEGORIES = [
-    { id: 'aqida', name: 'Ақида', preset: true },
-    { id: 'firqalar', name: 'Фирқалар ва раддиялар', preset: true },
-    { id: 'tafsir', name: 'Тафсир', preset: true },
-    { id: 'quran-ulum', name: 'Қуръон илмлари ва тафсир усуллари', preset: true },
-    { id: 'tajvid-qiroat', name: 'Тажвид ва қироатлар', preset: true },
-    { id: 'sunnat-kitoblar', name: 'Суннат китоблари', preset: true },
-    { id: 'hadis-sharh', name: 'Ҳадис шарҳлари', preset: true },
-    { id: 'hadis-manbalar', name: 'Ҳадис манбалари ва атроф китоблари', preset: true },
-    { id: 'hadis-illat', name: 'Ҳадис иллатлари ва савол-жавоблар', preset: true },
-    { id: 'hadis-ulum', name: 'Ҳадис илмлари', preset: true },
-    { id: 'fiqh-usul', name: 'Фиқҳ усули', preset: true },
-    { id: 'fiqh-ulum', name: 'Фиқҳ илмлари ва фиқҳий қоидалар', preset: true },
-    { id: 'mantiq', name: 'Мантиқ', preset: true },
-    { id: 'fiqh-hanafiy', name: 'Ҳанафий фиқҳи', preset: true },
-    { id: 'fiqh-molikiy', name: 'Моликий фиқҳи', preset: true },
-    { id: 'fiqh-shofeiy', name: 'Шофеъий фиқҳи', preset: true },
-    { id: 'fiqh-hanbaliy', name: 'Ҳанбалий фиқҳи', preset: true },
-    { id: 'fiqh-umumiy', name: 'Умумий фиқҳ', preset: true },
-    { id: 'fiqh-masalalar', name: 'Фиқҳий масалалар', preset: true },
-    { id: 'shariy-siyosat', name: 'Шаръий сиёсат ва қозилик', preset: true },
-    { id: 'meros', name: 'Мерос ва васиятлар', preset: true },
-    { id: 'fatvolar', name: 'Фатволар', preset: true },
-    { id: 'nasihat', name: 'Қалбни юмшатувчи насиҳатлар, одоблар ва зикрлар', preset: true },
-    { id: 'sira', name: 'Пайғамбаримиз сийратлари', preset: true },
-    { id: 'tarix', name: 'Тарих', preset: true },
-    { id: 'tabaqat', name: 'Таржимаи ҳоллар ва олимлар табақалари', preset: true },
-    { id: 'nasab', name: 'Насаблар', preset: true },
-    { id: 'shaharlar', name: 'Шаҳар-мамлакатлар ва саёҳатномалар', preset: true },
-    { id: 'til', name: 'Тил китоблари', preset: true },
-    { id: 'lugatlar', name: 'Нодир сўзлар ва луғатлар', preset: true },
-    { id: 'nahv-sarf', name: 'Наҳв ва сарф', preset: true },
-    { id: 'adabiyot', name: 'Адабиёт', preset: true },
-    { id: 'aruz', name: 'Аруз ва қофия илми', preset: true },
-    { id: 'sheriyat', name: 'Шеърият ва девонлар', preset: true },
-    { id: 'balogat', name: 'Балоғат илми', preset: true },
-    { id: 'majmualar', name: 'Умумлаштирувчи тўплам китоблар', preset: true },
-    { id: 'fehristlar', name: 'Китоблар мундарижаси ва қўлланмалар', preset: true },
-    { id: 'tibbiyot', name: 'Тиббиёт', preset: true },
-    { id: 'umumiy-kitoblar', name: 'Умумий китоблар', preset: true },
-    { id: 'boshqa-ulum', name: 'Бошқа илмлар', preset: true },
-  ]
-
-  let db = null;
-  let objectUrls = [];
-  let state = {
-    route: '#/',
-    filterCategory: '',
-    filterAuthor: '',
-    sortBy: 'newest',
-    view: localStorage.getItem('kitob-view') || 'list',
-    libTab: ['all', 'fav', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
-  };
-
-  function getSearchHistory() {
-    try { return JSON.parse(localStorage.getItem('kitob-search-history') || '[]'); } catch { return []; }
-  }
-
-  function pushSearchHistory(q) {
-    const h = getSearchHistory().filter((x) => x !== q);
-    h.unshift(q);
-    localStorage.setItem('kitob-search-history', JSON.stringify(h.slice(0, 5)));
-  }
-
-  function sizeLabel(bytes) {
-    if (!bytes) return '';
-    const mb = bytes / (1024 * 1024);
-    return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  }
-
-  function bookPeople(b) {
-    return [...new Set([(b.author || '').trim(), (b.tarjimon || '').trim()].filter(Boolean))];
-  }
-
-  function uniqueAuthors(books) {
-    return [...new Set(books.flatMap(bookPeople))]
-      .sort((a, b) => a.localeCompare(b, 'uz'));
-  }
-
-  function dbOpen() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = (e) => {
-        const d = e.target.result;
-        if (!d.objectStoreNames.contains('books')) {
-          const s = d.createObjectStore('books', { keyPath: 'id', autoIncrement: true });
-          s.createIndex('categoryId', 'categoryId');
-        }
-        if (!d.objectStoreNames.contains('categories')) {
-          d.createObjectStore('categories', { keyPath: 'id' });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  function tx(store, mode, fn) {
-    return new Promise((resolve, reject) => {
-      const t = db.transaction(store, mode);
-      const s = t.objectStore(store);
-      const out = fn(s);
-      t.oncomplete = () => resolve(out.result !== undefined ? out.result : out);
-      t.onerror = () => reject(t.error);
-    });
-  }
-
-  const dbGetAll = (store) => tx(store, 'readonly', (s) => s.getAll());
-  const dbGet = (store, key) => tx(store, 'readonly', (s) => s.get(key));
-  const tabId = Math.random().toString(36).slice(2);
-  let syncChannel = null;
-  try { syncChannel = new BroadcastChannel('kitob-sync'); } catch {}
-
-  function safeUrl(u) {
-    if (!u) return null;
-    const v = String(u).replace(/[\u0000-\u001f\u007f]/g, '').trim();
-    if (!v) return null;
-    if (/^(https?:)?\/\//i.test(v)) return v;
-    if (/^[a-z][a-z0-9+.\-]*:/i.test(v)) return null;
-    return v;
-  }
-
-  function notifyDataChanged() {
-    if (syncChannel) syncChannel.postMessage({ tabId });
-  }
-
-  if (syncChannel) {
-    syncChannel.onmessage = (e) => {
-      if (e.data && e.data.tabId !== tabId) render();
-    };
-  }
-
-  const dbPut = async (store, val, opts = {}) => {
-    const r = await tx(store, 'readwrite', (s) => s.put(val));
-    if (!opts.silent) notifyDataChanged();
-    return r;
-  };
-  const dbDelete = async (store, key, opts = {}) => {
-    const r = await tx(store, 'readwrite', (s) => s.delete(key));
-    if (!opts.silent) notifyDataChanged();
-    return r;
-  };
-
-  function trackUrl(url) {
-    objectUrls.push(url);
-    return url;
-  }
-
-  function revokeUrls() {
-    objectUrls.forEach((u) => URL.revokeObjectURL(u));
-    objectUrls = [];
-  }
-
-  const $app = document.getElementById('app');
-  const $modalRoot = document.getElementById('modal-root');
-  const $toastRoot = document.getElementById('toast-root');
-
-  function isAdmin() {
-    return localStorage.getItem('kitob-admin') === '1';
-  }
-
-  function requireAdmin() {
-    if (isAdmin()) return true;
-    toast('Бу амал фақат администратор учун');
-    return false;
-  }
-
-  function updateAdminUi() {
-    const on = isAdmin();
-    ['btn-add', 'btn-import'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = on ? '' : 'none';
-    });
-  }
-
-  async function sha256Hex(text) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function openAdminLogin() {
-    const modal = openModal(`
-      <div class="confirm-box">
-        <h3>Админ режими</h3>
-        <p>Китоб қўшиш ва таҳрирлаш учун админ паролини киритинг.</p>
-        <div class="field full">
-          <label>Админ пароли</label>
-          <input type="password" id="admin-pass" autocomplete="off">
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-outline" id="a-cancel">Бекор қилиш</button>
-          <button type="button" class="btn btn-primary" id="a-login">Кириш</button>
-        </div>
-      </div>`);
-    const pass = modal.querySelector('#admin-pass');
-    pass.focus();
-    const tryLogin = async () => {
-      const h = await sha256Hex(pass.value);
-      if (h === ADMIN_HASH) {
-        localStorage.setItem('kitob-admin', '1');
-        closeModal();
-        updateAdminUi();
-        toast('Админ режими ёқилди');
-        render();
-      } else {
-        toast('Парол нотўғри');
-        pass.value = '';
-        pass.focus();
-      }
-    };
-    modal.querySelector('#a-cancel').addEventListener('click', closeModal);
-    modal.querySelector('#a-login').addEventListener('click', tryLogin);
-    pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
-  }
-
-  function esc(s) {
-    return String(s ?? '').replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-    }[c]));
-  }
-
-  const CYR_TO_LAT = {
-    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': "g'", 'д': 'd', 'е': 'e', 'ё': 'yo',
-    'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'қ': 'q', 'л': 'l', 'м': 'm',
-    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ў': "o'",
-    'ф': 'f', 'х': 'x', 'ҳ': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh',
-    'ъ': '', 'ь': '', 'ы': 'i', 'э': 'e', 'ю': 'yu', 'я': 'ya',
-  };
-
-  function normText(s) {
-    return String(s ?? '').normalize('NFKC').toLowerCase()
-      .replace(/[\u02BB\u02BC\u2018\u2019\u00B4\u02C8`]/g, "'")
-      .replace(/[\u0430-\u04FF]/g, (c) => CYR_TO_LAT[c] || c)
-      .replace(/\s+/g, ' ').trim();
-  }
-
-  function matchText(s) {
-    return normText(s).replace(/'/g, '');
-  }
-
-  const CYR_DISPLAY_MAP = {
-    'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': 'g\u02BB', 'д': 'd', 'е': 'e', 'ё': 'yo',
-    'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'қ': 'q', 'л': 'l', 'м': 'm',
-    'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ў': 'o\u02BB',
-    'ф': 'f', 'х': 'x', 'ҳ': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh',
-    'ъ': '\u02BC', 'ь': '', 'ы': 'i', 'э': 'e', 'ю': 'yu', 'я': 'ya',
-  };
-
-  function translitCyr2Lat(s) {
-    return String(s || '').replace(/[\u0400-\u04FF]/g, (ch) => {
-      const low = ch.toLowerCase();
-      const out = CYR_DISPLAY_MAP[low];
-      if (out === undefined || !out) return out === '' ? '' : ch;
-      if (ch === low) return out;
-      return out[0].toUpperCase() + out.slice(1);
-    });
-  }
-
-  const LAT_CYR_MAP = {
-    'a': 'а', 'b': 'б', 'v': 'в', 'g': 'г', 'd': 'д', 'e': 'е', 'j': 'ж', 'z': 'з',
-    'i': 'и', 'y': 'й', 'k': 'к', 'q': 'қ', 'l': 'л', 'm': 'м', 'n': 'н', 'o': 'о',
-    'p': 'п', 'r': 'р', 's': 'с', 't': 'т', 'u': 'у', 'f': 'ф', 'x': 'х', 'h': 'ҳ',
-    "'": 'ъ', '\u02BB': '', '\u02BC': 'ъ', '\u2018': 'ъ', '\u2019': 'ъ',
-  };
-
-  function translitLat2Cyr(s) {
-    return String(s || '').replace(/o['\u02BB\u02BC\u2018\u2019]|g['\u02BB\u02BC\u2018\u2019]|sh|ch|yo|yu|ya|ts|[a-z'\u02BB\u02BC\u2018\u2019]/gi, (m) => {
-      const low = m.toLowerCase();
-      let out;
-      if (low.length === 2 && low[0] === 'o') out = 'ў';
-      else if (low.length === 2 && low[0] === 'g') out = 'ғ';
-      else if (low === 'sh') out = 'ш';
-      else if (low === 'ch') out = 'ч';
-      else if (low === 'yo') out = 'ё';
-      else if (low === 'yu') out = 'ю';
-      else if (low === 'ya') out = 'я';
-      else if (low === 'ts') out = 'ц';
-      else out = LAT_CYR_MAP[low] !== undefined ? LAT_CYR_MAP[low] : m;
-      if (out === undefined) return m;
-      if (out === '') return '';
-      const isLetter = (c) => c && c.toUpperCase() !== c.toLowerCase();
-      const up1 = isLetter(m[0]) && m[0] === m[0].toUpperCase();
-      const up2 = isLetter(m[1]);
-      if (up1 && up2) return out.toUpperCase();
-      if (up1) return out[0].toUpperCase() + out.slice(1);
-      return out;
-    });
-  }
-
-  function toast(msg) {
-    const el = document.createElement('div');
-    el.className = 'toast';
-    el.textContent = msg;
-    $toastRoot.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
-  }
-
-  function closeModal() {
-    $modalRoot.innerHTML = '';
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    if ($modalRoot.innerHTML) closeModal();
-  });
-
-  function openModal(html) {
-    $modalRoot.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
-    const overlay = $modalRoot.querySelector('.modal-overlay');
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) closeModal();
-    });
-    return $modalRoot.querySelector('.modal');
-  }
-
-  async function getCategories() {
-    const custom = await dbGetAll('categories');
-    const map = new Map(PRESET_CATEGORIES.map((c) => [c.id, { ...c }]));
-    custom.forEach((c) => { if (!c.preset) map.set(c.id, c); });
-    return [...map.values()];
-  }
-
-  async function getCategory(id) {
-    if (!id) return null;
-    const all = await getCategories();
-    return all.find((c) => c.id === id) || null;
-  }
-
-  function statusBadge(book) {
-    if (book.favorite) return `<span class="badge fav">${ICO.star}</span>`;
-    return '';
-  }
-
-  function coverHtml(book, cls) {
-    if (book.cover) {
-      return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(book.title)}">`;
-    }
-    const coverUrl = safeUrl(book.coverUrl);
-    if (coverUrl) {
-      return `<img src="${esc(coverUrl)}" alt="${esc(book.title)}" loading="lazy">`;
-    }
-    return `<div class="no-cover">${esc(book.title)}</div>`;
-  }
-
-  function progressHtml(book) {
-    if (!book.pages || !book.currentPage) return '';
-    const pct = Math.min(100, Math.round(((book.currentPage || 0) / book.pages) * 100));
-    return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
-  }
-
-  function bookCard(book, cat) {
-    return `
-      <a class="book-card" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
-        ${statusBadge(book)}
-        <div class="book-cover">${coverHtml(book)}</div>
-        <div class="book-body">
-          <div class="book-title">${esc(book.title)}</div>
-          ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
-          ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : ''}
-          ${progressHtml(book)}
-        </div>
-      </a>`;
-  }
-
-  const ORN_STAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/><path d="M12 7.5 13.4 12 12 16.5 10.6 12Z"/></svg>';
-
-  function emptyState(icon, title, text, actionHtml) {
-    return `
-      <div class="empty-state">
-        <div class="empty-orn">${ORN_STAR}</div>
-        <div class="big">${icon}</div>
-        <h3>${esc(title)}</h3>
-        <p>${esc(text)}</p>
-        ${actionHtml || ''}
-      </div>`;
-  }
-
-  async function renderList(filterOpts) {
-    const books = await dbGetAll('books');
-    const cats = await getCategories();
-    const catMap = new Map(cats.map((c) => [c.id, c]));
-
-    let list = books;
-    if (filterOpts.includeIds) list = list.filter((b) => filterOpts.includeIds.includes(b.categoryId));
-    else if (filterOpts.categoryId) list = list.filter((b) => b.categoryId === filterOpts.categoryId);
-    if (filterOpts.favorite) list = list.filter((b) => b.favorite);
-    if (filterOpts.author) list = list.filter((b) => bookPeople(b).includes(filterOpts.author));
-    if (filterOpts.query) {
-      const q = matchText(filterOpts.query);
-      list = list.filter((b) =>
-        matchText(b.title).includes(q) ||
-        matchText(b.author).includes(q) ||
-        matchText(b.tarjimon).includes(q) ||
-        matchText(b.description).includes(q));
-    }
-
-    if (state.sortBy === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'uz'));
-    else if (state.sortBy === 'author') list.sort((a, b) => (a.author || '').localeCompare(b.author || '', 'uz'));
-    else list.sort((a, b) => b.addedAt - a.addedAt);
-
-    return { list, catMap, cats };
-  }
-
-  function filterBarHtml(cats, selectedCat, authors) {
-    return `
-      <div class="filters">
-        <select id="f-cat">
-          <option value="">Барча туркумлар</option>
-          ${cats.map((c) => `<option value="${esc(c.id)}" ${selectedCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
-        </select>
-        <select id="f-author">
-          <option value="">Барча муаллифлар</option>
-          ${(authors || []).map((a) => `<option value="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
-        </select>
-        <select id="f-sort">
-          <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>Аввало янгилари</option>
-          <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Номи бўйича</option>
-          <option value="author" ${state.sortBy === 'author' ? 'selected' : ''}>Муаллифи бўйича</option>
-        </select>
-        <div class="view-toggle">
-          <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар">${ICO.grid}</button>
-          <button id="v-list" class="${state.view === 'list' ? 'active' : ''}" title="Зич рўйхат">${ICO.list}</button>
-        </div>
-      </div>`;
-  }
-
-  function bindViewToggle(rerender) {
-    const grid = document.getElementById('v-grid');
-    const list = document.getElementById('v-list');
-    if (grid) grid.addEventListener('click', () => { state.view = 'grid'; localStorage.setItem('kitob-view', 'grid'); rerender(); });
-    if (list) list.addEventListener('click', () => { state.view = 'list'; localStorage.setItem('kitob-view', 'list'); rerender(); });
-  }
-
-  function isEpubBook(book) {
-    return (book.fileType || '').includes('epub')
-      || (book.fileName || '').toLowerCase().endsWith('.epub')
-      || (book.fileUrl || '').toLowerCase().endsWith('.epub');
-  }
-
-  function isWordBook(book) {
-    const type = book.fileType || '';
-    return type.includes('officedocument') || type === 'application/msword'
-      || ['.docx', '.doc'].some((e) => (book.fileName || '').toLowerCase().endsWith(e)
-        || (book.fileUrl || '').toLowerCase().endsWith(e));
-  }
-
-  function formatLabel(book) {
-    if (isEpubBook(book)) return 'EPUB';
-    if (isWordBook(book)) return 'DOCX';
-    if (book.file || book.fileUrl) return 'PDF';
-    return '—';
-  }
-
-  function bookRow(book, cat) {
-    const dl = book.file
-      ? trackUrl(URL.createObjectURL(book.file))
-      : safeUrl(book.fileUrl);
-    return `
-      <div class="book-row">
-        <a class="row-main" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
-          <span class="row-format">${formatLabel(book)}</span>
-          ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
-          ${book.file ? '<span class="row-off">офлайн</span>' : ''}
-          <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
-          <span class="row-author">${esc(book.author || '')}</span>
-          <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
-          ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
-        </a>
-        ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
-        ${canReadText(book) ? `<a class="row-dl" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>` : ''}
-        <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? ICO.star : ICO.starOff}</button>
-      </div>`;
-  }
-
-  function bindBookRows(rerender) {
-    document.querySelectorAll('.row-fav').forEach((b) => b.addEventListener('click', async () => {
-      const book = await dbGet('books', Number(b.dataset.id));
-      if (!book) return;
-      book.favorite = !book.favorite;
-      book.updatedAt = Date.now();
-      await dbPut('books', book);
-      toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
-      rerender();
-    }));
-  }
-
-  function booksAreaHtml(books, catMap) {
-    if (!books.length) return '';
-    if (state.view === 'list') {
-      return `<div class="book-list">${books.map((b) => bookRow(b, catMap.get(b.categoryId))).join('')}</div>`;
-    }
-    return `<div class="book-grid">${books.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`;
-  }
-
-  function bindFilterBar(rerender) {
-    const fCat = document.getElementById('f-cat');
-    const fAuthor = document.getElementById('f-author');
-    const fSort = document.getElementById('f-sort');
-    if (fAuthor) fAuthor.addEventListener('change', () => { state.filterAuthor = fAuthor.value; rerender(); });
-    if (fCat) fCat.addEventListener('change', () => {
-      state.filterCategory = fCat.value;
-      if (location.hash.startsWith('#/category/')) {
-        location.hash = fCat.value ? `#/category/${fCat.value}` : '#/';
-      } else {
-        rerender();
-      }
-    });
-    if (fSort) fSort.addEventListener('change', () => { state.sortBy = fSort.value; rerender(); });
-  }
-
-  async function renderCategory(catId) {
-    const cat = await getCategory(catId);
-    if (!cat) { renderLibrary(); return; }
-    const cats = await getCategories();
-    const childIds = cats.filter((c) => c.parent === cat.id).map((c) => c.id);
-    const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds], author: state.filterAuthor });
-    const children = cats.filter((c) => c.parent === cat.id);
-    const allBooks = await dbGetAll('books');
-    const childCounts = {};
-    allBooks.forEach((b) => { childCounts[b.categoryId] = (childCounts[b.categoryId] || 0) + 1; });
-    const authors = uniqueAuthors(allBooks);
-
-    $app.innerHTML = `
-      <a href="#/" class="back-link">← Кутубхона</a>
-      <h1 class="page-title">${esc(cat.name)}</h1>
-      <p class="page-sub">${list.length} китоб</p>
-      ${children.length ? `
-        <div class="sub-chips">
-          ${children.map((c) => `<a class="sub-chip" href="#/category/${c.id}">${esc(c.name)} <b>${childCounts[c.id] || 0}</b></a>`).join('')}
-        </div>` : ''}
-      ${filterBarHtml(cats, catId, authors)}
-      ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState(ICO.inbox, 'Бу туркумда ҳозирча китоб йўқ', 'Туркум ичидаги китоблар шу ерда кўринади')}
-    `;
-    bindFilterBar(() => renderCategory(catId));
-    bindViewToggle(() => renderCategory(catId));
-    bindBookRows(() => renderCategory(catId));
-  }
-
-  async function renderFavorites() {
-    const { list, catMap, cats } = await renderList({ favorite: true, author: state.filterAuthor, categoryId: state.filterCategory });
-    const authors = uniqueAuthors(await dbGetAll('books'));
-    $app.innerHTML = `
-      <h1 class="page-title">${ICO.bookmark} Саҳифа белгиси</h1>
-      <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
-      ${filterBarHtml(cats, state.filterCategory, authors)}
-      ${list.length ? booksAreaHtml(list, catMap)
-        : emptyState(ICO.bookmark, 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасидаги юлдузча тугмаси билан китобни белгилаб қўйинг')}
-    `;
-    bindFilterBar(() => renderFavorites());
-    bindViewToggle(() => renderFavorites());
-    bindBookRows(() => renderFavorites());
-  }
-
-  async function renderAuthors() {
-    const books = await dbGetAll('books');
-    const map = new Map();
-    books.forEach((b) => {
-      bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
-    });
-    const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
-
-    $app.innerHTML = `
-      <h1 class="page-title">Муаллифлар</h1>
-      <p class="page-sub">${authors.length} та муаллиф — китоблар сони бўйича</p>
-      ${authors.length
-        ? `<div class="sec-grid">${authors.map(([name, count]) => `
-            <a class="sec-card" href="#/author/${encodeURIComponent(name)}">
-              <span class="sec-num">${count}</span>
-              <span class="sec-info">
-                <span class="sec-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span><br>
-                <span class="sec-count">${count} китоб</span>
-              </span>
-            </a>`).join('')}</div>`
-        : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади')}
-    `;
-  }
-
-  async function renderAuthor(name) {
-    const decoded = safeDecode(name);
-    const books = (await dbGetAll('books')).filter((b) => bookPeople(b).includes(decoded));
-    const cats = await getCategories();
-    const catMap = new Map(cats.map((c) => [c.id, c]));
-
-    $app.innerHTML = `
-      <a href="#/authors" class="back-link">← Муаллифлар</a>
-      <h1 class="page-title ${isArabic(decoded) ? 'arabic' : ''}">${esc(decoded)}</h1>
-      <p class="page-sub">${books.length} китоб</p>
-      ${books.length
-        ? booksAreaHtml(books, catMap)
-        : emptyState(ICO.inbox, 'Китоб топилмади', 'Бу муаллифнинг китоблари олиб ташланган бўлиши мумкин')}
-    `;
-    bindBookRows(() => renderAuthor(name));
-  }
-
-  async function renderLibrary() {
-    const books = await dbGetAll('books');
-    const cats = await getCategories();
-    const catMap = new Map(cats.map((c) => [c.id, c]));
-    const counts = {
-      all: books.length,
-      fav: books.filter((b) => b.favorite).length,
-    };
-    const tab = state.libTab;
-    const tabs = [
-      { id: 'all', label: 'Барчаси', count: counts.all },
-      { id: 'fav', label: 'Сараланганлар', count: counts.fav },
-      { id: 'authors', label: 'Муаллифлар' },
-      { id: 'cats', label: 'Туркумлар' },
-    ];
-    const tabsHtml = `
-      <div class="lib-tabs">
-        ${tabs.map((t) => `<button class="lib-tab ${tab === t.id ? 'active' : ''}" data-tab="${t.id}">${esc(t.label)}${t.count != null ? ` <b>${t.count}</b>` : ''}</button>`).join('')}
-      </div>`;
-
-    const emptyAction = tab === 'all' && !state.filterCategory && !state.filterAuthor && isAdmin()
-      ? '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>'
-      : '';
-    let body = '';
-    if (tab === 'authors') {
-      const map = new Map();
-      books.forEach((b) => {
-        bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
-      });
-      const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
-      body = authors.length
-        ? `<div class="sec-grid">${authors.map(([name, count]) => `
-            <a class="sec-card" href="#/author/${encodeURIComponent(name)}">
-              <span class="sec-num">${count}</span>
-              <span class="sec-info">
-                <span class="sec-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span><br>
-                <span class="sec-count">${count} китоб</span>
-              </span>
-            </a>`).join('')}</div>`
-        : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади');
-    } else if (tab === 'cats') {
-      const counts = {};
-      books.forEach((b) => {
-        const c = catMap.get(b.categoryId);
-        if (!c) return;
-        counts[c.id] = (counts[c.id] || 0) + 1;
-        if (c.parent) counts[c.parent] = (counts[c.parent] || 0) + 1;
-      });
-      const parents = cats.filter((c) => !c.parent);
-      body = parents.length
-        ? `<div class="sec-grid">${parents.map((c) => {
-            const kids = cats.filter((k) => k.parent === c.id);
-            return `
-            <a class="sec-card" href="#/category/${c.id}">
-              <span class="sec-num">${counts[c.id] || 0}</span>
-              <span class="sec-info">
-                <span class="sec-name">${esc(c.name)}</span><br>
-                <span class="sec-count">${counts[c.id] || 0} китоб</span>
-                ${kids.length ? `<span class="sec-chips">${kids.slice(0, 4).map((k) => `<span class="sec-chip">${esc(k.name)} <b>${counts[k.id] || 0}</b></span>`).join('')}${kids.length > 4 ? `<span class="sec-chip">+${kids.length - 4}</span>` : ''}</span>` : ''}
-              </span>
-            </a>`;
-          }).join('')}</div>`
-        : emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
-    } else {
-      const opts = { author: state.filterAuthor, categoryId: state.filterCategory };
-      if (tab === 'fav') opts.favorite = true;
-      const { list } = await renderList(opts);
-      const authors = uniqueAuthors(books);
-      body = `
-        ${filterBarHtml(cats, state.filterCategory, authors)}
-        ${list.length ? booksAreaHtml(list, catMap)
-          : emptyState(ICO.library, 'Бу йўналишда китоб йўқ', 'Фильтрни ўзгартириб кўринг ёки янги китоб қўшинг', emptyAction)}`;
-    }
-
-    $app.innerHTML = `
-      <h1 class="page-title">Кутубхона</h1>
-      <p class="page-sub">${books.length} та китоб — ҳаммаси бир жойда</p>
-      ${tabsHtml}
-      ${body}
-    `;
-    document.querySelectorAll('.lib-tab').forEach((b) => b.addEventListener('click', () => {
-      state.libTab = b.dataset.tab;
-      localStorage.setItem('kitob-libtab', b.dataset.tab);
-      renderLibrary();
-    }));
-    if (tab !== 'authors' && tab !== 'cats') {
-      bindFilterBar(() => renderLibrary());
-      bindViewToggle(() => renderLibrary());
-      bindBookRows(() => renderLibrary());
-    }
-    const emptyAdd = document.getElementById('empty-add');
-    if (emptyAdd) emptyAdd.addEventListener('click', () => openBookForm());
-  }
-
-  async function renderSearch(query) {
-    const { list, catMap } = await renderList({ query });
-    $app.innerHTML = `
-      <a href="#/" class="back-link">← Кутубхона</a>
-      <h1 class="page-title">Излаш натижалари</h1>
-      <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
-      ${list.length
-        ? booksAreaHtml(list, catMap)
-        : emptyState(ICO.search, 'Ҳеч нарса топилмади', 'Бошқа сўз билан излаб кўринг')}
-    `;
-    bindBookRows(() => renderSearch(query));
-  }
-
-  async function renderBook(id) {
-    const book = await dbGet('books', Number(id));
-    if (!book) { location.hash = '#/'; return; }
-    const cat = await getCategory(book.categoryId);
-    const fileUrl = book.file
-      ? trackUrl(URL.createObjectURL(book.file))
-      : safeUrl(book.fileUrl);
-
-    $app.innerHTML = `
-      <a href="${routeHistory.length > 1 ? esc(routeHistory[routeHistory.length - 2]) : '#'}" class="back-link">← Орқага</a>
-      <div class="detail-card">
-        <div>
-          <div class="detail-cover">${coverHtml(book)}</div>
-        </div>
-        <div class="detail-info">
-          <h2 class="${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
-          ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : '<p class="detail-author">Муаллиф кўрсатилмаган</p>'}
-          <div class="meta-list">
-            ${cat ? `<span class="meta-chip"><b>${esc(cat.name)}</b></span>` : ''}
-            ${book.year ? `<span class="meta-chip">Йил: <b>${esc(book.year)}</b></span>` : ''}
-            ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
-            ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
-            ${book.tarjimon ? `<span class="meta-chip ${isArabic(book.tarjimon) ? 'arabic' : ''}">Таржимон: <b>${esc(book.tarjimon)}</b></span>` : ''}
-            ${book.textQuality ? `<span class="meta-chip">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
-            <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
-            ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
-            ${(book.file || book.fileUrl) ? `<span class="meta-chip">Формат: <b>${formatLabel(book)}</b></span>` : ''}
-            ${sizeLabel((book.file && book.file.size) || book.fileSize) ? `<span class="meta-chip">Ҳажм: <b>${sizeLabel((book.file && book.file.size) || book.fileSize)}</b></span>` : ''}
-          </div>
-          ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
-          ${book.sources ? `
-            <div class="sources-block">
-              <h4>Манбалар</h4>
-              <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
-            </div>` : ''}
-
-        </div>
-      </div>
-      <div class="detail-spacer"></div>
-      <div class="reader-bar detail-bar">
-        ${canReadText(book) ? `<a class="rbtn" href="#/text/${book.id}">${ICO.bookOpen} <span>Матн</span></a>
-        <span class="rb-sep"></span>` : ''}
-        ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.pdf} <span>Ўқиш</span></a>
-        <span class="rb-sep"></span>` : ''}
-        ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
-        <span class="rb-sep"></span>` : ''}
-        <button class="rbtn" id="btn-fav">${book.favorite ? ICO.star + ' <span>Белгиланган</span>' : ICO.starOff + ' <span>Белгилаш</span>'}</button>
-        <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
-      </div>
-      ${isAdmin() ? `
-      <div class="reader-bar admin-bar">
-        ${book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="rbtn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>` : ''}
-        ${!book.published && book.file ? `<button class="rbtn" id="btn-publish">${ICO.up} <span>Нашр</span></button>` : ''}
-        <button class="rbtn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
-        <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>
-      </div>` : ''}
-    `;
-
-    document.getElementById('btn-fav').addEventListener('click', async (e) => {
-      book.favorite = !book.favorite;
-      book.updatedAt = Date.now();
-      await dbPut('books', book);
-      e.currentTarget.innerHTML = book.favorite ? ICO.star + ' Белгиланган' : ICO.starOff + ' Белгилаш';
-      toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
-    });
-
-    document.getElementById('btn-share').addEventListener('click', async () => {
-      const shareData = {
-        title: book.title,
-        text: `${book.title}${book.author ? ' — ' + book.author : ''}`,
-        url: location.href,
-      };
-      if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-        } catch {}
-      } else {
-        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
-        toast('Ҳавола нусхаланди');
-      }
-    });
-
-    const btnPublish = document.getElementById('btn-publish');
-    if (btnPublish) btnPublish.addEventListener('click', async () => {
-      if (!ghToken()) { toast('Созламаларда GitHub токен сақланг'); return; }
-      btnPublish.disabled = true;
-      toast('Нашр этилмоқда…');
-      try {
-        await publishBook(book);
-        toast('Китоб нашр этилди — ҳаммага кўринади');
-        render();
-      } catch (err) {
-        toast('Нашр этилмади: ' + err.message);
-        btnPublish.disabled = false;
-      }
-    });
-
-    const btnAiText = document.getElementById('btn-ai-text');
-    if (btnAiText) btnAiText.addEventListener('click', () => runAiText(book));
-
-    const btnEdit = document.getElementById('btn-edit');
-    if (btnEdit) btnEdit.addEventListener('click', () => openBookForm(book));
-
-    const btnDel = document.getElementById('btn-del');
-    if (btnDel) btnDel.addEventListener('click', () => {
-      if (!requireAdmin()) return;
-      const modal = openModal(`
-        <div class="confirm-box">
-          <h3>Китобни ўчириш</h3>
-          <p>«${esc(book.title)}» китобини чиндан ҳам ўчирасизми? Бу амални қайтариб бўлмайди.</p>
-          <div class="modal-actions">
-            <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
-            <button class="btn btn-danger" id="c-del">Ўчириш</button>
-          </div>
-        </div>`);
-      modal.querySelector('#c-cancel').addEventListener('click', closeModal);
-      modal.querySelector('#c-del').addEventListener('click', async () => {
-        if (!requireAdmin()) return;
-        await dbDelete('books', book.id);
-        closeModal();
-        toast('Китоб очирилди');
-        location.hash = '#/';
-        render();
-      });
-    });
-  }
-
-  function isArabic(s) {
-    return /[\u0600-\u06FF]/.test(String(s || ''));
-  }
-
-  function catSelectHtml(cats, selected) {
-    const parents = cats.filter((c) => !c.parent);
-    return parents.map((p) => {
-      const kids = cats.filter((c) => c.parent === p.id);
-      const opt = (c, indent) => `<option value="${esc(c.id)}" ${selected === c.id ? 'selected' : ''}>${indent ? '— ' : ''}${esc(c.name)}</option>`;
-      return `${opt(p)}${kids.map((k) => opt(k, true)).join('')}`;
-    }).join('');
-  }
-
-  async function openBookForm(existing) {
-    if (!requireAdmin()) return;
-    const cats = await getCategories();
-    const b = existing || { favorite: false };
-    const modal = openModal(`
-      <h3>${existing ? 'Китобни таҳрирлаш' : 'Янги китоб қўшиш'}</h3>
-      <form id="book-form">
-        <div class="form-grid">
-          <div class="field full">
-            <label>Китоб номи *</label>
-            <input name="title" required value="${esc(b.title || '')}">
-          </div>
-          <div class="field">
-            <label>Муаллиф</label>
-            <input name="author" value="${esc(b.author || '')}">
-          </div>
-          <div class="field">
-            <label>Нашр йили</label>
-            <input name="year" value="${esc(b.year || '')}">
-          </div>
-          <div class="field">
-            <label>Нашриёт</label>
-            <input name="publisher" value="${esc(b.publisher || '')}">
-          </div>
-          <div class="field">
-            <label>Муҳаққиқ / тартиблаган</label>
-            <input name="muhaqqiq" value="${esc(b.muhaqqiq || '')}">
-          </div>
-          <div class="field">
-            <label>Таржимон</label>
-            <input name="tarjimon" value="${esc(b.tarjimon || '')}">
-          </div>
-          <div class="field">
-            <label>Туркум</label>
-            <select name="categoryId">
-              <option value="">— Танланмаган —</option>
-              ${catSelectHtml(cats, b.categoryId)}
-            </select>
-          </div>
-          <div class="field full">
-            <label>Матн сифати</label>
-            <select name="textQuality">
-              <option value="" ${!b.textQuality ? 'selected' : ''}>— Кўрсатилмаган —</option>
-              ${Object.entries(TEXT_QUALITY).map(([k, v]) => `<option value="${k}" ${b.textQuality === k ? 'selected' : ''}>${v}</option>`).join('')}
-            </select>
-          </div>
-          <div class="field">
-            <label>Умумий саҳифалар сони</label>
-            <input name="pages" type="number" min="0" value="${b.pages || ''}">
-          </div>
-          <div class="field full">
-            <label>Тавсиф / изоҳ</label>
-            <textarea name="description">${esc(b.description || '')}</textarea>
-          </div>
-          <div class="field full">
-            <label>Манбалар (хатмда ўтган нашрлар, асосланган манбалар)</label>
-            <textarea name="sources" style="min-height:60px">${esc(b.sources || '')}</textarea>
-          </div>
-          <div class="field">
-            <label>Муқова расми</label>
-            <input name="cover" type="file" accept="image/*">
-          </div>
-          <div class="field">
-            <label>Китоб файли (PDF / EPUB / DOCX)</label>
-            <input name="file" type="file" accept=".pdf,.epub,.docx,.doc,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
-          </div>
-          <div class="field full">
-            <label>Файл ҳаволаси (URL) — нашр этилган каталог учун</label>
-            <input name="fileUrl" value="${esc(b.fileUrl || '')}" placeholder="Масалан: files/kitob.pdf ёки https://…">
-          </div>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-outline" id="bf-cancel">Бекор қилиш</button>
-          <button type="submit" class="btn btn-primary">${existing ? 'Сақлаш' : 'Қўшиш'}</button>
-        </div>
-      </form>
-    `);
-
-    modal.querySelector('#bf-cancel').addEventListener('click', closeModal);
-
-    modal.querySelector('#book-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        await saveBookForm(e, existing, b);
-      } catch (err) {
-        console.error('Kitob saqlashda xatolik:', err);
-        if (err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
-          toast('Қурилма хотираси тўлган — кичикроқ файл билан синаб кўринг');
-        } else {
-          toast(`Сақлашда хатолик: ${err && err.message ? err.message : 'номаълум'}${err && err.name ? ` (${err.name})` : ''}`);
-        }
-      }
-    });
-  }
-
-  async function saveBookForm(e, existing, b) {
-      const fd = new FormData(e.target);
-      const rec = { ...b };
-      rec.title = fd.get('title').trim();
-      rec.author = fd.get('author').trim();
-      rec.year = fd.get('year').trim();
-      rec.publisher = fd.get('publisher').trim();
-      rec.muhaqqiq = fd.get('muhaqqiq').trim();
-      rec.tarjimon = fd.get('tarjimon').trim();
-      rec.categoryId = fd.get('categoryId') || null;
-      rec.pages = Number(fd.get('pages')) || null;
-      rec.description = fd.get('description').trim();
-      rec.sources = fd.get('sources').trim();
-      rec.textQuality = fd.get('textQuality') || null;
-      rec.fileUrl = fd.get('fileUrl').trim();
-      rec.updatedAt = Date.now();
-      if (!existing && !rec.pid) rec.pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-
-      const coverFile = fd.get('cover');
-      if (coverFile && coverFile.size) rec.cover = coverFile;
-      const bookFile = fd.get('file');
-      if (bookFile && bookFile.size) {
-        rec.file = bookFile;
-        rec.fileName = bookFile.name;
-        rec.fileType = bookFile.type;
-      }
-
-      if (!existing) {
-        rec.addedAt = Date.now();
-        rec.favorite = false;
-        rec.id = await dbPut('books', rec);
-      } else {
-        await dbPut('books', rec);
-      }
-      closeModal();
-      toast(existing ? 'Китоб сақланди' : 'Китоб қўшилди');
-      try { render(); } catch (err) { console.error('Renderda xatolik:', err); }
-      if (ghToken() && (rec.file || rec.fileUrl)) {
-        toast('GitHub га юкланмоқда…');
-        publishBook(rec).then(() => {
-          toast('Китоб нашр этилди — ҳаммага кўринади');
-          try { render(); } catch (err2) {}
-        }).catch((err) => toast('Нашр этилмади: ' + err.message));
-      } else if (!ghToken()) {
-        toast('Ҳаммага очилиши учун Созламаларда GitHub токен сақланг');
-      }
-  }
-
-  function renderSettings() {
-    const adminTools = isAdmin() ? `
-      <div class="settings-block">
-        <h3>Захирадан тиклаш</h3>
-        <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
-        <input type="file" id="s-import" accept=".json,application/json" style="display:none">
-        <button class="btn btn-soft" id="s-import-btn">${ICO.down} Импорт қилиш</button>
-      </div>
-      <div class="settings-block">
-        <h3>GitHub нашр</h3>
-        <p>Бу токен билан формадан қўшилган ҳар бир китоб автоматик равишда репозиторийга ёзилади: файл <b>files/</b> папкасига, маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Токен олиш: GitHub → Settings → Developer settings → Fine-grained personal access tokens → «abuyahyo/kitob» репозиторийини танлаб, <b>Contents: Read and write</b> рухсатини беринг. Токен фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди.</p>
-        <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off">
-        <button class="btn btn-primary" id="s-gh-save">${ICO.gear} Токенни сақлаш</button>
-      </div>
-      <div class="settings-block">
-        <h3>Gemini AI матн</h3>
-        <p>Китоб саҳифаларини AI ёрдамида сифатли матнга айлантириш учун Gemini калити керак: <b>aistudio.google.com/apikey</b> манзилидан бепул олинг («Create API key»). Калит фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди. Шунингдек, китоб аллақачон нашр этилган бўлиши керак.</p>
-        <input type="password" id="s-gemini-key" placeholder="AIza…" autocomplete="off">
-        <button class="btn btn-primary" id="s-gemini-save">${ICO.focus} Калитни сақлаш</button>
-      </div>` : '';
-    const adminBlock = isAdmin() ? `
-      <div class="settings-block">
-        <h3>Бошқарув</h3>
-        <p>Админ режими фаол — китоб қўшиш ва таҳрирлаш асбоблари очиқ.</p>
-        <button class="btn btn-outline" id="s-logout">Админ режимидан чиқиш</button>
-      </div>` : `
-      <div class="settings-block">
-        <h3>Бошқарув</h3>
-        <p>Китоб қўшиш ва таҳрирлаш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
-        <button class="btn btn-primary" id="s-admin-login">${ICO.gear} Админ сифатида кириш</button>
-      </div>`;
-    const curTheme = document.documentElement.dataset.theme || 'sepia';
-    const themeBtn = (val, label) => `<button class="btn ${curTheme === val ? 'btn-primary' : 'btn-outline'} theme-opt" data-theme="${val}">${label}</button>`;
-    $app.innerHTML = `
-      <h1 class="page-title">${ICO.gear} Созламалар</h1>
-      <p class="page-sub">Очиқ кутубхона созламалари</p>
-      <div class="settings-block">
-        <h3>Мавзу</h3>
-        <p>Илова кўринишини танланг — танлов қурилмада сақланади.</p>
-        <div class="theme-opts">${themeBtn('sepia', 'Кундузги мавзу')}${themeBtn('dark', 'Тунги мавзу')}</div>
-      </div>
-      ${adminBlock}
-      ${adminTools}
-    `;
-    document.querySelectorAll('.theme-opt').forEach((b) => {
-      b.addEventListener('click', () => {
-        const next = b.getAttribute('data-theme');
-        document.documentElement.dataset.theme = next;
-        localStorage.setItem('kitob-theme', next);
-        document.querySelectorAll('.theme-opt').forEach((x) => {
-          x.classList.toggle('btn-primary', x === b);
-          x.classList.toggle('btn-outline', x !== b);
-        });
-        toast(next === 'sepia' ? 'Кундузги мавзу' : 'Тунги мавзу');
-      });
-    });
-    const adminLogin = document.getElementById('s-admin-login');
-    if (adminLogin) adminLogin.addEventListener('click', openAdminLogin);
-    const adminLogout = document.getElementById('s-logout');
-    if (adminLogout) adminLogout.addEventListener('click', () => {
-      localStorage.removeItem('kitob-admin');
-      updateAdminUi();
-      toast('Админ режими ўчирилди');
-      render();
-    });
-    const sImportBtn = document.getElementById('s-import-btn');
-    if (sImportBtn) sImportBtn.addEventListener('click', () => document.getElementById('s-import').click());
-    const sImport = document.getElementById('s-import');
-    if (sImport) sImport.addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (f) importData(f);
-    });
-    const sGhSave = document.getElementById('s-gh-save');
-    if (sGhSave) sGhSave.addEventListener('click', () => {
-      const val = (document.getElementById('s-gh-token').value || '').trim();
-      if (val) {
-        localStorage.setItem('kitob-gh-token', val);
-        document.getElementById('s-gh-token').value = '';
-        toast('Токен сақланди — эндиланда қўшилган китоблар ҳаммага очилади');
-      } else {
-        localStorage.removeItem('kitob-gh-token');
-        toast('Токен ўчирилди');
-      }
-    });
-    const sGeminiSave = document.getElementById('s-gemini-save');
-    if (sGeminiSave) sGeminiSave.addEventListener('click', () => {
-      const val = (document.getElementById('s-gemini-key').value || '').trim();
-      if (val) {
-        localStorage.setItem('kitob-gemini-key', val);
-        document.getElementById('s-gemini-key').value = '';
-        toast('Gemini калити сақланди');
-      } else {
-        localStorage.removeItem('kitob-gemini-key');
-        toast('Gemini калити ўчирилди');
-      }
-    });
-  }
-
-  async function syncPublishedCatalog() {
-    try {
-      const res = await fetch('data/books.json', { cache: 'no-cache' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data.app !== 'kitob-catalog' || !Array.isArray(data.books)) return;
-      const all = await dbGetAll('books');
-      const published = all.filter((b) => b.published);
-      const byPid = new Map(published.map((b) => [b.pid, b]));
-      const keep = new Set();
-      for (const item of data.books) {
-        if (!item.pid) continue;
-        keep.add(item.pid);
-        const existing = byPid.get(item.pid);
-        const rec = { ...item, published: true };
-        if (existing) {
-          rec.id = existing.id;
-          rec.favorite = existing.favorite || false;
-          rec.currentPage = existing.currentPage || 0;
-          rec.lastOpenedAt = existing.lastOpenedAt;
-          if (existing.file) rec.file = existing.file;
-          if (existing.cover) rec.cover = existing.cover;
-          rec.addedAt = existing.addedAt || rec.addedAt || Date.now();
-          rec.updatedAt = existing.updatedAt || rec.updatedAt;
-        } else {
-          delete rec.id;
-          rec.addedAt = item.addedAt || Date.now();
-          rec.favorite = false;
-        }
-        await dbPut('books', rec);
-      }
-      for (const p of published) {
-        if (!keep.has(p.pid)) await dbDelete('books', p.id);
-      }
-    } catch {}
-  }
-
-  const GITHUB_REPO = 'abuyahyo/kitob';
-  const GITHUB_BRANCH = 'main';
-
-  function ghToken() {
-    return localStorage.getItem('kitob-gh-token') || '';
-  }
-
-  function ghPath(path) {
-    return path.split('/').map(encodeURIComponent).join('/');
-  }
-
-  async function ghGetFile(path) {
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}?ref=${GITHUB_BRANCH}`, {
-      headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json' },
-    });
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
-    return await res.json();
-  }
-
-  async function ghPutFile(path, message, contentB64, sha) {
-    const body = { message, content: contentB64, branch: GITHUB_BRANCH };
-    if (sha) body.sha = sha;
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      if (res.status === 401) throw new Error('GitHub токени нотўғри ёки муддатидан ўтган');
-      throw new Error('GitHub HTTP ' + res.status);
-    }
-    return await res.json();
-  }
-
-  function blobToBase64(blob) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result).split(',')[1]);
-      r.onerror = () => reject(new Error('Файл ўқилмади'));
-      r.readAsDataURL(blob);
-    });
-  }
-
-  function b64ToUtf8(b64) {
-    const bytes = Uint8Array.from(atob(String(b64).replace(/\s/g, '')), (c) => c.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  }
-
-  function utf8ToB64(s) {
-    const bytes = new TextEncoder().encode(s);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
-
-  function coverExt(blob) {
-    if (blob.type === 'image/png') return '.png';
-    if (blob.type === 'image/webp') return '.webp';
-    return '.jpg';
-  }
-
-  function bookFileExt(book) {
-    const name = String(book.fileName || '');
-    const dot = name.lastIndexOf('.');
-    if (dot > 0 && dot >= name.length - 6) return name.slice(dot).toLowerCase();
-    return isWordBook(book) ? '.docx' : '.pdf';
-  }
-
-  async function publishBook(book, statusCb) {
-    const say = statusCb || (() => {});
-    if (!ghToken()) throw new Error('GitHub токен йўқ');
-    if (!book.file && !book.fileUrl) throw new Error('Китоб файли йўқ');
-    const pid = book.pid || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
-    const fileUrl = book.fileUrl && /^files\//.test(book.fileUrl) ? book.fileUrl : `files/${pid}${bookFileExt(book)}`;
-    if (book.file) {
-      if (book.file.size > 95 * 1024 * 1024) throw new Error('Файл 95 МБ дан катта — GitHub веб-сайти орқали юкланг');
-      say('Китоб файли GitHub га юкланмоқда…');
-      const existing = await ghGetFile(fileUrl);
-      const b64 = await blobToBase64(book.file);
-      await ghPutFile(fileUrl, `Kitob fayli: ${book.title}`, b64, existing ? existing.sha : undefined);
-    }
-    let coverUrl = book.coverUrl || '';
-    if (book.cover) {
-      say('Муқова юкланмоқда…');
-      const cpath = `covers/${pid}${coverExt(book.cover)}`;
-      const cex = await ghGetFile(cpath);
-      const cb64 = await blobToBase64(book.cover);
-      await ghPutFile(cpath, `Muqova: ${book.title}`, cb64, cex ? cex.sha : undefined);
-      coverUrl = cpath;
-    }
-    say('Каталог (data/books.json) янгиланмоқда…');
-    const cat = await ghGetFile('data/books.json');
-    let data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: [] };
-    if (cat) {
-      data = JSON.parse(b64ToUtf8(cat.content));
-      if (!data || typeof data !== 'object' || !Array.isArray(data.books)) throw new Error('books.json формати нотўғри');
-    }
-    const entry = {
-      pid,
-      title: book.title || '',
-      author: book.author || '',
-      year: book.year || '',
-      publisher: book.publisher || '',
-      muhaqqiq: book.muhaqqiq || '',
-      tarjimon: book.tarjimon || '',
-      categoryId: book.categoryId || null,
-      description: book.description || '',
-      sources: book.sources || '',
-      textQuality: book.textQuality || null,
-      pages: book.pages || null,
-      addedAt: book.addedAt || Date.now(),
-      updatedAt: Date.now(),
-      fileSize: book.file ? book.file.size : (book.fileSize || null),
-      fileUrl,
-      fileName: book.fileName || fileUrl.split('/').pop(),
-    };
-    if (coverUrl) entry.coverUrl = coverUrl;
-    const idx = data.books.findIndex((x) => x && x.pid === pid);
-    if (idx >= 0) data.books[idx] = entry;
-    else data.books.push(entry);
-    data.exportedAt = new Date().toISOString();
-    await ghPutFile('data/books.json', `Katalog: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat ? cat.sha : undefined);
-    book.pid = pid;
-    book.fileUrl = fileUrl;
-    if (coverUrl) book.coverUrl = coverUrl;
-    book.published = true;
-    book.updatedAt = Date.now();
-    await dbPut('books', book);
-  }
-
-  const GEMINI_MODEL = 'gemini-3.8-flash';
-
-  function geminiKey() {
-    return localStorage.getItem('kitob-gemini-key') || '';
-  }
-
-  const AI_TEXT_PROMPT = [
-    'Булар бир китобнинг кетма-кет саҳифаларининг расмлари.',
-    'Расмлардаги матнни тўлиқ чиқариб олинг ва қуйидагича қайта ишланг:',
-    '- Имловий хатоларни тўлиқ тузатинг, тиниш белгиларини қўйиб, қаторларни тартибга келтиринг.',
-    '- Саҳифа рақамлари, колонтитуллар ва нашриёт штампаларини олиб ташланг.',
-    '- Асл матнга ўзгартириш киритманг: ҳадислар, арабча иборалар ва номлар айтилганидек сақлансин.',
-    '- Сарлавҳаларни # билан белгиланг.',
-    '- Ҳар бир манба саҳифани алоҳида чиқаринг: саҳифа матни олдидан ўз алоҳида қаторида @@SAHIFA@@ белгисини ёзинг (рақамсиз, фақат белги).',
-    '- Фақат матнни қайтаринг, изоҳ ёки тушунтириш ёзманг.',
-  ].join('\n');
-
-  async function geminiExtract(pagesJpegB64, onProgress) {
-    const key = geminiKey();
-    if (!key) throw new Error('Gemini калити йўқ');
-    const chunks = [];
-    for (let i = 0; i < pagesJpegB64.length; i += 6) chunks.push(pagesJpegB64.slice(i, i + 6));
-    const partsOut = [];
-    let pgCounter = 1;
-    for (let c = 0; c < chunks.length; c++) {
-      if (onProgress) onProgress(c + 1, chunks.length);
-      const parts = [{ text: AI_TEXT_PROMPT }];
-      for (const b64 of chunks[c]) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
-      let chunkText = '';
-      for (let attempt = 1; attempt <= 3; attempt++) {
-        try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1 } }),
-          });
-          const j = await res.json().catch(() => null);
-          if (!res.ok || !j || j.error) throw new Error('Gemini: ' + ((j && j.error && j.error.message) || 'HTTP ' + res.status));
-          const cand = j.candidates && j.candidates[0];
-          chunkText = cand && cand.content && cand.content.parts ? cand.content.parts.map((p) => p.text || '').join('') : '';
-          if (!chunkText.trim()) {
-            const block = j.promptFeedback && j.promptFeedback.blockReason ? ' — блокланди (' + j.promptFeedback.blockReason + ')' : '';
-            const fin = cand && cand.finishReason && cand.finishReason !== 'STOP' ? ' — ' + cand.finishReason : '';
-            throw new Error('Gemini бўш жавоб қайтарди' + block + fin);
-          }
-          break;
-        } catch (err) {
-          const msg = String((err && err.message) || err);
-          const retriable = /HTTP (429|500|503|504)|high demand|overloaded|unavailable|бўш жавоб|failed to fetch|networkerror|load failed|timed?\s*out/i.test(msg);
-          if (attempt < 3 && retriable) {
-            if (onProgress) onProgress(c + 1, chunks.length, `Gemini банд — қайта уринмоқда (${attempt}/2), ~15 сония кутинг…`);
-            await new Promise((r) => setTimeout(r, 15000));
-          } else {
-            throw err;
-          }
-        }
-      }
-      if (!chunkText.trim()) throw new Error('Gemini бўш жавоб қайтарди');
-      const segs = chunkText.trim().split(/\s*@@\s*SAHIFA\s*@@\s*/);
-      const list = segs.filter((t, i) => i > 0 || t.trim());
-      if (list.length === chunks[c].length) {
-        for (const t of list) {
-          if (t.trim()) partsOut.push({ pg: pgCounter++, text: t.trim() });
-        }
-      } else {
-        partsOut.push({ pg: pgCounter++, text: chunkText.trim().replace(/\s*@@\s*SAHIFA\s*@@\s*/g, '\n\n') });
-      }
-    }
-    return partsOut;
-  }
-
-  async function renderBookPagesToJpeg(book, onProgress) {
-    const doc = await getPdfDoc(book);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const out = [];
-    for (let p = 1; p <= doc.numPages; p++) {
-      if (onProgress) onProgress(p, doc.numPages);
-      const page = await doc.getPage(p);
-      const vp = page.getViewport({ scale: 2 });
-      canvas.width = vp.width;
-      canvas.height = vp.height;
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, vp.width, vp.height);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
-      const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.72));
-      page.cleanup();
-      if (!blob) throw new Error('Саҳифа расмга айлантирилмади');
-      out.push(await blobToBase64(blob));
-    }
-    return out;
-  }
-
-  async function aiTextPublish(book, text, statusCb) {
-    const say = statusCb || (() => {});
-    if (!ghToken()) throw new Error('GitHub токени йўқ — Созламаларда токенни сақланг');
-    if (!book.pid) throw new Error('Аввал китобни нашр этилинг');
-    const paged = Array.isArray(text);
-    const path = paged ? `text/${book.pid}.json` : `text/${book.pid}.txt`;
-    say('AI матн GitHub га ёзилмоқда…');
-    const existing = await ghGetFile(path);
-    const content = paged
-      ? JSON.stringify(Object.assign({}, ...text.map((p) => ({ [p.pg]: p.text }))), null, 1)
-      : text;
-    await ghPutFile(path, `${paged ? 'AI matn (sahifalangan)' : 'AI матн'}: ${book.title}`, utf8ToB64(content), existing ? existing.sha : undefined);
-    say('Каталог янгиланмоқда…');
-    const cat = await ghGetFile('data/books.json');
-    if (!cat) throw new Error('books.json топилмади');
-    const data = JSON.parse(b64ToUtf8(cat.content));
-    const idx = data.books.findIndex((x) => x && x.pid === book.pid);
-    if (idx < 0) throw new Error('Китоб каталогда топилмади — аввал нашр этилинг');
-    data.books[idx].textUrl = path;
-    data.books[idx].updatedAt = Date.now();
-    data.exportedAt = new Date().toISOString();
-    await ghPutFile('data/books.json', `Katalog AI matn: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat.sha);
-    book.textUrl = path;
-    book.updatedAt = Date.now();
-    await dbPut('books', book);
-  }
-
-  function buildToc(text) {
-    const lines = String(text).replace(/\r/g, '').split('\n');
-    const hasToc = lines.some((l) => /^#{1,3}\s/.test(l) && /мундарижа/i.test(l));
-    if (hasToc) return text;
-    const heads = [];
-    for (const l of lines) {
-      const m = l.match(/^#{1,2}\s+(.+)$/);
-      if (m) heads.push(m[1].trim());
-    }
-    if (heads.length < 2) return text;
-    const toc = ['# Мундарижа', '', ...heads.map((h, i) => `${i + 1}. ${h}`)];
-    return toc.join('\n') + '\n\n' + text;
-  }
-
-  async function runAiText(book) {
-    if (!requireAdmin()) return;
-    if (isWordBook(book)) { toast('DOCX китоблар учун AI матн керак эмас'); return; }
-    if (!book.pid) { toast('Аввал китобни нашр этилинг (Нашр тугмаси)'); return; }
-    if (!geminiKey()) { toast('Созламаларда Gemini калитини сақланг (aistudio.google.com/apikey)'); return; }
-    if (!ghToken()) { toast('Созламаларда GitHub токенини сақланг'); return; }
-    const modal = openModal(`
-      <h3>AI матн — ${esc(book.title)}</h3>
-      <p id="ai-status">Саҳифа расмлари тайёрланмоқда…</p>
-      <textarea id="ai-text-area" rows="14" style="display:none;width:100%"></textarea>
-      <div class="modal-actions">
-        <button class="btn btn-soft" id="ai-cancel">Бекор қилиш</button>
-        <button class="btn btn-primary" id="ai-save" style="display:none">Сақлаш ва нашр этиш</button>
-      </div>
-    `);
-    const statusEl = modal.querySelector('#ai-status');
-    const area = modal.querySelector('#ai-text-area');
-    const saveBtn = modal.querySelector('#ai-save');
-    modal.querySelector('#ai-cancel').addEventListener('click', closeModal);
-    try {
-      const say = (m) => { statusEl.textContent = m; };
-      say('Саҳифа расмлари тайёрланмоқда…');
-      const images = await renderBookPagesToJpeg(book, (p, n) => say(`Саҳифа расмлари тайёрланмоқда: ${p} / ${n}…`));
-      say('Gemini ишлаяпти…');
-      const pages = await geminiExtract(images, (c, n, msg) => say(msg || `Gemini ишлаяпти: ${c} / ${n} гуруҳ…`));
-      const text = buildToc(pages.map((p) => p.text).join('\n\n'));
-      area.value = text;
-      area.style.display = '';
-      saveBtn.style.display = '';
-      statusEl.textContent = 'Матн тайёр — кўриб чиқинг, хатоларни тузатишингиз мумкин:';
-      saveBtn.addEventListener('click', async () => {
-        saveBtn.disabled = true;
-        try {
-          const edited = area.value !== text;
-          await aiTextPublish(book, edited ? area.value : pages, say);
-          closeModal();
-          toast('AI матн сақланди — барча фойдаланувчиларга кўринади');
-        } catch (err) {
-          saveBtn.disabled = false;
-          toast('Сақланмади: ' + String((err && err.message) || err));
-        }
-      });
-    } catch (err) {
-      statusEl.textContent = 'Хатолик: ' + String((err && err.message) || err);
-    }
-  }
-
-  async function importData(file) {
-    if (!requireAdmin()) return;
-    try {
-      const text = await file.text();
-      const data = JSON.parse(text);
-      if (data.app !== 'kitob' || !Array.isArray(data.books)) throw new Error('bad format');
-      const strip = (b) => { delete b.published; return b; };
-      const existing = await dbGetAll('books');
-      const key = (b) => `${(b.title || '').toLowerCase()}|${(b.author || '').toLowerCase()}`;
-      const existingMap = new Map(existing.map((b) => [key(b), b]));
-      let added = 0, updated = 0;
-      for (const item of data.books.map(strip)) {
-        delete item.id;
-        const match = existingMap.get(key(item));
-        if (match) {
-          await dbPut('books', { ...match, ...item, id: match.id });
-          updated++;
-        } else {
-          await dbPut('books', { ...item, addedAt: item.addedAt || Date.now() });
-          added++;
-        }
-      }
-      toast(`Импорт: ${added} қўшилди, ${updated} янгиланди`);
-      render();
-    } catch {
-      toast('Файлни ўқиб бўлмади — нотўғри захира формати');
-    }
-  }
-
-  function canReadText(book) {
-    if (isEpubBook(book)) return false;
-    return Boolean(book.file || safeUrl(book.fileUrl));
-  }
-
-  const pdfDocCache = new Map();
-  const pdfTextCache = new Map();
-  const ocrTextCache = new Map();
-  const ocrWorkers = new Map();
-  const bookScriptCache = new Map();
-  const bookFullTextCache = new Map();
-
-  async function getPdfDoc(book) {
-    if (pdfDocCache.has(book.id)) return pdfDocCache.get(book.id);
-    const lib = window.pdfjsLib;
-    if (!lib) throw new Error('pdf.js юкланмади — саҳифани янгилаб қайтадан киринг');
-    const src = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
-    if (!src) throw new Error('Китоб файли топилмади');
-    const doc = await Promise.race([
-      lib.getDocument({ url: src }).promise,
-      new Promise((_, rej) => setTimeout(() => rej(new Error('PDF юклаш кутилмади (тайм-аут) — саҳифани тўлиқ ёпиб, қайта киринг')), 45000)),
-    ]);
-    pdfDocCache.set(book.id, doc);
-    return doc;
-  }
-
-  async function getPdfPageText(doc, bookId, pg) {
-    const key = `${bookId}:${pg}`;
-    if (pdfTextCache.has(key)) return pdfTextCache.get(key);
-    const page = await doc.getPage(pg);
-    const content = await page.getTextContent();
-    let text = '';
-    for (const item of content.items) {
-      if (typeof item.str !== 'string') continue;
-      text += item.str;
-      if (item.hasEOL) text += '\n';
-    }
-    text = cleanPageText(text);
-    pdfTextCache.set(key, text);
-    return text;
-  }
-
-  function cleanPageText(text) {
-    let t = String(text || '').normalize('NFKC');
-    t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD\uF000-\uF8FF]/g, '');
-    t = t.replace(/[ \t]+/g, ' ');
-    const lines = t.split('\n').map((l) => l.trim()).filter(Boolean);
-    return lines.join('\n').trim();
-  }
-
-  function loadMammoth() {
-    if (window.mammoth) return Promise.resolve();
-    return new Promise((resolve, reject) => {
-      const sc = document.createElement('script');
-      sc.src = './js/mammoth.browser.min.js';
-      sc.onload = resolve;
-      sc.onerror = () => reject(new Error('DOCX кутубхонаси юкланмади'));
-      document.head.appendChild(sc);
-    });
-  }
-
-  async function getDocxBuffer(book) {
-    if (book.file) return await book.file.arrayBuffer();
-    const url = safeUrl(book.fileUrl);
-    if (!url) throw new Error('Китоб файли топилмади');
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return await res.arrayBuffer();
-  }
-
-  async function getOcrWorker(lang) {
-    if (ocrWorkers.has(lang)) return ocrWorkers.get(lang);
-    if (!window.Tesseract) {
-      await new Promise((resolve, reject) => {
-        const sc = document.createElement('script');
-        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-        sc.onload = resolve;
-        sc.onerror = () => reject(new Error('OCR кутубхонаси юкланмади — интернет керак'));
-        document.head.appendChild(sc);
-      });
-    }
-    const worker = await window.Tesseract.createWorker(lang);
-    try {
-      await worker.setParameters({ preserve_interword_spaces: '1' });
-    } catch (err) { }
-    ocrWorkers.set(lang, worker);
-    return worker;
-  }
-
-  async function ocrPdfPage(doc, bookId, pg, statusEl, lang) {
-    const key = `${bookId}:${pg}`;
-    if (ocrTextCache.has(key)) return ocrTextCache.get(key);
-    if (statusEl) statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
-    const worker = await getOcrWorker(lang || 'uzb_cyrl');
-    const page = await doc.getPage(pg);
-    const viewport = page.getViewport({ scale: 2 });
-    const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-    const { data } = await worker.recognize(canvas);
-    const text = (data.text || '').trim();
-    ocrTextCache.set(key, text);
-    return text;
-  }
-
-  function detectScript(s) {
-    const counts = { ara: 0, cyrl: 0, lat: 0 };
-    for (const ch of String(s || '')) {
-      const c = ch.codePointAt(0);
-      if (c >= 0x600 && c <= 0x6ff) counts.ara++;
-      else if (c >= 0x400 && c <= 0x4ff) counts.cyrl++;
-      else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) counts.lat++;
-    }
-    if (counts.ara > 0 && counts.ara >= counts.cyrl && counts.ara >= counts.lat) return 'ara';
-    if (counts.lat > 0 && counts.lat > counts.cyrl) return 'lat';
-    return 'cyrl';
-  }
-
-  function ocrLangForScript(script) {
-    if (script === 'ara') return 'ara';
-    if (script === 'lat') return 'uzb';
-    return 'uzb_cyrl';
-  }
-
-  function applyPageDir(el, script) {
-    el.setAttribute('dir', script === 'ara' ? 'rtl' : 'ltr');
-  }
-
-  async function detectBookScript(doc, bookId) {
-    if (bookScriptCache.has(bookId)) return bookScriptCache.get(bookId);
-    let sample = '';
-    const limit = Math.min(3, doc.numPages || 1);
-    for (let p = 1; p <= limit; p++) {
-      try {
-        sample += '\n' + ((await getPdfPageText(doc, bookId, p)) || '');
-      } catch (err) { sample += ''; }
-    }
-    const script = detectScript(sample);
-    bookScriptCache.set(bookId, script);
-    return script;
-  }
-
-  function looksHeading(line) {
-    const t = String(line || '').trim();
-    if (t.length < 3 || t.length > 60) return false;
-    if (!/^[A-Za-z\u0400-\u04FF\u0600-\u06FF]/.test(t)) return false;
-    if (/[.,;:!?\u061F\u060C\u061B]$/.test(t)) return false;
-    if (/[.!?\u061F]\s/.test(t)) return false;
-    const words = t.split(/\s+/);
-    if (words.length > 10) return false;
-    return true;
-  }
-
-  function reflowText(text) {
-    const lines = String(text).replace(/\r/g, '').split('\n');
-    const out = [];
-    let cur = [];
-    const flush = () => {
-      for (const raw of cur) {
-        const line = raw.replace(/\s+/g, ' ').trim();
-        if (!line) continue;
-        if (/^#{1,3}\s+/.test(line)) { out.push({ t: line.replace(/^#{1,3}\s+/, ''), h: true, md: true }); continue; }
-        if (/^(\*{3,}|_{3,}|—{3,}|-{3,})$/.test(line)) { out.push({ sep: true, t: '' }); continue; }
-        const prev = out[out.length - 1];
-        const canJoin = Boolean(prev) && !prev.sep && !prev.h
-          && !/[.!?:;»”’)]$/.test(prev.t)
-          && !looksHeading(line)
-          && !/^[-–—•▪\[\d(]/.test(line)
-          && prev.t.length + line.length <= 500;
-        if (canJoin) { prev.t += ' ' + line; prev.merged = true; }
-        else out.push({ t: line, h: false });
-      }
-      cur = [];
-    };
-    for (const l of lines) {
-      if (!l.trim()) flush();
-      else cur.push(l);
-    }
-    flush();
-    for (const p of out) {
-      if (p.sep || p.merged || p.md) continue;
-      p.h = looksHeading(p.t);
-    }
-    return out;
-  }
-
-  function renderLines(text) {
-    return reflowText(text)
-      .map((p) => (p.sep ? '<hr class="tt-sep">' : (p.h ? `<h3>${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`)))
-      .join('');
-  }
-
-  function highlightSnippet(line, q) {
-    const nq = normText(q);
-    if (!nq) return esc(line);
-    const pat = [...nq].map((ch) => (ch === "'"
-      ? "['\\u02BB\\u02BC\\u2018\\u2019\\u00B4\\u02C8`]"
-      : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
-    try {
-      return esc(line).replace(new RegExp(pat, 'gi'), (m) => `<mark>${m}</mark>`);
-    } catch (err) { return esc(line); }
-  }
-
-  async function getBookPageTexts(doc, bookId, pagesCount, onProgress) {
-    if (bookFullTextCache.has(bookId)) return bookFullTextCache.get(bookId);
-    const arr = new Array(pagesCount + 1).fill('');
-    for (let p = 1; p <= pagesCount; p++) {
-      if (onProgress) onProgress(p);
-      try {
-        arr[p] = (await getPdfPageText(doc, bookId, p)) || '';
-      } catch (err) { arr[p] = ''; }
-    }
-    bookFullTextCache.set(bookId, arr);
-    return arr;
-  }
-
-  async function renderTextReader(id) {
-    const book = await dbGet('books', Number(id));
-    if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
-    const pageKey = `kitob-textpage:${book.id}`;
-    $app.innerHTML = `
-      <div class="reader-fabs">
-      <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
-      <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
-      </div>
-      <div class="tt-search" id="tt-search-panel" style="display:none">
-        <div class="tt-search-row">
-          <input type="search" id="tt-q" placeholder="Китоб ичида қидириш…">
-          <button class="btn btn-primary" id="tt-go">Топиш</button>
-          <button class="icon-btn" id="tt-sclose" aria-label="Ёпиш">${ICO.close}</button>
-        </div>
-        <div class="tt-results" id="tt-results"></div>
-      </div>
-      <div class="tt-toc-panel" id="tt-toc-panel">
-        <div class="tt-toc-head"><span>Мундарижа</span><button class="icon-btn" id="tt-toc-close" aria-label="Ёпиш">${ICO.close}</button></div>
-        <nav class="tt-toc-list" id="tt-toc-list"></nav>
-      </div>
-      <div class="turath-reader">
-        <div class="turath-status" id="tt-status">Юкланмоқда…</div>
-        <div class="turath-feed" id="tt-feed"></div>
-      </div>
-      <div class="reader-bar" id="tt-bar" style="display:none">
-        <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
-        <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
-        <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
-        <span class="rb-sep" id="tt-search-sep"></span>
-        <button class="rbtn tt-fbtn" id="tt-fsize" title="Шрифт олчами">Aa</button>
-        <span class="rb-sep"></span>
-        ${isWordBook(book) ? '' : `<button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button>`}
-        <span class="rb-sep" id="tt-toc-sep" style="display:none"></span>
-        <button class="rbtn" id="tt-toc-btn" style="display:none" title="Мундарижа">${ICO.list} <span>Мундарижа</span></button>
-        <span class="tt-pos" id="tt-pos"></span>
-      </div>
-    `;
-    const statusEl = document.getElementById('tt-status');
-    const feedEl = document.getElementById('tt-feed');
-    const posEl = document.getElementById('tt-pos');
-    const barEl = document.getElementById('tt-bar');
-    const readerCard = document.querySelector('.turath-reader');
-    const searchPanel = document.getElementById('tt-search-panel');
-    const scriptBtn = document.getElementById('tt-script');
-    const scriptSep = document.getElementById('tt-script-sep');
-    const sKey = `kitob-script:${book.id}`;
-    function applyScript(text, origScript) {
-      const mode = localStorage.getItem(sKey) || '';
-      if (mode === 'lat' && origScript !== 'lat') return translitCyr2Lat(text);
-      if (mode === 'cyr' && origScript !== 'cyrl') return translitLat2Cyr(text);
-      return text;
-    }
-    function tocWorthy(t, origScript) {
-      const str = String(t || '').trim();
-      if (!str) return false;
-      if (origScript !== 'ara' && detectScript(str) === 'ara') return false;
-      const bt = normText(book.title || '');
-      if (!bt) return true;
-      const nt = normText(str);
-      if (nt === bt) return false;
-      const clean = (x) => x.replace(/x/g, 'h').replace(/[^a-z0-9' ]/g, '').split(' ').filter(Boolean);
-      const tw = clean(nt);
-      const bw = new Set(clean(bt));
-      if (tw.length >= 3 && tw.every((w) => bw.has(w))) return false;
-      return true;
-    }
-
-    function setupTocPanel(headEntries) {
-      const tocBtn = document.getElementById('tt-toc-btn');
-      const tocPanel = document.getElementById('tt-toc-panel');
-      const tocList = document.getElementById('tt-toc-list');
-      if (!tocBtn || !tocPanel || !headEntries || headEntries.length < 2) return;
-      tocList.innerHTML = headEntries
-        .map((h, k) => `<button class="tt-toc-item" data-tt-jump="${h.id}"><span class="tt-toc-num">${k + 1}.</span>${esc(h.title)}</button>`)
-        .join('');
-      tocBtn.style.display = '';
-      const sep = document.getElementById('tt-toc-sep');
-      if (sep) sep.style.display = '';
-      tocBtn.addEventListener('click', () => { tocPanel.classList.toggle('open'); });
-      tocPanel.addEventListener('click', (e) => {
-        if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); return; }
-        const item = e.target.closest('.tt-toc-item');
-        if (!item) return;
-        tocPanel.classList.remove('open');
-        const el = document.getElementById(item.getAttribute('data-tt-jump'));
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    }
-
-    function setupScriptBtn(origScript) {
-      if (!scriptBtn || (origScript !== 'lat' && origScript !== 'cyrl')) return;
-      const isLat = origScript === 'lat';
-      const cur = localStorage.getItem(sKey) || '';
-      const dispLat = isLat ? cur !== 'cyr' : cur === 'lat';
-      scriptBtn.textContent = dispLat ? 'Кирилл' : 'Lotin';
-      scriptBtn.style.display = '';
-      scriptSep.style.display = '';
-      scriptBtn.addEventListener('click', () => {
-        const cur2 = localStorage.getItem(sKey) || '';
-        const next = isLat ? (cur2 === 'cyr' ? '' : 'cyr') : (cur2 === 'lat' ? '' : 'lat');
-        if (next) localStorage.setItem(sKey, next); else localStorage.removeItem(sKey);
-        render();
-      });
-    }
-    const resultsEl = document.getElementById('tt-results');
-
-    let fs = Number(localStorage.getItem('kitob-reader-font')) || 100;
-    function applyFs() {
-      readerCard.style.setProperty('--tt-fs', String(fs / 100));
-      localStorage.setItem('kitob-reader-font', String(fs));
-    }
-    applyFs();
-    const fontSteps = [70, 100, 130, 160, 200];
-    document.getElementById('tt-fsize').addEventListener('click', () => {
-      let idx = fontSteps.findIndex((v) => v >= fs);
-      if (idx < 0) idx = fontSteps.length - 1;
-      idx = (idx + 1) % fontSteps.length;
-      fs = fontSteps[idx];
-      applyFs();
-      toast(`Шрифт олчами: ${fs}%`);
-    });
-    const pdfBtn = document.getElementById('tt-pdf');
-    if (pdfBtn) pdfBtn.addEventListener('click', () => { location.hash = `#/read/${book.id}`; });
-
-    if (book.textUrl) {
-      try {
-        const res = await fetch(safeUrl(book.textUrl), { cache: 'no-cache' });
-        if (res.ok) {
-          const raw = (await res.text()).trim();
-          let pagesObj = null;
-          if (book.textUrl.endsWith('.json')) {
-            try { pagesObj = JSON.parse(raw); } catch (err) { pagesObj = null; }
-          }
-          if (pagesObj && typeof pagesObj === 'object' && !Array.isArray(pagesObj)) {
-            const entriesRaw = Object.keys(pagesObj)
-              .map(Number)
-              .filter((n) => Number.isFinite(n) && n > 0 && String(pagesObj[n] || '').trim())
-              .sort((a, b) => a - b)
-              .map((n) => ({ pg: n, text: String(pagesObj[n]).trim() }));
-            if (entriesRaw.length) {
-              const origScript = detectScript(entriesRaw.map((e) => e.text).join('\n'));
-              const entries = entriesRaw.map((e) => ({ pg: e.pg, text: applyScript(e.text, origScript) }));
-              setupScriptBtn(origScript);
-              const dirVal = detectScript(entries.map((e) => e.text).join('\n')) === 'ara' ? 'rtl' : 'ltr';
-              applyPageDir(feedEl, dirVal === 'rtl' ? 'ara' : 'lat');
-              statusEl.style.display = 'none';
-              barEl.style.display = '';
-              const parts = [];
-              for (const e of entries) for (const p of reflowText(e.text)) parts.push({ ...p, pg: e.pg });
-              const headIds = [];
-              parts.forEach((p, i) => { if (p.h) headIds.push(i); });
-              setupTocPanel(headIds
-                .filter((hi) => tocWorthy(parts[hi].t, origScript))
-                .map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
-              const lastPg = entries[entries.length - 1].pg;
-              let last = null;
-              let buf = [];
-              const blocks = [];
-              const flushBlock = () => { if (last !== null) blocks.push({ pg: last, html: buf.join('') }); buf = []; };
-              parts.forEach((p, i) => {
-                if (p.pg !== last) { flushBlock(); last = p.pg; }
-                buf.push(p.sep ? '<hr class="tt-sep">' : p.h ? `<h3 id="tt-h${i}">${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`);
-              });
-              flushBlock();
-              feedEl.innerHTML = blocks.map((b) => `<section class="turath-page" id="tt-p${b.pg}" dir="${dirVal}">${b.html}<div class="tt-pnum">${b.pg} / ${lastPg}</div></section>`).join('');
-              feedEl.addEventListener('click', (e) => {
-                const a = e.target.closest('[data-tt-jump]');
-                if (!a) return;
-                const el = document.getElementById(a.getAttribute('data-tt-jump'));
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              });
-              posEl.textContent = `${entries.length} саҳифа`;
-              document.getElementById('tt-search').addEventListener('click', () => {
-                searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
-                if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
-              });
-              document.getElementById('tt-sclose').addEventListener('click', () => { searchPanel.style.display = 'none'; });
-              async function runPagedSearch() {
-                const q = document.getElementById('tt-q').value.trim();
-                if (!q || q.length < 2) return;
-                const nq = matchText(q);
-                statusEl.style.display = '';
-                statusEl.textContent = 'Қидирилмоқда…';
-                resultsEl.innerHTML = '';
-                const out = [];
-                for (const e of entries) {
-                  for (const line of e.text.split('\n')) {
-                    const t = line.trim();
-                    if (t && matchText(t).includes(nq)) {
-                      out.push({ pg: e.pg, line: t });
-                      if (out.length >= 200) break;
-                    }
-                  }
-                  if (out.length >= 200) break;
-                }
-                statusEl.style.display = 'none';
-                resultsEl.innerHTML = out.length
-                  ? out.map((r) => `<button class="tt-result" data-pg="${r.pg}"><span class="tt-rpage">${r.pg}</span>${highlightSnippet(r.line, q)}</button>`).join('')
-                  : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
-              }
-              document.getElementById('tt-go').addEventListener('click', runPagedSearch);
-              document.getElementById('tt-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runPagedSearch(); });
-              resultsEl.addEventListener('click', (e) => {
-                const btn = e.target.closest('.tt-result');
-                if (!btn) return;
-                searchPanel.style.display = 'none';
-                const block = document.getElementById(`tt-p${btn.dataset.pg}`);
-                if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              });
-              window.scrollTo({ top: 0 });
-              return;
-            }
-          }
-          const aiTextRaw = raw.replace(/\r/g, '').trim();
-          if (aiTextRaw) {
-            const origScript = detectScript(aiTextRaw);
-            const aiText = applyScript(aiTextRaw, origScript);
-            setupScriptBtn(origScript);
-            feedEl.classList.add('turath-page');
-            applyPageDir(feedEl, detectScript(aiText));
-            statusEl.style.display = 'none';
-            barEl.style.display = '';
-            const searchBtn0 = document.getElementById('tt-search');
-            if (searchBtn0) searchBtn0.style.display = 'none';
-            const searchSep0 = document.getElementById('tt-search-sep');
-            if (searchSep0) searchSep0.style.display = 'none';
-            const parts = reflowText(aiText);
-            const headIdx = [];
-            parts.forEach((p, i) => { if (p.h) headIdx.push(i); });
-            const tocStart = parts.findIndex((p) => p.h && /мундарижа/i.test(p.t));
-            const tocEnd = tocStart >= 0 ? parts.findIndex((p, i) => i > tocStart && p.h) : -1;
-            const hideToc = tocStart >= 0 && tocEnd > tocStart ? [tocStart, tocEnd] : null;
-            setupTocPanel(headIdx
-              .filter((hi) => (!hideToc || hi < hideToc[0] || hi >= hideToc[1]) && tocWorthy(parts[hi].t, origScript))
-              .map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
-            feedEl.innerHTML = parts.map((p, i) => {
-              if (hideToc && i >= hideToc[0] && i < hideToc[1]) return '';
-              if (p.sep) return '<hr class="tt-sep">';
-              if (p.h) return `<h3 id="tt-h${i}">${esc(p.t)}</h3>`;
-              return `<p>${esc(p.t)}</p>`;
-            }).join('');
-            feedEl.addEventListener('click', (e) => {
-              const a = e.target.closest('[data-tt-jump]');
-              if (!a) return;
-              const el = document.getElementById(a.getAttribute('data-tt-jump'));
-              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-            window.scrollTo({ top: 0 });
-            return;
-          }
-        }
-      } catch (err) {}
-    }
-
-    if (isWordBook(book)) {
-      try {
-        await loadMammoth();
-        const buf = await getDocxBuffer(book);
-        const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
-        const textRaw = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
-        const text = applyScript(textRaw, detectScript(textRaw));
-        setupScriptBtn(detectScript(textRaw));
-        feedEl.classList.add('turath-page');
-        applyPageDir(feedEl, detectScript(text));
-        statusEl.style.display = 'none';
-        barEl.style.display = 'none';
-        if (text) {
-          feedEl.innerHTML = renderLines(text);
-        } else {
-          feedEl.innerHTML = '<p>Файлда матн топилмади.</p>';
-        }
-        window.scrollTo({ top: 0 });
-      } catch (err) {
-        statusEl.innerHTML = `<h3>DOCX очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
-      }
-      return;
-    }
-
-    let doc = null;
-    statusEl.textContent = 'Китоб файли юкланмоқда…';
-    try {
-      doc = await getPdfDoc(book);
-    } catch (err) {
-      statusEl.innerHTML = `<h3>Китоб файли очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
-      return;
-    }
-    const pagesCount = doc.numPages;
-    const script = await detectBookScript(doc, book.id);
-    const dirVal = script === 'ara' ? 'rtl' : 'ltr';
-    feedEl.setAttribute('dir', dirVal);
-    const ocrLang = ocrLangForScript(script);
-
-    let savedPg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
-    if (pagesCount) savedPg = Math.min(savedPg, pagesCount);
-
-    let nextPg = 1;
-    let loadingMore = false;
-    let sentinelVisible = false;
-
-    function pageBlock(p) {
-      const block = document.createElement('section');
-      block.className = 'turath-page';
-      block.id = `tt-p${p}`;
-      block.dataset.pg = String(p);
-      block.setAttribute('dir', dirVal);
-      block.innerHTML = '';
-      return block;
-    }
-
-    async function appendPage(p) {
-      const block = pageBlock(p);
-      feedEl.appendChild(block);
-      try {
-        let text = await getPdfPageText(doc, book.id, p);
-        if (!text) {
-          block.insertAdjacentHTML('beforeend', '<p class="tt-loading">Бу саҳифа OCR қилинмоқда (биринчи марта суст бўлиши мумкин)…</p>');
-          text = await ocrPdfPage(doc, book.id, p, null, ocrLang);
-        }
-        const shown = applyScript(text, script);
-        block.innerHTML = (shown ? renderLines(shown) : '<p>Бу саҳифада матн топилмади.</p>') + `<div class="tt-pnum">${p} / ${pagesCount}</div>`;
-      } catch (err) {
-        block.innerHTML = `<p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p><div class="tt-pnum">${p} / ${pagesCount}</div>`;
-      }
-    }
-
-    const sentinel = document.createElement('div');
-    sentinel.className = 'tt-sentinel';
-    readerCard.appendChild(sentinel);
-
-    async function loadMore() {
-      if (loadingMore || nextPg > pagesCount) return;
-      loadingMore = true;
-      try {
-        for (let i = 0; i < 2 && nextPg <= pagesCount; i++) {
-          await appendPage(nextPg++);
-        }
-      } finally {
-        loadingMore = false;
-      }
-      if (sentinelVisible && nextPg <= pagesCount && document.contains(feedEl)) loadMore();
-    }
-
-    const feedObserver = new IntersectionObserver((entries) => {
-      sentinelVisible = entries.some((e) => e.isIntersecting);
-      if (sentinelVisible) loadMore();
-    }, { rootMargin: '600px 0px' });
-    feedObserver.observe(sentinel);
-
-    statusEl.textContent = 'Саҳифа матни ажратиб олинмоқда…';
-    await loadMore();
-    statusEl.style.display = 'none';
-    barEl.style.display = '';
-    posEl.textContent = `1 / ${pagesCount}`;
-    setupScriptBtn(script);
-
-    const tocBtnPdf = document.getElementById('tt-toc-btn');
-    const tocSepPdf = document.getElementById('tt-toc-sep');
-    const tocPanelPdf = document.getElementById('tt-toc-panel');
-    const tocListPdf = document.getElementById('tt-toc-list');
-    let tocBuilt = false;
-    let tocBuilding = false;
-    if (tocBtnPdf && tocPanelPdf && tocListPdf) {
-      tocBtnPdf.style.display = '';
-      if (tocSepPdf) tocSepPdf.style.display = '';
-      async function buildPdfToc() {
-        if (tocBuilding) return;
-        tocBuilding = true;
-        tocListPdf.innerHTML = '<p class="tt-loading">Саҳифалар ажратилмоқда…</p>';
-        try {
-          const texts = await getBookPageTexts(doc, book.id, pagesCount, (p) => {
-            tocListPdf.innerHTML = `<p class="tt-loading">Саҳифалар ажратилмоқда: ${p} / ${pagesCount}…</p>`;
-          });
-          const out = [];
-          for (let p = 1; p <= pagesCount; p++) {
-            for (const part of reflowText(texts[p] || '')) {
-              if (part.h && tocWorthy(part.t, script)) out.push({ pg: p, title: part.t });
-            }
-          }
-          tocBuilt = true;
-          tocListPdf.innerHTML = out.length
-            ? out.map((h, k) => `<button class="tt-toc-item" data-pg="${h.pg}"><span class="tt-toc-num">${k + 1}.</span>${esc(h.title)}</button>`).join('')
-            : '<p class="tt-empty">Сарлавҳа топилмади.</p>';
-        } catch (err) {
-          tocListPdf.innerHTML = `<p class="tt-empty">${esc(String((err && err.message) || err))}</p>`;
-          tocBuilding = false;
-        }
-      }
-      tocBtnPdf.addEventListener('click', () => {
-        const opening = !tocPanelPdf.classList.contains('open');
-        tocPanelPdf.classList.toggle('open');
-        if (opening && !tocBuilt) buildPdfToc();
-      });
-      tocPanelPdf.addEventListener('click', (e) => {
-        if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); return; }
-        const item = e.target.closest('.tt-toc-item');
-        if (!item) return;
-        tocPanelPdf.classList.remove('open');
-        gotoPage(Number(item.getAttribute('data-pg')));
-      });
-    }
-
-    if (savedPg > 1) {
-      while (nextPg <= savedPg) await appendPage(nextPg++);
-      const target = document.getElementById(`tt-p${savedPg}`);
-      if (target) target.scrollIntoView();
-    }
-
-    function highlightSnippetFor(line, q) { return highlightSnippet(line, q); }
-
-    document.getElementById('tt-search').addEventListener('click', () => {
-      searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
-      if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
-    });
-    document.getElementById('tt-sclose').addEventListener('click', () => { searchPanel.style.display = 'none'; });
-    document.getElementById('tt-go').addEventListener('click', runSearch);
-    document.getElementById('tt-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
-
-    async function runSearch() {
-      const q = document.getElementById('tt-q').value.trim();
-      if (!q || q.length < 2) return;
-      const ql = matchText(q);
-      statusEl.style.display = '';
-      resultsEl.innerHTML = '';
-      try {
-        const texts = await getBookPageTexts(doc, book.id, pagesCount, (p) => {
-          statusEl.textContent = `Қидирилмоқда: ${p} / ${pagesCount} саҳифа…`;
-        });
-        const out = [];
-        for (let p = 1; p <= pagesCount && out.length < 200; p++) {
-          for (const line of (texts[p] || '').split('\n')) {
-            const t = line.trim();
-            if (t && matchText(t).includes(ql)) {
-              out.push({ page: p, line: t });
-              if (out.length >= 200) break;
-            }
-          }
-        }
-        statusEl.style.display = 'none';
-        resultsEl.innerHTML = out.length
-          ? out.map((r) => `<button class="tt-result" data-pg="${r.page}"><span class="tt-rpage">${r.page}</span>${highlightSnippetFor(r.line, q)}</button>`).join('')
-          : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
-      } catch (err) {
-        statusEl.innerHTML = `<h3>Қидирувда хатолик</h3><p>${esc(String((err && err.message) || err))}</p>`;
-      }
-    }
-
-    resultsEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('.tt-result');
-      if (!btn) return;
-      searchPanel.style.display = 'none';
-      gotoPage(Number(btn.dataset.pg));
-    });
-
-    async function gotoPage(p) {
-      const target = Math.max(1, Math.min(p, pagesCount));
-      while (nextPg <= target) await appendPage(nextPg++);
-      const block = document.getElementById(`tt-p${target}`);
-      if (block) block.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    let scrollRaf = 0;
-    function onScroll() {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => {
-        scrollRaf = 0;
-        if (!document.contains(feedEl)) {
-          window.removeEventListener('scroll', onScroll);
-          return;
-        }
-        let cur = 1;
-        for (const block of feedEl.children) {
-          if (block.getBoundingClientRect().top <= 120) cur = Number(block.dataset.pg) || cur;
-          else break;
-        }
-        posEl.textContent = `${cur} / ${pagesCount}`;
-        localStorage.setItem(pageKey, String(cur));
-      });
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-  }
-
-  async function renderReader(id) {
-    const book = await dbGet('books', Number(id));
-    if (!book) { location.hash = `#/book/${id}`; return; }
-    book.lastOpenedAt = Date.now();
-    await dbPut('books', book);
-
-    {
-      const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
-      if (!url) { location.hash = `#/book/${book.id}`; return; }
-      $app.innerHTML = `
-        <div class="reader-fabs">
-          <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
-          <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
-        </div>
-        <div class="reader-main">
-          ${isEpubBook(book)
-            ? emptyState(ICO.book, 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
-              `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-            : isWordBook(book)
-              ? emptyState(ICO.book, 'Word (DOCX) файл', 'Word файллари браузерда тўғридан-тўғри очилмайди. Юклаб олиб, Word ёки мос ўқувчида очинг.',
-                `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
-              : `<div class="pdf-viewer" id="pdf-viewer"><div class="turath-status" id="pdf-status">Юкланмоқда…</div></div>`}
-        </div>
-        <div class="reader-bar">
-          ${isEpubBook(book) || isWordBook(book) ? `
-          <button class="rbtn" id="btn-focus">${ICO.focus} <span>Диққат режими</span></button>
-          <span class="rb-sep"></span>
-          <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.ext} <span>Ойна</span></a>
-          <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
-          ` : `
-          <a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.bookOpen} <span>Матн</span></a>
-          <span class="rb-sep"></span>
-          <span class="tt-pos" id="pdf-pos"></span>
-          <span class="rb-sep"></span>
-          <button class="rbtn tt-fbtn" id="pdf-zoom" title="Зум олчами">Aa</button>
-          <span class="rb-sep"></span>
-          <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener" title="Ойна">${ICO.ext}</a>
-          <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}" title="Юклаш">${ICO.down}</a>
-          `}
-        </div>
-      `;
-
-      const focusBtn = document.getElementById('btn-focus');
-      if (focusBtn) focusBtn.addEventListener('click', (e) => {
-        const on = document.body.classList.toggle('focus-mode');
-        e.currentTarget.innerHTML = on ? `${ICO.close} <span>Режимдан чиқиш</span>` : `${ICO.focus} <span>Диққат режими</span>`;
-      });
-
-      if (!isEpubBook(book) && !isWordBook(book)) {
-        const viewerEl = document.getElementById('pdf-viewer');
-        const statusEl = document.getElementById('pdf-status');
-        const posEl = document.getElementById('pdf-pos');
-        const pdfPageKey = `kitob-pdfpage:${book.id}`;
-        let pdfDoc = null;
-        let pdfCount = 0;
-        let pdfZoom = Math.min(Math.max(Number(localStorage.getItem('kitob-pdf-zoom')) || 1, 0.5), 3);
-        let nextPg = 1;
-        let loadingMore = false;
-        let sentinelVisible = false;
-        let reRendering = false;
-        let docReady = false;
-        let estHeight = 400;
-
-        function availWidth() {
-          return Math.max(200, (viewerEl.clientWidth || 320) - 20);
-        }
-
-        function pageBlock(p, estH) {
-          const block = document.createElement('section');
-          block.className = 'pdf-page';
-          block.id = `pdf-p${p}`;
-          block.dataset.pg = String(p);
-          block.innerHTML = `<div class="pdf-ph" style="height:${estH}px">Саҳифа ${p} юкланмоқда…</div>`;
-          return block;
-        }
-
-        async function renderInto(block, p) {
-          const page = await pdfDoc.getPage(p);
-          const vp1 = page.getViewport({ scale: 1 });
-          const cssScale = (availWidth() / vp1.width) * pdfZoom;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const viewport = page.getViewport({ scale: cssScale * dpr });
-          const canvas = document.createElement('canvas');
-          canvas.className = 'pdf-canvas';
-          canvas.width = Math.floor(viewport.width);
-          canvas.height = Math.floor(viewport.height);
-          canvas.style.width = `${Math.floor(vp1.width * cssScale)}px`;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-          block.innerHTML = '';
-          block.appendChild(canvas);
-          block.insertAdjacentHTML('beforeend', `<div class="pdf-pnum">${p} / ${pdfCount}</div>`);
-        }
-
-        async function appendPage(p, estH) {
-          const block = pageBlock(p, estH);
-          viewerEl.appendChild(block);
-          try {
-            await renderInto(block, p);
-          } catch (err) {
-            block.innerHTML = `<p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p><div class="pdf-pnum">${p} / ${pdfCount}</div>`;
-          }
-        }
-
-        const sentinel = document.createElement('div');
-        sentinel.className = 'pdf-sentinel';
-        viewerEl.appendChild(sentinel);
-
-        async function loadMore() {
-          if (!docReady || loadingMore || reRendering || nextPg > pdfCount) return;
-          loadingMore = true;
-          try {
-            for (let i = 0; i < 2 && nextPg <= pdfCount; i++) {
-              await appendPage(nextPg++, estHeight);
-            }
-          } finally {
-            loadingMore = false;
-          }
-          if (sentinelVisible && nextPg <= pdfCount && document.contains(viewerEl)) loadMore();
-        }
-
-        const feedObserver = new IntersectionObserver((entries) => {
-          sentinelVisible = entries.some((e) => e.isIntersecting);
-          if (sentinelVisible) loadMore();
-        }, { root: viewerEl, rootMargin: '800px 0px' });
-        feedObserver.observe(sentinel);
-
-        try {
-          pdfDoc = await getPdfDoc(book);
-          pdfCount = pdfDoc.numPages;
-          const first = await pdfDoc.getPage(1);
-          const vp1 = first.getViewport({ scale: 1 });
-          estHeight = Math.round((availWidth() / vp1.width) * vp1.height * pdfZoom);
-          docReady = true;
-          const savedPg = Math.min(Math.max(1, Number(localStorage.getItem(pdfPageKey)) || 1), pdfCount);
-          statusEl.textContent = 'Саҳифалар тайёрланмоқда…';
-          await loadMore();
-          if (savedPg > 1) {
-            while (nextPg <= savedPg) await appendPage(nextPg++, estHeight);
-          }
-          statusEl.style.display = 'none';
-          posEl.textContent = `${Math.min(savedPg, nextPg - 1)} / ${pdfCount}`;
-          if (savedPg > 1) {
-            const target = document.getElementById(`pdf-p${savedPg}`);
-            if (target) target.scrollIntoView();
-          }
-        } catch (err) {
-          statusEl.style.display = '';
-          statusEl.innerHTML = `<h3>Китоб файли очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
-        }
-
-        let scrollRaf = 0;
-        viewerEl.addEventListener('scroll', () => {
-          if (scrollRaf) return;
-          scrollRaf = requestAnimationFrame(() => {
-            scrollRaf = 0;
-            if (!document.contains(viewerEl)) return;
-            let cur = 1;
-            for (const block of viewerEl.querySelectorAll('.pdf-page')) {
-              if (block.getBoundingClientRect().top - viewerEl.getBoundingClientRect().top <= 100) {
-                cur = Number(block.dataset.pg) || cur;
-              } else break;
-            }
-            posEl.textContent = `${cur} / ${pdfCount}`;
-            localStorage.setItem(pdfPageKey, String(cur));
-          });
-        }, { passive: true });
-
-        const textLink = document.getElementById('pdf-text');
-        if (textLink) textLink.addEventListener('click', () => {
-          try { localStorage.setItem(pdfPageKey.replace('kitob-pdfpage:', 'kitob-textpage:'), String(pdfPg)); } catch (err) { }
-        });
-
-        const zoomSteps = [0.7, 1, 1.3, 1.6, 2];
-        document.getElementById('pdf-zoom').addEventListener('click', () => {
-          let idx = zoomSteps.findIndex((v) => v >= pdfZoom);
-          if (idx < 0) idx = zoomSteps.length - 1;
-          idx = (idx + 1) % zoomSteps.length;
-          pdfZoom = zoomSteps[idx];
-          localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
-          reZoom();
-          toast(`Зум олчами: ${Math.round(pdfZoom * 100)}%`);
-        });
-
-        async function reZoom() {
-          if (!pdfDoc) return;
-          const blocks = Array.from(viewerEl.querySelectorAll('.pdf-page'));
-          if (!blocks.length) return;
-          reRendering = true;
-          try {
-            const first = await pdfDoc.getPage(Number(blocks[0].dataset.pg));
-            const vp1 = first.getViewport({ scale: 1 });
-            estHeight = Math.round((availWidth() / vp1.width) * vp1.height * pdfZoom);
-            const ratio = viewerEl.scrollTop / Math.max(1, viewerEl.scrollHeight);
-            for (const block of blocks) {
-              if (!document.contains(viewerEl)) return;
-              try {
-                await renderInto(block, Number(block.dataset.pg));
-              } catch (err) { }
-            }
-            viewerEl.scrollTop = ratio * viewerEl.scrollHeight;
-          } finally {
-            reRendering = false;
-          }
-          if (sentinelVisible && nextPg <= pdfCount && document.contains(viewerEl)) loadMore();
-        }
-      }
-    }
-  }
-
-  function safeDecode(v) {
-    try { return decodeURIComponent(v); } catch { return v; }
-  }
-
-  let routeHistory = [];
-
-  async function render() {
-    revokeUrls();
-    const hash = location.hash || '#/';
-    if (routeHistory[routeHistory.length - 1] !== hash) {
-      if (routeHistory.length >= 2 && routeHistory[routeHistory.length - 2] === hash) routeHistory.pop();
-      else {
-        routeHistory.push(hash);
-        if (routeHistory.length > 20) routeHistory = routeHistory.slice(-20);
-      }
-    }
-    state.route = hash;
-    syncNavActive();
-    document.body.classList.toggle('in-reader', hash.startsWith('#/text/') || hash.startsWith('#/read/'));
-
-    if (hash === '#/' || hash === '' || hash === '#/library') await renderLibrary();
-    else if (hash.startsWith('#/category/')) await renderCategory(hash.split('/')[2]);
-    else if (hash === '#/authors') await renderAuthors();
-    else if (hash.startsWith('#/author/')) await renderAuthor(hash.slice(9));
-    else if (hash === '#/favorites') await renderFavorites();
-    else if (hash === '#/settings') renderSettings();
-    else if (hash.startsWith('#/book/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderBook(id); else await renderLibrary(); }
-    else if (hash.startsWith('#/read/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) renderReader(id); else await renderLibrary(); }
-    else if (hash.startsWith('#/text/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderTextReader(id); else await renderLibrary(); }
-    else if (hash.startsWith('#/search/')) await renderSearch(safeDecode(hash.replace('#/search/', '')));
-    else await renderLibrary();
-  }
-
-  function openQuickSearch() {
-    const modal = openModal(`
-      <div class="quick-search">
-        <div class="qs-row">
-          <input id="qs-input" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
-        </div>
-        <div id="qs-results" class="qs-results"></div>
-        <div class="qs-hint">Enter — излаш · Esc — ёпиш</div>
-      </div>
-    `);
-    const input = modal.querySelector('#qs-input');
-    const results = modal.querySelector('#qs-results');
-    input.focus();
-    let timer = null;
-
-    const commands = async () => {
-      const cats = await getCategories();
-      const parents = cats.filter((c) => !c.parent);
-      return [
-        { label: 'Кутубхона', hash: '#/' },
-        { label: 'Муаллифлар', hash: '#/authors' },
-        { label: 'Саҳифа белгилари', hash: '#/favorites' },
-        { label: 'Созламалар', hash: '#/settings' },
-        ...parents.map((c) => ({ label: c.name, hash: `#/category/${c.id}` })),
-      ];
-    };
-
-    const run = async () => {
-      const q = input.value.trim().toLowerCase();
-      const cmds = await commands();
-      const matchedCmds = q
-        ? cmds.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 4)
-        : cmds;
-
-      if (q.length < 1) {
-        const hist = getSearchHistory();
-        const histHtml = hist.length
-          ? `<div class="qs-section">Сўнгги қидирувлар</div>${hist.map((h) => `<a class="qs-cmd" href="#/search/${encodeURIComponent(h)}"><span class="qs-title">${esc(h)}</span><span class="qs-meta">қидирув</span></a>`).join('')}<button class="qs-clear" id="qs-clear-hist">Тарихни тозалаш</button>`
-          : '';
-        results.innerHTML = histHtml + (matchedCmds.length
-          ? `<div class="qs-section">Тезкор ўтиш</div>${matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join('')}`
-          : '');
-        const clearBtn = document.getElementById('qs-clear-hist');
-        if (clearBtn) clearBtn.addEventListener('click', () => {
-          localStorage.removeItem('kitob-search-history');
-          run();
-        });
-        bindCmdLinks();
-        return;
-      }
-
-      const books = await dbGetAll('books');
-      const nq = matchText(q);
-      const hits = books
-        .filter((b) =>
-          matchText(b.title).includes(nq) ||
-          matchText(b.author).includes(nq) ||
-          matchText(b.tarjimon).includes(nq))
-        .sort((a, b) => b.addedAt - a.addedAt)
-        .slice(0, 6);
-      const authorHits = [...new Set(books
-        .flatMap(bookPeople)
-        .filter((a) => a && matchText(a).includes(nq)))].slice(0, 3);
-
-      const parts = [];
-      if (matchedCmds.length) {
-        parts.push(matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join(''));
-      }
-      if (authorHits.length) {
-        parts.push(authorHits.map((a) => `<a class="qs-cmd" href="#/author/${encodeURIComponent(a)}"><span class="qs-title ${isArabic(a) ? 'arabic' : ''}">${esc(a)}</span><span class="qs-meta">муаллиф</span></a>`).join(''));
-      }
-      if (hits.length) {
-        parts.push(hits.map((b) => `
-            <a class="qs-item" href="${canReadText(b) ? '#/text/' + b.id : '#/book/' + b.id}">
-              <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
-              <span class="qs-meta">${esc(b.author || '')}</span>
-            </a>`).join(''));
-      }
-      results.innerHTML = parts.length
-        ? parts.join('')
-        : '<div class="qs-empty">Ҳеч нарса топилмади</div>';
-      bindCmdLinks();
-    };
-
-    function bindCmdLinks() {
-      results.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeModal));
-    }
-
-    input.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(run, 150);
-    });
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        const q = input.value.trim();
-        closeModal();
-        if (q) { pushSearchHistory(q); location.hash = `#/search/${encodeURIComponent(q)}`; }
-      }
-    });
-    run();
-  }
-
-  function initTheme() {
-    const saved = localStorage.getItem('kitob-theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = saved === 'light' ? 'sepia' : saved || (prefersDark ? 'dark' : 'sepia');
-  }
-
-  function initDrawer() {
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('drawer-overlay');
-    const open = () => {
-      sidebar.classList.add('open');
-      overlay.classList.add('open');
-      syncNavActive();
-    };
-    const close = () => {
-      sidebar.classList.remove('open');
-      overlay.classList.remove('open');
-    };
-    document.getElementById('btn-menu').addEventListener('click', open);
-    document.getElementById('btn-drawer-close').addEventListener('click', close);
-    overlay.addEventListener('click', close);
-    sidebar.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', close));
-    document.getElementById('btn-quick').addEventListener('click', openQuickSearch);
-  }
-
-  function syncNavActive() {
-    const hash = location.hash || '#/';
-    const raw = hash === '#/' ? 'home' : hash.replace('#/', '').split('/')[0];
-    const key = raw === 'author' ? 'authors' : (raw === 'category' || raw === 'book' || raw === 'search' || raw === 'library') ? 'home' : raw;
-    document.querySelectorAll('[data-nav]').forEach((a) => {
-      a.classList.toggle('active', a.dataset.key === key);
-    });
-  }
-
-  function initInstall() {
-    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const drawerBtn = document.getElementById('btn-install');
-    const iosHint = document.getElementById('ios-install-hint');
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    let deferredPrompt = null;
-
-    const showBanner = (text) => {
-      if (localStorage.getItem('kitob-install-dismissed') === '1') return;
-      const banner = document.createElement('div');
-      banner.className = 'install-banner';
-      banner.innerHTML = `
-        <div class="ib-text"><b>Китоб</b><br>${text}</div>
-        <button class="btn btn-primary" id="ib-install">Ўрнатиш</button>
-        <button class="icon-btn" id="ib-close" style="background:var(--surface-2);color:var(--text)" aria-label="Ёпиш">${ICO.close}</button>
-      `;
-      document.body.appendChild(banner);
-      banner.querySelector('#ib-install').addEventListener('click', async () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          if (outcome === 'accepted') toast('Илова ўрнатилди');
-          deferredPrompt = null;
-        } else {
-          toast(iosHint.textContent);
-        }
-        banner.remove();
-      });
-      banner.querySelector('#ib-close').addEventListener('click', () => {
-        localStorage.setItem('kitob-install-dismissed', '1');
-        banner.remove();
-      });
-    };
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone()) {
-        drawerBtn.style.display = 'block';
-        setTimeout(() => showBanner('Кутубхонани телефонга оддий иловадек ўрнатиб, интернетсиз ўқинг'), 3000);
-      }
-    });
-
-    drawerBtn.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') toast('Илова ўрнатилди');
-        deferredPrompt = null;
-        drawerBtn.style.display = 'none';
-      }
-    });
-
-    if (isStandalone()) {
-      drawerBtn.style.display = 'none';
-    } else if (isIos) {
-      iosHint.style.display = 'block';
-      setTimeout(() => showBanner('Safari\'да «Улашиш» → «Бош экранга қўшиш» орқали ўрнатилади'), 3000);
-    }
-  }
-
-  function init() {
-    initTheme();
-    initDrawer();
-    initInstall();
-    updateAdminUi();
-
-
-    document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        openQuickSearch();
-      }
-    });
-
-    document.getElementById('btn-add').addEventListener('click', () => openBookForm());
-
-    const importInput = document.createElement('input');
-    importInput.type = 'file';
-    importInput.accept = '.json,application/json';
-    importInput.style.display = 'none';
-    document.body.appendChild(importInput);
-    importInput.addEventListener('change', (e) => {
-      const f = e.target.files[0];
-      if (f) importData(f);
-    });
-    document.getElementById('btn-import').addEventListener('click', () => importInput.click());
-
-    const searchInput = document.getElementById('global-search');
-    let searchTimer = null;
-    searchInput.addEventListener('input', () => {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        const q = searchInput.value.trim();
-        if (q.length >= 2) {
-          if (location.hash.startsWith('#/search/')) renderSearch(q);
-          else location.hash = `#/search/${encodeURIComponent(q)}`;
-        } else if (!q && location.hash.startsWith('#/search/')) {
-          location.hash = '#/';
-        }
-      }, 300);
-    });
-
-    window.addEventListener('hashchange', () => {
-      searchInput.blur();
-      if (location.hash.startsWith('#/search/')) pushSearchHistory(safeDecode(location.hash.replace('#/search/', '')));
-      render();
-    });
-
-    dbOpen().then(async (d) => {
-      db = d;
-      const cats = await dbGetAll('categories');
-      const customOnly = cats.filter((c) => !c.preset);
-      const presetIds = new Set(PRESET_CATEGORIES.map((c) => c.id));
-      const stalePresets = cats.filter((c) => c.preset && !presetIds.has(c.id));
-      await Promise.all([
-        ...PRESET_CATEGORIES.map((c) => dbPut('categories', { ...c }, { silent: true })),
-        ...customOnly.map((c) => dbPut('categories', c, { silent: true })),
-        ...stalePresets.map((c) => dbDelete('categories', c.id)),
-      ]);
-      await syncPublishedCatalog();
-      render();
-    }).catch(() => {
-      $app.innerHTML = `<div class='empty-state' style='text-align:center;padding:60px 20px'><h2>Маълумотлар базаси очилмади</h2><p>Браузер хотираси блокланган бўлиши мумкин — иловани ёпиб, қайта очинг ёки махсус режимдан чиқинг.</p></div>`;
-    });
-  }
-
-  window.addEventListener('error', (e) => {
-    try { toast('Хатолик: ' + ((e && e.message) || 'номаълум')); } catch (err) {}
-  });
-  window.addEventListener('unhandledrejection', (e) => {
-    const r = e && e.reason;
-    try { toast('Хатолик: ' + ((r && r.message) || String(r || 'номаълум'))); } catch (err) {}
-  });
-
-  init();
+ 'use strict';
+
+ const DB_NAME = 'kitob-db';
+ const DB_VERSION = 1;
+
+ const ADMIN_HASH = '31f2a6b8c864f9ce0f0d787bd06e09ebb2280a2c53dc6343158c84c951ca51bb';
+
+ const TEXT_QUALITY = {
+ verified: '✓ Таҳқиқланган матн',
+ ocr: 'OCR — сканерланган',
+ };
+
+ const THEME_COLORS = {
+ light: '#f7f7f5',
+ sepia: '#f6f1e5',
+ dark: '#101112',
+ };
+
+ function applyThemeColor(theme) {
+ const meta = document.querySelector('meta[name="theme-color"]');
+ if (meta) meta.setAttribute('content', THEME_COLORS[theme] || THEME_COLORS.sepia);
+ }
+
+ const ICO = {
+ menu: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+ grid: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>',
+ list: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+ down: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 9l6 6 6-6M4 21h16"/></svg>',
+ up: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M6 15l6-6 6 6M4 3h16"/></svg>',
+ close: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+ focus: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>',
+ theme: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>',
+ bookmark: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21 12 16 5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
+ pen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+ bookOpen: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/></svg>',
+ pdf: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><text x="12" y="17.5" font-size="6.5" font-weight="bold" fill="currentColor" stroke="none" text-anchor="middle" font-family="sans-serif">PDF</text></svg>',
+ book: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>',
+ library: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>',
+ inbox: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></svg>',
+ search: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>',
+ ext: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+ trash: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+ share: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>',
+ star: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+ starOff: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+ home: '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 21v-8h6v8"/></svg>',
+ back: '<svg class="svg-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>',
+ };
+
+ ICO.gear = '<svg class="svg-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+
+ const PRESET_CATEGORIES = [
+ { id: 'aqida', name: 'Ақида', preset: true },
+ { id: 'firqalar', name: 'Фирқалар ва раддиялар', preset: true },
+ { id: 'tafsir', name: 'Тафсир', preset: true },
+ { id: 'quran-ulum', name: 'Қуръон илмлари ва тафсир усуллари', preset: true },
+ { id: 'tajvid-qiroat', name: 'Тажвид ва қироатлар', preset: true },
+ { id: 'sunnat-kitoblar', name: 'Суннат китоблари', preset: true },
+ { id: 'hadis-sharh', name: 'Ҳадис шарҳлари', preset: true },
+ { id: 'hadis-manbalar', name: 'Ҳадис манбалари ва атроф китоблари', preset: true },
+ { id: 'hadis-illat', name: 'Ҳадис иллатлари ва савол-жавоблар', preset: true },
+ { id: 'hadis-ulum', name: 'Ҳадис илмлари', preset: true },
+ { id: 'fiqh-usul', name: 'Фиқҳ усули', preset: true },
+ { id: 'fiqh-ulum', name: 'Фиқҳ илмлари ва фиқҳий қоидалар', preset: true },
+ { id: 'mantiq', name: 'Мантиқ', preset: true },
+ { id: 'fiqh-hanafiy', name: 'Ҳанафий фиқҳи', preset: true },
+ { id: 'fiqh-molikiy', name: 'Моликий фиқҳи', preset: true },
+ { id: 'fiqh-shofeiy', name: 'Шофеъий фиқҳи', preset: true },
+ { id: 'fiqh-hanbaliy', name: 'Ҳанбалий фиқҳи', preset: true },
+ { id: 'fiqh-umumiy', name: 'Умумий фиқҳ', preset: true },
+ { id: 'fiqh-masalalar', name: 'Фиқҳий масалалар', preset: true },
+ { id: 'shariy-siyosat', name: 'Шаръий сиёсат ва қозилик', preset: true },
+ { id: 'meros', name: 'Мерос ва васиятлар', preset: true },
+ { id: 'fatvolar', name: 'Фатволар', preset: true },
+ { id: 'nasihat', name: 'Қалбни юмшатувчи насиҳатлар, одоблар ва зикрлар', preset: true },
+ { id: 'sira', name: 'Пайғамбаримиз сийратлари', preset: true },
+ { id: 'tarix', name: 'Тарих', preset: true },
+ { id: 'tabaqat', name: 'Таржимаи ҳоллар ва олимлар табақалари', preset: true },
+ { id: 'nasab', name: 'Насаблар', preset: true },
+ { id: 'shaharlar', name: 'Шаҳар-мамлакатлар ва саёҳатномалар', preset: true },
+ { id: 'til', name: 'Тил китоблари', preset: true },
+ { id: 'lugatlar', name: 'Нодир сўзлар ва луғатлар', preset: true },
+ { id: 'nahv-sarf', name: 'Наҳв ва сарф', preset: true },
+ { id: 'adabiyot', name: 'Адабиёт', preset: true },
+ { id: 'aruz', name: 'Аруз ва қофия илми', preset: true },
+ { id: 'sheriyat', name: 'Шеърият ва девонлар', preset: true },
+ { id: 'balogat', name: 'Балоғат илми', preset: true },
+ { id: 'majmualar', name: 'Умумлаштирувчи тўплам китоблар', preset: true },
+ { id: 'fehristlar', name: 'Китоблар мундарижаси ва қўлланмалар', preset: true },
+ { id: 'tibbiyot', name: 'Тиббиёт', preset: true },
+ { id: 'umumiy-kitoblar', name: 'Умумий китоблар', preset: true },
+ { id: 'boshqa-ulum', name: 'Бошқа илмлар', preset: true },
+ ];
+
+ let db = null;
+ let objectUrls = [];
+ let state = {
+ route: '#/',
+ filterCategory: '',
+ filterAuthor: '',
+ sortBy: 'newest',
+ view: localStorage.getItem('kitob-view') || 'list',
+ libTab: ['all', 'fav', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
+ };
+
+ function getSearchHistory() {
+ try { return JSON.parse(localStorage.getItem('kitob-search-history') || '[]'); } catch { return []; }
+ }
+
+ function pushSearchHistory(q) {
+ const h = getSearchHistory().filter((x) => x !== q);
+ h.unshift(q);
+ localStorage.setItem('kitob-search-history', JSON.stringify(h.slice(0, 5)));
+ }
+
+ function sizeLabel(bytes) {
+ if (!bytes) return '';
+ const mb = bytes / (1024 * 1024);
+ return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+ }
+
+ function bookPeople(b) {
+ return [...new Set([(b.author || '').trim(), (b.tarjimon || '').trim()].filter(Boolean))];
+ }
+
+ function uniqueAuthors(books) {
+ return [...new Set(books.flatMap(bookPeople))]
+ .sort((a, b) => a.localeCompare(b, 'uz'));
+ }
+
+ function dbOpen() {
+ return new Promise((resolve, reject) => {
+ const req = indexedDB.open(DB_NAME, DB_VERSION);
+ req.onupgradeneeded = (e) => {
+ const d = e.target.result;
+ if (!d.objectStoreNames.contains('books')) {
+ const s = d.createObjectStore('books', { keyPath: 'id', autoIncrement: true });
+ s.createIndex('categoryId', 'categoryId');
+ }
+ if (!d.objectStoreNames.contains('categories')) {
+ d.createObjectStore('categories', { keyPath: 'id' });
+ }
+ };
+ req.onsuccess = () => resolve(req.result);
+ req.onerror = () => reject(req.error);
+ });
+ }
+
+ function tx(store, mode, fn) {
+ return new Promise((resolve, reject) => {
+ const t = db.transaction(store, mode);
+ const s = t.objectStore(store);
+ const out = fn(s);
+ t.oncomplete = () => resolve(out.result !== undefined ? out.result : out);
+ t.onerror = () => reject(t.error);
+ });
+ }
+
+ const dbGetAll = (store) => tx(store, 'readonly', (s) => s.getAll());
+ const dbGet = (store, key) => tx(store, 'readonly', (s) => s.get(key));
+ const tabId = Math.random().toString(36).slice(2);
+ let syncChannel = null;
+ try { syncChannel = new BroadcastChannel('kitob-sync'); } catch {}
+
+ function safeUrl(u) {
+ if (!u) return null;
+ const v = String(u).replace(/[\u0000-\u001f\u007f]/g, '').trim();
+ if (!v) return null;
+ if (/^(https?:)?\/\//i.test(v)) return v;
+ if (/^[a-z][a-z0-9+.\-]*:/i.test(v)) return null;
+ return v;
+ }
+
+ function notifyDataChanged() {
+ if (syncChannel) syncChannel.postMessage({ tabId });
+ }
+
+ if (syncChannel) {
+ syncChannel.onmessage = (e) => {
+ if (e.data && e.data.tabId !== tabId) render();
+ };
+ }
+
+ const dbPut = async (store, val, opts = {}) => {
+ const r = await tx(store, 'readwrite', (s) => s.put(val));
+ if (!opts.silent) notifyDataChanged();
+ return r;
+ };
+ const dbDelete = async (store, key, opts = {}) => {
+ const r = await tx(store, 'readwrite', (s) => s.delete(key));
+ if (!opts.silent) notifyDataChanged();
+ return r;
+ };
+
+ function trackUrl(url) {
+ objectUrls.push(url);
+ return url;
+ }
+
+ function revokeUrls() {
+ objectUrls.forEach((u) => URL.revokeObjectURL(u));
+ objectUrls = [];
+ }
+
+ const $app = document.getElementById('app');
+ const $modalRoot = document.getElementById('modal-root');
+ const $toastRoot = document.getElementById('toast-root');
+
+ function isAdmin() {
+ return localStorage.getItem('kitob-admin') === '1';
+ }
+
+ function requireAdmin() {
+ if (isAdmin()) return true;
+ toast('Бу амал фақат администратор учун');
+ return false;
+ }
+
+ function updateAdminUi() {
+ const on = isAdmin();
+ ['btn-add', 'btn-import'].forEach((id) => {
+ const el = document.getElementById(id);
+ if (el) el.style.display = on ? '' : 'none';
+ });
+ }
+
+ async function sha256Hex(text) {
+ const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+ return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+ }
+
+ function openAdminLogin() {
+ const modal = openModal(`
+ <div class="confirm-box">
+ <h3>Админ режими</h3>
+ <p>Китоб қўшиш ва таҳрирлаш учун админ паролини киритинг.</p>
+ <div class="field full">
+ <label>Админ пароли</label>
+ <input type="password" id="admin-pass" autocomplete="off">
+ </div>
+ <div class="modal-actions">
+ <button type="button" class="btn btn-outline" id="a-cancel">Бекор қилиш</button>
+ <button type="button" class="btn btn-primary" id="a-login">Кириш</button>
+ </div>
+ </div>`);
+ const pass = modal.querySelector('#admin-pass');
+ pass.focus();
+ const tryLogin = async () => {
+ const h = await sha256Hex(pass.value);
+ if (h === ADMIN_HASH) {
+ localStorage.setItem('kitob-admin', '1');
+ closeModal();
+ updateAdminUi();
+ toast('Админ режими ёқилди');
+ render();
+ } else {
+ toast('Парол нотўғри');
+ pass.value = '';
+ pass.focus();
+ }
+ };
+ modal.querySelector('#a-cancel').addEventListener('click', closeModal);
+ modal.querySelector('#a-login').addEventListener('click', tryLogin);
+ pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
+ }
+
+ function esc(s) {
+ return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+ }[c]));
+ }
+
+ const CYR_TO_LAT = {
+ 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': "g'", 'д': 'd', 'е': 'e', 'ё': 'yo',
+ 'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'қ': 'q', 'л': 'l', 'м': 'm',
+ 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ў': "o'",
+ 'ф': 'f', 'х': 'x', 'ҳ': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh',
+ 'ъ': '', 'ь': '', 'ы': 'i', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+ };
+
+ function normText(s) {
+ return String(s ?? '').normalize('NFKC').toLowerCase()
+ .replace(/[\u02BB\u02BC\u2018\u2019\u00B4\u02C8`]/g, "'")
+ .replace(/[\u0430-\u04FF]/g, (c) => CYR_TO_LAT[c] || c)
+ .replace(/\s+/g, ' ').trim();
+ }
+
+ function matchText(s) {
+ return normText(s).replace(/'/g, '');
+ }
+
+ const CYR_DISPLAY_MAP = {
+ 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': 'g\u02BB', 'д': 'd', 'е': 'e', 'ё': 'yo',
+ 'ж': 'j', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'қ': 'q', 'л': 'l', 'м': 'm',
+ 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ў': 'o\u02BB',
+ 'ф': 'f', 'х': 'x', 'ҳ': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh',
+ 'ъ': '\u02BC', 'ь': '', 'ы': 'i', 'э': 'e', 'ю': 'yu', 'я': 'ya',
+ };
+
+ function translitCyr2Lat(s) {
+ return String(s || '').replace(/[\u0400-\u04FF]/g, (ch) => {
+ const low = ch.toLowerCase();
+ const out = CYR_DISPLAY_MAP[low];
+ if (out === undefined || !out) return out === '' ? '' : ch;
+ if (ch === low) return out;
+ return out[0].toUpperCase() + out.slice(1);
+ });
+ }
+
+ const LAT_CYR_MAP = {
+ 'a': 'а', 'b': 'б', 'v': 'в', 'g': 'г', 'd': 'д', 'e': 'е', 'j': 'ж', 'z': 'з',
+ 'i': 'и', 'y': 'й', 'k': 'к', 'q': 'қ', 'l': 'л', 'm': 'м', 'n': 'н', 'o': 'о',
+ 'p': 'п', 'r': 'р', 's': 'с', 't': 'т', 'u': 'у', 'f': 'ф', 'x': 'х', 'h': 'ҳ',
+ "'": 'ъ', '\u02BB': '', '\u02BC': 'ъ', '\u2018': 'ъ', '\u2019': 'ъ',
+ };
+
+ function translitLat2Cyr(s) {
+ return String(s || '').replace(/o['\u02BB\u02BC\u2018\u2019]|g['\u02BB\u02BC\u2018\u2019]|sh|ch|yo|yu|ya|ts|[a-z'\u02BB\u02BC\u2018\u2019]/gi, (m) => {
+ const low = m.toLowerCase();
+ let out;
+ if (low.length === 2 && low[0] === 'o') out = 'ў';
+ else if (low.length === 2 && low[0] === 'g') out = 'ғ';
+ else if (low === 'sh') out = 'ш';
+ else if (low === 'ch') out = 'ч';
+ else if (low === 'yo') out = 'ё';
+ else if (low === 'yu') out = 'ю';
+ else if (low === 'ya') out = 'я';
+ else if (low === 'ts') out = 'ц';
+ else out = LAT_CYR_MAP[low] !== undefined ? LAT_CYR_MAP[low] : m;
+ if (out === undefined) return m;
+ if (out === '') return '';
+ const isLetter = (c) => c && c.toUpperCase() !== c.toLowerCase();
+ const up1 = isLetter(m[0]) && m[0] === m[0].toUpperCase();
+ const up2 = isLetter(m[1]);
+ if (up1 && up2) return out.toUpperCase();
+ if (up1) return out[0].toUpperCase() + out.slice(1);
+ return out;
+ });
+ }
+
+ function toast(msg) {
+ const el = document.createElement('div');
+ el.className = 'toast';
+ el.textContent = msg;
+ $toastRoot.appendChild(el);
+ setTimeout(() => el.remove(), 2600);
+ }
+
+ function closeModal() {
+ $modalRoot.innerHTML = '';
+ }
+
+ document.addEventListener('keydown', (e) => {
+ if (e.key !== 'Escape') return;
+ if ($modalRoot.innerHTML) closeModal();
+ });
+
+ function openModal(html) {
+ $modalRoot.innerHTML = `<div class="modal-overlay"><div class="modal">${html}</div></div>`;
+ const overlay = $modalRoot.querySelector('.modal-overlay');
+ overlay.addEventListener('click', (e) => {
+ if (e.target === overlay) closeModal();
+ });
+ return $modalRoot.querySelector('.modal');
+ }
+
+ async function getCategories() {
+ const custom = await dbGetAll('categories');
+ const map = new Map(PRESET_CATEGORIES.map((c) => [c.id, { ...c }]));
+ custom.forEach((c) => { if (!c.preset) map.set(c.id, c); });
+ return [...map.values()];
+ }
+
+ async function getCategory(id) {
+ if (!id) return null;
+ const all = await getCategories();
+ return all.find((c) => c.id === id) || null;
+ }
+
+ function statusBadge(book) {
+ if (book.favorite) return `<span class="badge fav">${ICO.star}</span>`;
+ return '';
+ }
+
+ function coverHtml(book, cls) {
+ if (book.cover) {
+ return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(book.title)}">`;
+ }
+ const coverUrl = safeUrl(book.coverUrl);
+ if (coverUrl) {
+ return `<img src="${esc(coverUrl)}" alt="${esc(book.title)}" loading="lazy">`;
+ }
+ return `<div class="no-cover">${esc(book.title)}</div>`;
+ }
+
+ function progressHtml(book) {
+ if (!book.pages || !book.currentPage) return '';
+ const pct = Math.min(100, Math.round(((book.currentPage || 0) / book.pages) * 100));
+ return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+ }
+
+ function bookCard(book, cat) {
+ return `
+ <a class="book-card" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
+ ${statusBadge(book)}
+ <div class="book-cover">${coverHtml(book)}</div>
+ <div class="book-body">
+ <div class="book-title">${esc(book.title)}</div>
+ ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
+ ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : ''}
+ ${progressHtml(book)}
+ </div>
+ </a>`;
+ }
+
+ const ORN_STAR = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/><path d="M12 7.5 13.4 12 12 16.5 10.6 12Z"/></svg>';
+
+ function emptyState(icon, title, text, actionHtml) {
+ return `
+ <div class="empty-state">
+ <div class="empty-orn">${ORN_STAR}</div>
+ <div class="big">${icon}</div>
+ <h3>${esc(title)}</h3>
+ <p>${esc(text)}</p>
+ ${actionHtml || ''}
+ </div>`;
+ }
+
+ async function renderList(filterOpts) {
+ const books = await dbGetAll('books');
+ const cats = await getCategories();
+ const catMap = new Map(cats.map((c) => [c.id, c]));
+
+ let list = books;
+ if (filterOpts.includeIds) list = list.filter((b) => filterOpts.includeIds.includes(b.categoryId));
+ else if (filterOpts.categoryId) list = list.filter((b) => b.categoryId === filterOpts.categoryId);
+ if (filterOpts.favorite) list = list.filter((b) => b.favorite);
+ if (filterOpts.author) list = list.filter((b) => bookPeople(b).includes(filterOpts.author));
+ if (filterOpts.query) {
+ const q = matchText(filterOpts.query);
+ list = list.filter((b) =>
+ matchText(b.title).includes(q) ||
+ matchText(b.author).includes(q) ||
+ matchText(b.tarjimon).includes(q) ||
+ matchText(b.description).includes(q));
+ }
+
+ if (state.sortBy === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'uz'));
+ else if (state.sortBy === 'author') list.sort((a, b) => (a.author || '').localeCompare(b.author || '', 'uz'));
+ else list.sort((a, b) => b.addedAt - a.addedAt);
+
+ return { list, catMap, cats };
+ }
+
+ function filterBarHtml(cats, selectedCat, authors) {
+ return `
+ <div class="filters">
+ <select id="f-cat">
+ <option value="">Барча туркумлар</option>
+ ${cats.map((c) => `<option value="${esc(c.id)}" ${selectedCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+ </select>
+ <select id="f-author">
+ <option value="">Барча муаллифлар</option>
+ ${(authors || []).map((a) => `<option value="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
+ </select>
+ <select id="f-sort">
+ <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>Аввало янгилари</option>
+ <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Номи бўйича</option>
+ <option value="author" ${state.sortBy === 'author' ? 'selected' : ''}>Муаллифи бўйича</option>
+ </select>
+ <div class="view-toggle">
+ <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар">${ICO.grid}</button>
+ <button id="v-list" class="${state.view === 'list' ? 'active' : ''}" title="Зич рўйхат">${ICO.list}</button>
+ </div>
+ </div>`;
+ }
+
+ function bindViewToggle(rerender) {
+ const grid = document.getElementById('v-grid');
+ const list = document.getElementById('v-list');
+ if (grid) grid.addEventListener('click', () => { state.view = 'grid'; localStorage.setItem('kitob-view', 'grid'); rerender(); });
+ if (list) list.addEventListener('click', () => { state.view = 'list'; localStorage.setItem('kitob-view', 'list'); rerender(); });
+ }
+
+ function isEpubBook(book) {
+ return (book.fileType || '').includes('epub')
+ || (book.fileName || '').toLowerCase().endsWith('.epub')
+ || (book.fileUrl || '').toLowerCase().endsWith('.epub');
+ }
+
+ function isWordBook(book) {
+ const type = book.fileType || '';
+ return type.includes('officedocument') || type === 'application/msword'
+ || ['.docx', '.doc'].some((e) => (book.fileName || '').toLowerCase().endsWith(e)
+ || (book.fileUrl || '').toLowerCase().endsWith(e));
+ }
+
+ function formatLabel(book) {
+ if (isEpubBook(book)) return 'EPUB';
+ if (isWordBook(book)) return 'DOCX';
+ if (book.file || book.fileUrl) return 'PDF';
+ return '—';
+ }
+
+ function bookRow(book, cat) {
+ const dl = book.file
+ ? trackUrl(URL.createObjectURL(book.file))
+ : safeUrl(book.fileUrl);
+ return `
+ <div class="book-row">
+ <a class="row-main" href="${canReadText(book) ? '#/text/' + book.id : '#/book/' + book.id}">
+ <span class="row-format">${formatLabel(book)}</span>
+ ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
+ ${book.file ? '<span class="row-off">офлайн</span>' : ''}
+ <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
+ <span class="row-author">${esc(book.author || '')}</span>
+ <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
+ ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
+ </a>
+ ${dl ? `<a class="row-dl" href="${esc(dl)}" download="${esc(book.fileName || book.title)}" title="Юклаб олиш">${ICO.down}</a>` : ''}
+ ${canReadText(book) ? `<a class="row-dl" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>` : ''}
+ <button class="row-fav ${book.favorite ? 'on' : ''}" data-id="${book.id}" title="Саҳифа белгиси">${book.favorite ? ICO.star : ICO.starOff}</button>
+ </div>`;
+ }
+
+ function bindBookRows(rerender) {
+ document.querySelectorAll('.row-fav').forEach((b) => b.addEventListener('click', async () => {
+ const book = await dbGet('books', Number(b.dataset.id));
+ if (!book) return;
+ book.favorite = !book.favorite;
+ book.updatedAt = Date.now();
+ await dbPut('books', book);
+ toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
+ rerender();
+ }));
+ }
+
+ function booksAreaHtml(books, catMap) {
+ if (!books.length) return '';
+ if (state.view === 'list') {
+ return `<div class="book-list">${books.map((b) => bookRow(b, catMap.get(b.categoryId))).join('')}</div>`;
+ }
+ return `<div class="book-grid">${books.map((b) => bookCard(b, catMap.get(b.categoryId))).join('')}</div>`;
+ }
+
+ function bindFilterBar(rerender) {
+ const fCat = document.getElementById('f-cat');
+ const fAuthor = document.getElementById('f-author');
+ const fSort = document.getElementById('f-sort');
+ if (fAuthor) fAuthor.addEventListener('change', () => { state.filterAuthor = fAuthor.value; rerender(); });
+ if (fCat) fCat.addEventListener('change', () => {
+ state.filterCategory = fCat.value;
+ if (location.hash.startsWith('#/category/')) {
+ location.hash = fCat.value ? `#/category/${fCat.value}` : '#/';
+ } else {
+ rerender();
+ }
+ });
+ if (fSort) fSort.addEventListener('change', () => { state.sortBy = fSort.value; rerender(); });
+ }
+
+ async function renderCategory(catId) {
+ const cat = await getCategory(catId);
+ if (!cat) { renderLibrary(); return; }
+ const cats = await getCategories();
+ const childIds = cats.filter((c) => c.parent === cat.id).map((c) => c.id);
+ const { list, catMap } = await renderList({ categoryId: catId, includeIds: [catId, ...childIds], author: state.filterAuthor });
+ const children = cats.filter((c) => c.parent === cat.id);
+ const allBooks = await dbGetAll('books');
+ const childCounts = {};
+ allBooks.forEach((b) => { childCounts[b.categoryId] = (childCounts[b.categoryId] || 0) + 1; });
+ const authors = uniqueAuthors(allBooks);
+
+ $app.innerHTML = `
+ <a href="#/" class="back-link">← Кутубхона</a>
+ <h1 class="page-title">${esc(cat.name)}</h1>
+ <p class="page-sub">${list.length} китоб</p>
+ ${children.length ? `
+ <div class="sub-chips">
+ ${children.map((c) => `<a class="sub-chip" href="#/category/${c.id}">${esc(c.name)} <b>${childCounts[c.id] || 0}</b></a>`).join('')}
+ </div>` : ''}
+ ${filterBarHtml(cats, catId, authors)}
+ ${list.length ? booksAreaHtml(list, catMap)
+ : emptyState(ICO.inbox, 'Бу туркумда ҳозирча китоб йўқ', 'Туркум ичидаги китоблар шу ерда кўринади')}
+ `;
+ bindFilterBar(() => renderCategory(catId));
+ bindViewToggle(() => renderCategory(catId));
+ bindBookRows(() => renderCategory(catId));
+ }
+
+ async function renderFavorites() {
+ const { list, catMap, cats } = await renderList({ favorite: true, author: state.filterAuthor, categoryId: state.filterCategory });
+ const authors = uniqueAuthors(await dbGetAll('books'));
+ $app.innerHTML = `
+ <h1 class="page-title">${ICO.bookmark} Саҳифа белгиси</h1>
+ <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
+ ${filterBarHtml(cats, state.filterCategory, authors)}
+ ${list.length ? booksAreaHtml(list, catMap)
+ : emptyState(ICO.bookmark, 'Ҳозирча саҳифа белгиси йўқ', 'Китоб саҳифасидаги юлдузча тугмаси билан китобни белгилаб қўйинг')}
+ `;
+ bindFilterBar(() => renderFavorites());
+ bindViewToggle(() => renderFavorites());
+ bindBookRows(() => renderFavorites());
+ }
+
+ async function renderAuthors() {
+ const books = await dbGetAll('books');
+ const map = new Map();
+ books.forEach((b) => {
+ bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
+ });
+ const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
+
+ $app.innerHTML = `
+ <h1 class="page-title">Муаллифлар</h1>
+ <p class="page-sub">${authors.length} та муаллиф — китоблар сони бўйича</p>
+ ${authors.length
+ ? `<div class="sec-grid">${authors.map(([name, count]) => `
+ <a class="sec-card" href="#/author/${encodeURIComponent(name)}">
+ <span class="sec-num">${count}</span>
+ <span class="sec-info">
+ <span class="sec-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span><br>
+ <span class="sec-count">${count} китоб</span>
+ </span>
+ </a>`).join('')}</div>`
+ : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади')}
+ `;
+ }
+
+ async function renderAuthor(name) {
+ const decoded = safeDecode(name);
+ const books = (await dbGetAll('books')).filter((b) => bookPeople(b).includes(decoded));
+ const cats = await getCategories();
+ const catMap = new Map(cats.map((c) => [c.id, c]));
+
+ $app.innerHTML = `
+ <a href="#/authors" class="back-link">← Муаллифлар</a>
+ <h1 class="page-title ${isArabic(decoded) ? 'arabic' : ''}">${esc(decoded)}</h1>
+ <p class="page-sub">${books.length} китоб</p>
+ ${books.length
+ ? booksAreaHtml(books, catMap)
+ : emptyState(ICO.inbox, 'Китоб топилмади', 'Бу муаллифнинг китоблари олиб ташланган бўлиши мумкин')}
+ `;
+ bindBookRows(() => renderAuthor(name));
+ }
+
+ async function renderLibrary() {
+ const books = await dbGetAll('books');
+ const cats = await getCategories();
+ const catMap = new Map(cats.map((c) => [c.id, c]));
+ const counts = {
+ all: books.length,
+ fav: books.filter((b) => b.favorite).length,
+ };
+ const tab = state.libTab;
+ const tabs = [
+ { id: 'all', label: 'Барчаси', count: counts.all },
+ { id: 'fav', label: 'Сараланганлар', count: counts.fav },
+ { id: 'authors', label: 'Муаллифлар' },
+ { id: 'cats', label: 'Туркумлар' },
+ ];
+ const tabsHtml = `
+ <div class="lib-tabs">
+ ${tabs.map((t) => `<button class="lib-tab ${tab === t.id ? 'active' : ''}" data-tab="${t.id}">${esc(t.label)}${t.count != null ? ` <b>${t.count}</b>` : ''}</button>`).join('')}
+ </div>`;
+
+ const emptyAction = tab === 'all' && !state.filterCategory && !state.filterAuthor && isAdmin()
+ ? '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>'
+ : '';
+ let body = '';
+ if (tab === 'authors') {
+ const map = new Map();
+ books.forEach((b) => {
+ bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
+ });
+ const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
+ body = authors.length
+ ? `<div class="sec-grid">${authors.map(([name, count]) => `
+ <a class="sec-card" href="#/author/${encodeURIComponent(name)}">
+ <span class="sec-num">${count}</span>
+ <span class="sec-info">
+ <span class="sec-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span><br>
+ <span class="sec-count">${count} китоб</span>
+ </span>
+ </a>`).join('')}</div>`
+ : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади');
+ } else if (tab === 'cats') {
+ const catCounts = {};
+ books.forEach((b) => {
+ const c = catMap.get(b.categoryId);
+ if (!c) return;
+ catCounts[c.id] = (catCounts[c.id] || 0) + 1;
+ if (c.parent) catCounts[c.parent] = (catCounts[c.parent] || 0) + 1;
+ });
+ const parents = cats
+ .filter((c) => !c.parent)
+ .sort((a, b) => (catCounts[b.id] || 0) - (catCounts[a.id] || 0));
+ body = parents.length
+ ? `<div class="sec-grid">${parents.map((c) => {
+ const kids = cats.filter((k) => k.parent === c.id);
+ return `
+ <a class="sec-card" href="#/category/${c.id}">
+ <span class="sec-num">${catCounts[c.id] || 0}</span>
+ <span class="sec-info">
+ <span class="sec-name">${esc(c.name)}</span><br>
+ <span class="sec-count">${catCounts[c.id] || 0} китоб</span>
+ ${kids.length ? `<span class="sec-chips">${kids.slice(0, 4).map((k) => `<span class="sec-chip">${esc(k.name)} <b>${catCounts[k.id] || 0}</b></span>`).join('')}${kids.length > 4 ? `<span class="sec-chip">+${kids.length - 4}</span>` : ''}</span>` : ''}
+ </span>
+ </a>`;
+ }).join('')}</div>`
+ : emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
+ } else {
+ const opts = { author: state.filterAuthor, categoryId: state.filterCategory };
+ if (tab === 'fav') opts.favorite = true;
+ const { list } = await renderList(opts);
+ const authors = uniqueAuthors(books);
+ body = `
+ ${filterBarHtml(cats, state.filterCategory, authors)}
+ ${list.length ? booksAreaHtml(list, catMap)
+ : emptyState(ICO.library, 'Бу йўналишда китоб йўқ', 'Фильтрни ўзгартириб кўринг ёки янги китоб қўшинг', emptyAction)}`;
+ }
+
+ $app.innerHTML = `
+ <h1 class="page-title">Кутубхона</h1>
+ <p class="page-sub">${books.length} та китоб — ҳаммаси бир жойда</p>
+ ${tabsHtml}
+ ${body}
+ `;
+ document.querySelectorAll('.lib-tab').forEach((b) => b.addEventListener('click', () => {
+ state.libTab = b.dataset.tab;
+ localStorage.setItem('kitob-libtab', b.dataset.tab);
+ renderLibrary();
+ }));
+ if (tab !== 'authors' && tab !== 'cats') {
+ bindFilterBar(() => renderLibrary());
+ bindViewToggle(() => renderLibrary());
+ bindBookRows(() => renderLibrary());
+ }
+ const emptyAdd = document.getElementById('empty-add');
+ if (emptyAdd) emptyAdd.addEventListener('click', () => openBookForm());
+ }
+
+ async function renderSearch(query) {
+ const { list, catMap } = await renderList({ query });
+ $app.innerHTML = `
+ <a href="#/" class="back-link">← Кутубхона</a>
+ <h1 class="page-title">Излаш натижалари</h1>
+ <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
+ ${list.length
+ ? booksAreaHtml(list, catMap)
+ : emptyState(ICO.search, 'Ҳеч нарса топилмади', 'Бошқа сўз билан излаб кўринг')}
+ `;
+ bindBookRows(() => renderSearch(query));
+ }
+
+ async function renderBook(id) {
+ const book = await dbGet('books', Number(id));
+ if (!book) { location.hash = '#/'; return; }
+ const cat = await getCategory(book.categoryId);
+ const fileUrl = book.file
+ ? trackUrl(URL.createObjectURL(book.file))
+ : safeUrl(book.fileUrl);
+
+ $app.innerHTML = `
+ <a href="${routeHistory.length > 1 ? esc(routeHistory[routeHistory.length - 2]) : '#'}" class="back-link">← Орқага</a>
+ <div class="detail-card">
+ <div>
+ <div class="detail-cover">${coverHtml(book)}</div>
+ </div>
+ <div class="detail-info">
+ <h2 class="${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
+ ${book.author ? `<p class="detail-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</p>` : '<p class="detail-author">Муаллиф кўрсатилмаган</p>'}
+ <div class="meta-list">
+ ${cat ? `<span class="meta-chip"><b>${esc(cat.name)}</b></span>` : ''}
+ ${book.year ? `<span class="meta-chip">Йил: <b>${esc(book.year)}</b></span>` : ''}
+ ${book.publisher ? `<span class="meta-chip">Нашриёт: <b>${esc(book.publisher)}</b></span>` : ''}
+ ${book.muhaqqiq ? `<span class="meta-chip ${isArabic(book.muhaqqiq) ? 'arabic' : ''}">Муҳаққиқ: <b>${esc(book.muhaqqiq)}</b></span>` : ''}
+ ${book.tarjimon ? `<span class="meta-chip ${isArabic(book.tarjimon) ? 'arabic' : ''}">Таржимон: <b>${esc(book.tarjimon)}</b></span>` : ''}
+ ${book.textQuality ? `<span class="meta-chip">Матн: <b>${TEXT_QUALITY[book.textQuality] || '—'}</b></span>` : ''}
+ <span class="meta-chip">Қўшилган: <b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></span>
+ ${book.fileName ? `<span class="meta-chip">Файл: <b>${esc(book.fileName)}</b></span>` : ''}
+ ${(book.file || book.fileUrl) ? `<span class="meta-chip">Формат: <b>${formatLabel(book)}</b></span>` : ''}
+ ${sizeLabel((book.file && book.file.size) || book.fileSize) ? `<span class="meta-chip">Ҳажм: <b>${sizeLabel((book.file && book.file.size) || book.fileSize)}</b></span>` : ''}
+ </div>
+ ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
+ ${book.sources ? `
+ <div class="sources-block">
+ <h4>Манбалар</h4>
+ <p class="detail-desc ${isArabic(book.sources) ? 'arabic' : ''}">${esc(book.sources)}</p>
+ </div>` : ''}
+
+ </div>
+ </div>
+ <div class="detail-spacer"></div>
+ <div class="reader-bar detail-bar">
+ ${canReadText(book) ? `<a class="rbtn" href="#/text/${book.id}">${ICO.bookOpen} <span>Матн</span></a>
+ <span class="rb-sep"></span>` : ''}
+ ${fileUrl ? `<a class="rbtn" href="#/read/${book.id}">${ICO.pdf} <span>Ўқиш</span></a>
+ <span class="rb-sep"></span>` : ''}
+ ${fileUrl ? `<a class="rbtn" href="${esc(fileUrl)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
+ <span class="rb-sep"></span>` : ''}
+ <button class="rbtn" id="btn-fav">${book.favorite ? ICO.star + ' <span>Белгиланган</span>' : ICO.starOff + ' <span>Белгилаш</span>'}</button>
+ <button class="rbtn" id="btn-share">${ICO.share} <span>Улашиш</span></button>
+ </div>
+ ${isAdmin() ? `
+ <div class="reader-bar admin-bar">
+ ${book.pid && !isWordBook(book) && !isEpubBook(book) ? `<button class="rbtn" id="btn-ai-text">${ICO.focus} <span>AI матн</span></button>` : ''}
+ ${!book.published && book.file ? `<button class="rbtn" id="btn-publish">${ICO.up} <span>Нашр</span></button>` : ''}
+ <button class="rbtn" id="btn-edit">${ICO.pen} <span>Таҳрир</span></button>
+ <button class="rbtn" id="btn-del">${ICO.trash} <span>Ўчириш</span></button>
+ </div>` : ''}
+ `;
+
+ document.getElementById('btn-fav').addEventListener('click', async (e) => {
+ book.favorite = !book.favorite;
+ book.updatedAt = Date.now();
+ await dbPut('books', book);
+ e.currentTarget.innerHTML = book.favorite
+ ? `${ICO.star} <span>Белгиланган</span>`
+ : `${ICO.starOff} <span>Белгилаш</span>`;
+ toast(book.favorite ? 'Саҳифа белгисига қўшилди' : 'Саҳифа белгисидан олиб ташланди');
+ });
+
+ document.getElementById('btn-share').addEventListener('click', async () => {
+ const shareData = {
+ title: book.title,
+ text: `${book.title}${book.author ? ' — ' + book.author : ''}`,
+ url: location.href,
+ };
+ if (navigator.share) {
+ try {
+ await navigator.share(shareData);
+ } catch {}
+ } else {
+ await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
+ toast('Ҳавола нусхаланди');
+ }
+ });
+
+ const btnPublish = document.getElementById('btn-publish');
+ if (btnPublish) btnPublish.addEventListener('click', async () => {
+ if (!ghToken()) { toast('Созламаларда GitHub токен сақланг'); return; }
+ btnPublish.disabled = true;
+ toast('Нашр этилмоқда…');
+ try {
+ await publishBook(book);
+ toast('Китоб нашр этилди — ҳаммага кўринади');
+ render();
+ } catch (err) {
+ toast('Нашр этилмади: ' + err.message);
+ btnPublish.disabled = false;
+ }
+ });
+
+ const btnAiText = document.getElementById('btn-ai-text');
+ if (btnAiText) btnAiText.addEventListener('click', () => runAiText(book));
+
+ const btnEdit = document.getElementById('btn-edit');
+ if (btnEdit) btnEdit.addEventListener('click', () => openBookForm(book));
+
+ const btnDel = document.getElementById('btn-del');
+ if (btnDel) btnDel.addEventListener('click', () => {
+ if (!requireAdmin()) return;
+ const modal = openModal(`
+ <div class="confirm-box">
+ <h3>Китобни ўчириш</h3>
+ <p>«${esc(book.title)}» китобини чиндан ҳам ўчирасизми? Бу амални қайтариб бўлмайди.</p>
+ <div class="modal-actions">
+ <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
+ <button class="btn btn-danger" id="c-del">Ўчириш</button>
+ </div>
+ </div>`);
+ modal.querySelector('#c-cancel').addEventListener('click', closeModal);
+ modal.querySelector('#c-del').addEventListener('click', async () => {
+ if (!requireAdmin()) return;
+ await dbDelete('books', book.id);
+ closeModal();
+ toast('Китоб ўчирилди');
+ location.hash = '#/';
+ render();
+ });
+ });
+ }
+
+ function isArabic(s) {
+ return /[\u0600-\u06FF]/.test(String(s || ''));
+ }
+
+ function catSelectHtml(cats, selected) {
+ const parents = cats.filter((c) => !c.parent);
+ return parents.map((p) => {
+ const kids = cats.filter((c) => c.parent === p.id);
+ const opt = (c, indent) => `<option value="${esc(c.id)}" ${selected === c.id ? 'selected' : ''}>${indent ? '— ' : ''}${esc(c.name)}</option>`;
+ return `${opt(p)}${kids.map((k) => opt(k, true)).join('')}`;
+ }).join('');
+ }
+
+ async function openBookForm(existing) {
+ if (!requireAdmin()) return;
+ const cats = await getCategories();
+ const b = existing || { favorite: false };
+ const modal = openModal(`
+ <h3>${existing ? 'Китобни таҳрирлаш' : 'Янги китоб қўшиш'}</h3>
+ <form id="book-form">
+ <div class="form-grid">
+ <div class="field full">
+ <label>Китоб номи *</label>
+ <input name="title" required value="${esc(b.title || '')}">
+ </div>
+ <div class="field">
+ <label>Муаллиф</label>
+ <input name="author" value="${esc(b.author || '')}">
+ </div>
+ <div class="field">
+ <label>Нашр йили</label>
+ <input name="year" value="${esc(b.year || '')}">
+ </div>
+ <div class="field">
+ <label>Нашриёт</label>
+ <input name="publisher" value="${esc(b.publisher || '')}">
+ </div>
+ <div class="field">
+ <label>Муҳаққиқ / тартиблаган</label>
+ <input name="muhaqqiq" value="${esc(b.muhaqqiq || '')}">
+ </div>
+ <div class="field">
+ <label>Таржимон</label>
+ <input name="tarjimon" value="${esc(b.tarjimon || '')}">
+ </div>
+ <div class="field">
+ <label>Туркум</label>
+ <select name="categoryId">
+ <option value="">— Танланмаган —</option>
+ ${catSelectHtml(cats, b.categoryId)}
+ </select>
+ </div>
+ <div class="field full">
+ <label>Матн сифати</label>
+ <select name="textQuality">
+ <option value="" ${!b.textQuality ? 'selected' : ''}>— Кўрсатилмаган —</option>
+ ${Object.entries(TEXT_QUALITY).map(([k, v]) => `<option value="${k}" ${b.textQuality === k ? 'selected' : ''}>${v}</option>`).join('')}
+ </select>
+ </div>
+ <div class="field">
+ <label>Умумий саҳифалар сони</label>
+ <input name="pages" type="number" min="0" value="${b.pages || ''}">
+ </div>
+ <div class="field full">
+ <label>Тавсиф / изоҳ</label>
+ <textarea name="description">${esc(b.description || '')}</textarea>
+ </div>
+ <div class="field full">
+ <label>Манбалар (хатмда ўтган нашрлар, асосланган манбалар)</label>
+ <textarea name="sources" style="min-height:60px">${esc(b.sources || '')}</textarea>
+ </div>
+ <div class="field">
+ <label>Муқова расми</label>
+ <input name="cover" type="file" accept="image/*">
+ </div>
+ <div class="field">
+ <label>Китоб файли (PDF / EPUB / DOCX)</label>
+ <input name="file" type="file" accept=".pdf,.epub,.docx,.doc,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
+ </div>
+ <div class="field full">
+ <label>Файл ҳаволаси (URL) — нашр этилган каталог учун</label>
+ <input name="fileUrl" value="${esc(b.fileUrl || '')}" placeholder="Масалан: files/kitob.pdf ёки https://…">
+ </div>
+ </div>
+ <div class="modal-actions">
+ <button type="button" class="btn btn-outline" id="bf-cancel">Бекор қилиш</button>
+ <button type="submit" class="btn btn-primary">${existing ? 'Сақлаш' : 'Қўшиш'}</button>
+ </div>
+ </form>
+ `);
+
+ modal.querySelector('#bf-cancel').addEventListener('click', closeModal);
+
+ modal.querySelector('#book-form').addEventListener('submit', async (e) => {
+ e.preventDefault();
+ try {
+ await saveBookForm(e, existing, b);
+ } catch (err) {
+ console.error('Kitob saqlashda xatolik:', err);
+ if (err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+ toast('Қурилма хотираси тўлган — кичикроқ файл билан синаб кўринг');
+ } else {
+ toast(`Сақлашда хатолик: ${err && err.message ? err.message : 'номаълум'}${err && err.name ? ` (${err.name})` : ''}`);
+ }
+ }
+ });
+ }
+
+ async function saveBookForm(e, existing, b) {
+ const fd = new FormData(e.target);
+ const rec = { ...b };
+ rec.title = fd.get('title').trim();
+ rec.author = fd.get('author').trim();
+ rec.year = fd.get('year').trim();
+ rec.publisher = fd.get('publisher').trim();
+ rec.muhaqqiq = fd.get('muhaqqiq').trim();
+ rec.tarjimon = fd.get('tarjimon').trim();
+ rec.categoryId = fd.get('categoryId') || null;
+ rec.pages = Number(fd.get('pages')) || null;
+ rec.description = fd.get('description').trim();
+ rec.sources = fd.get('sources').trim();
+ rec.textQuality = fd.get('textQuality') || null;
+ rec.fileUrl = fd.get('fileUrl').trim();
+ rec.updatedAt = Date.now();
+ if (!existing && !rec.pid) rec.pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+ const coverFile = fd.get('cover');
+ if (coverFile && coverFile.size) rec.cover = coverFile;
+ const bookFile = fd.get('file');
+ if (bookFile && bookFile.size) {
+ rec.file = bookFile;
+ rec.fileName = bookFile.name;
+ rec.fileType = bookFile.type;
+ }
+
+ if (!existing) {
+ rec.addedAt = Date.now();
+ rec.favorite = false;
+ rec.id = await dbPut('books', rec);
+ } else {
+ await dbPut('books', rec);
+ }
+ closeModal();
+ toast(existing ? 'Китоб сақланди' : 'Китоб қўшилди');
+ try { render(); } catch (err) { console.error('Renderda xatolik:', err); }
+ if (ghToken() && (rec.file || rec.fileUrl)) {
+ toast('GitHub га юкланмоқда…');
+ publishBook(rec).then(() => {
+ toast('Китоб нашр этилди — ҳаммага кўринади');
+ try { render(); } catch (err2) {}
+ }).catch((err) => toast('Нашр этилмади: ' + err.message));
+ } else if (!ghToken()) {
+ toast('Ҳаммага очилиши учун Созламаларда GitHub токен сақланг');
+ }
+ }
+
+ function renderSettings() {
+ const adminTools = isAdmin() ? `
+ <div class="settings-block">
+ <h3>Захирадан тиклаш</h3>
+ <p>Олдин экспорт қилинган JSON файлни юклаб, китобларни тиклайсиз. Мавжуд китоблар билан жуфтлаштирилади.</p>
+ <input type="file" id="s-import" accept=".json,application/json" style="display:none">
+ <button class="btn btn-soft" id="s-import-btn">${ICO.down} Импорт қилиш</button>
+ </div>
+ <div class="settings-block">
+ <h3>GitHub нашр</h3>
+ <p>Бу токен билан формадан қўшилган ҳар бир китоб автоматик равишда репозиторийга ёзилади: файл <b>files/</b> папкасига, маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Токен олиш: GitHub → Settings → Developer settings → Fine-grained personal access tokens → «abuyahyo/kitob» репозиторийини танлаб, <b>Contents: Read and write</b> рухсатини беринг. Токен фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди.</p>
+ <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off">
+ <button class="btn btn-primary" id="s-gh-save">${ICO.gear} Токенни сақлаш</button>
+ </div>
+ <div class="settings-block">
+ <h3>Gemini AI матн</h3>
+ <p>Китоб саҳифаларини AI ёрдамида сифатли матнга айлантириш учун Gemini калити керак: <b>aistudio.google.com/apikey</b> манзилидан бепул олинг («Create API key»). Калит фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди. Шунингдек, китоб аллақачон нашр этилган бўлиши керак.</p>
+ <input type="password" id="s-gemini-key" placeholder="AIza…" autocomplete="off">
+ <button class="btn btn-primary" id="s-gemini-save">${ICO.focus} Калитни сақлаш</button>
+ </div>` : '';
+ const adminBlock = isAdmin() ? `
+ <div class="settings-block">
+ <h3>Бошқарув</h3>
+ <p>Админ режими фаол — китоб қўшиш ва таҳрирлаш асбоблари очиқ.</p>
+ <button class="btn btn-outline" id="s-logout">Админ режимидан чиқиш</button>
+ </div>` : `
+ <div class="settings-block">
+ <h3>Бошқарув</h3>
+ <p>Китоб қўшиш ва таҳрирлаш фақат администратор ҳуқуқида. Ташриф буюрувчилар китобларни кўриши, ўқиши ва саҳифа белгиси қўйиши мумкин.</p>
+ <button class="btn btn-primary" id="s-admin-login">${ICO.gear} Админ сифатида кириш</button>
+ </div>`;
+ const curTheme = document.documentElement.dataset.theme || 'sepia';
+ const themeBtn = (val, label) => `<button class="btn ${curTheme === val ? 'btn-primary' : 'btn-outline'} theme-opt" data-theme="${val}">${label}</button>`;
+ $app.innerHTML = `
+ <h1 class="page-title">${ICO.gear} Созламалар</h1>
+ <p class="page-sub">Очиқ кутубхона созламалари</p>
+ <div class="settings-block">
+ <h3>Мавзу</h3>
+ <p>Илова кўринишини танланг — танлов қурилмада сақланади.</p>
+ <div class="theme-opts">${themeBtn('light', 'Ёруғ мавзу')}${themeBtn('sepia', 'Сепия мавзу')}${themeBtn('dark', 'Тунги мавзу')}</div>
+ </div>
+ ${adminBlock}
+ ${adminTools}
+ `;
+ document.querySelectorAll('.theme-opt').forEach((b) => {
+ b.addEventListener('click', () => {
+ const next = b.getAttribute('data-theme');
+ document.documentElement.dataset.theme = next;
+ localStorage.setItem('kitob-theme', next);
+ applyThemeColor(next);
+ document.querySelectorAll('.theme-opt').forEach((x) => {
+ x.classList.toggle('btn-primary', x === b);
+ x.classList.toggle('btn-outline', x !== b);
+ });
+ const labels = { light: 'Ёруғ мавзу', sepia: 'Сепия мавзу', dark: 'Тунги мавзу' };
+ toast(labels[next] || next);
+ });
+ });
+ const adminLogin = document.getElementById('s-admin-login');
+ if (adminLogin) adminLogin.addEventListener('click', openAdminLogin);
+ const adminLogout = document.getElementById('s-logout');
+ if (adminLogout) adminLogout.addEventListener('click', () => {
+ localStorage.removeItem('kitob-admin');
+ updateAdminUi();
+ toast('Админ режими ўчирилди');
+ render();
+ });
+ const sImportBtn = document.getElementById('s-import-btn');
+ if (sImportBtn) sImportBtn.addEventListener('click', () => document.getElementById('s-import').click());
+ const sImport = document.getElementById('s-import');
+ if (sImport) sImport.addEventListener('change', (e) => {
+ const f = e.target.files[0];
+ if (f) importData(f);
+ });
+ const sGhSave = document.getElementById('s-gh-save');
+ if (sGhSave) sGhSave.addEventListener('click', () => {
+ const val = (document.getElementById('s-gh-token').value || '').trim();
+ if (val) {
+ localStorage.setItem('kitob-gh-token', val);
+ document.getElementById('s-gh-token').value = '';
+ toast('Токен сақланди — бундан буён қўшилган китоблар ҳаммага очилади');
+ } else {
+ localStorage.removeItem('kitob-gh-token');
+ toast('Токен ўчирилди');
+ }
+ });
+ const sGeminiSave = document.getElementById('s-gemini-save');
+ if (sGeminiSave) sGeminiSave.addEventListener('click', () => {
+ const val = (document.getElementById('s-gemini-key').value || '').trim();
+ if (val) {
+ localStorage.setItem('kitob-gemini-key', val);
+ document.getElementById('s-gemini-key').value = '';
+ toast('Gemini калити сақланди');
+ } else {
+ localStorage.removeItem('kitob-gemini-key');
+ toast('Gemini калити ўчирилди');
+ }
+ });
+ }
+
+ async function syncPublishedCatalog() {
+ try {
+ const res = await fetch('data/books.json', { cache: 'no-cache' });
+ if (!res.ok) return;
+ const data = await res.json();
+ if (data.app !== 'kitob-catalog' || !Array.isArray(data.books)) return;
+ const all = await dbGetAll('books');
+ const published = all.filter((b) => b.published);
+ const byPid = new Map(published.map((b) => [b.pid, b]));
+ const keep = new Set();
+ for (const item of data.books) {
+ if (!item.pid) continue;
+ keep.add(item.pid);
+ const existing = byPid.get(item.pid);
+ const rec = { ...item, published: true };
+ if (existing) {
+ rec.id = existing.id;
+ rec.favorite = existing.favorite || false;
+ rec.currentPage = existing.currentPage || 0;
+ rec.lastOpenedAt = existing.lastOpenedAt;
+ if (existing.file) rec.file = existing.file;
+ if (existing.cover) rec.cover = existing.cover;
+ rec.addedAt = existing.addedAt || rec.addedAt || Date.now();
+ rec.updatedAt = existing.updatedAt || rec.updatedAt;
+ } else {
+ delete rec.id;
+ rec.addedAt = item.addedAt || Date.now();
+ rec.favorite = false;
+ }
+ await dbPut('books', rec);
+ }
+ for (const p of published) {
+ if (!keep.has(p.pid)) await dbDelete('books', p.id);
+ }
+ } catch {}
+ }
+
+ const GITHUB_REPO = 'abuyahyo/kitob';
+ const GITHUB_BRANCH = 'main';
+
+ function ghToken() {
+ return localStorage.getItem('kitob-gh-token') || '';
+ }
+
+ function ghPath(path) {
+ return path.split('/').map(encodeURIComponent).join('/');
+ }
+
+ async function ghGetFile(path) {
+ const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}?ref=${GITHUB_BRANCH}`, {
+ headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json' },
+ });
+ if (res.status === 404) return null;
+ if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+ return await res.json();
+ }
+
+ async function ghPutFile(path, message, contentB64, sha) {
+ const body = { message, content: contentB64, branch: GITHUB_BRANCH };
+ if (sha) body.sha = sha;
+ const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}`, {
+ method: 'PUT',
+ headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+ body: JSON.stringify(body),
+ });
+ if (!res.ok) {
+ if (res.status === 401) throw new Error('GitHub токени нотўғри ёки муддатидан ўтган');
+ throw new Error('GitHub HTTP ' + res.status);
+ }
+ return await res.json();
+ }
+
+ function blobToBase64(blob) {
+ return new Promise((resolve, reject) => {
+ const r = new FileReader();
+ r.onload = () => resolve(String(r.result).split(',')[1]);
+ r.onerror = () => reject(new Error('Файл ўқилмади'));
+ r.readAsDataURL(blob);
+ });
+ }
+
+ function b64ToUtf8(b64) {
+ const bytes = Uint8Array.from(atob(String(b64).replace(/\s/g, '')), (c) => c.charCodeAt(0));
+ return new TextDecoder().decode(bytes);
+ }
+
+ function utf8ToB64(s) {
+ const bytes = new TextEncoder().encode(s);
+ let bin = '';
+ for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+ return btoa(bin);
+ }
+
+ function coverExt(blob) {
+ if (blob.type === 'image/png') return '.png';
+ if (blob.type === 'image/webp') return '.webp';
+ return '.jpg';
+ }
+
+ function bookFileExt(book) {
+ const name = String(book.fileName || '');
+ const dot = name.lastIndexOf('.');
+ if (dot > 0 && dot >= name.length - 6) return name.slice(dot).toLowerCase();
+ return isWordBook(book) ? '.docx' : '.pdf';
+ }
+
+ async function publishBook(book, statusCb) {
+ const say = statusCb || (() => {});
+ if (!ghToken()) throw new Error('GitHub токен йўқ');
+ if (!book.file && !book.fileUrl) throw new Error('Китоб файли йўқ');
+ const pid = book.pid || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+ const fileUrl = book.fileUrl && /^files\//.test(book.fileUrl) ? book.fileUrl : `files/${pid}${bookFileExt(book)}`;
+ if (book.file) {
+ if (book.file.size > 95 * 1024 * 1024) throw new Error('Файл 95 МБ дан катта — GitHub веб-сайти орқали юкланг');
+ say('Китоб файли GitHub га юкланмоқда…');
+ const existing = await ghGetFile(fileUrl);
+ const b64 = await blobToBase64(book.file);
+ await ghPutFile(fileUrl, `Kitob fayli: ${book.title}`, b64, existing ? existing.sha : undefined);
+ }
+ let coverUrl = book.coverUrl || '';
+ if (book.cover) {
+ say('Муқова юкланмоқда…');
+ const cpath = `covers/${pid}${coverExt(book.cover)}`;
+ const cex = await ghGetFile(cpath);
+ const cb64 = await blobToBase64(book.cover);
+ await ghPutFile(cpath, `Muqova: ${book.title}`, cb64, cex ? cex.sha : undefined);
+ coverUrl = cpath;
+ }
+ say('Каталог (data/books.json) янгиланмоқда…');
+ const cat = await ghGetFile('data/books.json');
+ let data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: [] };
+ if (cat) {
+ data = JSON.parse(b64ToUtf8(cat.content));
+ if (!data || typeof data !== 'object' || !Array.isArray(data.books)) throw new Error('books.json формати нотўғри');
+ }
+ const entry = {
+ pid,
+ title: book.title || '',
+ author: book.author || '',
+ year: book.year || '',
+ publisher: book.publisher || '',
+ muhaqqiq: book.muhaqqiq || '',
+ tarjimon: book.tarjimon || '',
+ categoryId: book.categoryId || null,
+ description: book.description || '',
+ sources: book.sources || '',
+ textQuality: book.textQuality || null,
+ pages: book.pages || null,
+ addedAt: book.addedAt || Date.now(),
+ updatedAt: Date.now(),
+ fileSize: book.file ? book.file.size : (book.fileSize || null),
+ fileUrl,
+ fileName: book.fileName || fileUrl.split('/').pop(),
+ };
+ if (coverUrl) entry.coverUrl = coverUrl;
+ const idx = data.books.findIndex((x) => x && x.pid === pid);
+ if (idx >= 0) data.books[idx] = entry;
+ else data.books.push(entry);
+ data.exportedAt = new Date().toISOString();
+ await ghPutFile('data/books.json', `Katalog: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat ? cat.sha : undefined);
+ book.pid = pid;
+ book.fileUrl = fileUrl;
+ if (coverUrl) book.coverUrl = coverUrl;
+ book.published = true;
+ book.updatedAt = Date.now();
+ await dbPut('books', book);
+ }
+
+ const GEMINI_MODEL = 'gemini-3.8-flash';
+
+ function geminiKey() {
+ return localStorage.getItem('kitob-gemini-key') || '';
+ }
+
+ const AI_TEXT_PROMPT = [
+ 'Булар бир китобнинг кетма-кет саҳифаларининг расмлари.',
+ 'Расмлардаги матнни тўлиқ чиқариб олинг ва қуйидагича қайта ишланг:',
+ '- Имловий хатоларни тўлиқ тузатинг, тиниш белгиларини қўйиб, қаторларни тартибга келтиринг.',
+ '- Саҳифа рақамлари, колонтитуллар ва нашриёт штампларини олиб ташланг.',
+ '- Асл матнга ўзгартириш киритманг: ҳадислар, арабча иборалар ва номлар айтилганидек сақлансин.',
+ '- Сарлавҳаларни # билан белгиланг.',
+ '- Ҳар бир манба саҳифани алоҳида чиқаринг: саҳифа матни олдидан ўз алоҳида қаторида @@SAHIFA@@ белгисини ёзинг (рақамсиз, фақат белги).',
+ '- Фақат матнни қайтаринг, изоҳ ёки тушунтириш ёзманг.',
+ ].join('\n');
+
+ async function geminiExtract(pagesJpegB64, onProgress) {
+ const key = geminiKey();
+ if (!key) throw new Error('Gemini калити йўқ');
+ const chunks = [];
+ for (let i = 0; i < pagesJpegB64.length; i += 6) chunks.push(pagesJpegB64.slice(i, i + 6));
+ const partsOut = [];
+ let pgCounter = 1;
+ for (let c = 0; c < chunks.length; c++) {
+ if (onProgress) onProgress(c + 1, chunks.length);
+ const parts = [{ text: AI_TEXT_PROMPT }];
+ for (const b64 of chunks[c]) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+ let chunkText = '';
+ for (let attempt = 1; attempt <= 3; attempt++) {
+ try {
+ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+ method: 'POST',
+ headers: { 'Content-Type': 'application/json' },
+ body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1 } }),
+ });
+ const j = await res.json().catch(() => null);
+ if (!res.ok || !j || j.error) throw new Error('Gemini: ' + ((j && j.error && j.error.message) || 'HTTP ' + res.status));
+ const cand = j.candidates && j.candidates[0];
+ chunkText = cand && cand.content && cand.content.parts ? cand.content.parts.map((p) => p.text || '').join('') : '';
+ if (!chunkText.trim()) {
+ const block = j.promptFeedback && j.promptFeedback.blockReason ? ' — блокланди (' + j.promptFeedback.blockReason + ')' : '';
+ const fin = cand && cand.finishReason && cand.finishReason !== 'STOP' ? ' — ' + cand.finishReason : '';
+ throw new Error('Gemini бўш жавоб қайтарди' + block + fin);
+ }
+ break;
+ } catch (err) {
+ const msg = String((err && err.message) || err);
+ const retriable = /HTTP (429|500|503|504)|high demand|overloaded|unavailable|бўш жавоб|failed to fetch|networkerror|load failed|timed?\s*out/i.test(msg);
+ if (attempt < 3 && retriable) {
+ if (onProgress) onProgress(c + 1, chunks.length, `Gemini банд — қайта уринмоқда (${attempt}/2), ~15 сония кутинг…`);
+ await new Promise((r) => setTimeout(r, 15000));
+ } else {
+ throw err;
+ }
+ }
+ }
+ if (!chunkText.trim()) throw new Error('Gemini бўш жавоб қайтарди');
+ const segs = chunkText.trim().split(/\s*@@\s*SAHIFA\s*@@\s*/);
+ const list = segs.filter((t, i) => i > 0 || t.trim());
+ if (list.length === chunks[c].length) {
+ for (const t of list) {
+ if (t.trim()) partsOut.push({ pg: pgCounter++, text: t.trim() });
+ }
+ } else {
+ partsOut.push({ pg: pgCounter++, text: chunkText.trim().replace(/\s*@@\s*SAHIFA\s*@@\s*/g, '\n\n') });
+ }
+ }
+ return partsOut;
+ }
+
+ async function renderBookPagesToJpeg(book, onProgress) {
+ const doc = await getPdfDoc(book);
+ const canvas = document.createElement('canvas');
+ const ctx = canvas.getContext('2d');
+ const out = [];
+ for (let p = 1; p <= doc.numPages; p++) {
+ if (onProgress) onProgress(p, doc.numPages);
+ const page = await doc.getPage(p);
+ const vp = page.getViewport({ scale: 2 });
+ canvas.width = vp.width;
+ canvas.height = vp.height;
+ ctx.fillStyle = '#fff';
+ ctx.fillRect(0, 0, vp.width, vp.height);
+ await page.render({ canvasContext: ctx, viewport: vp }).promise;
+ const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.72));
+ page.cleanup();
+ if (!blob) throw new Error('Саҳифа расмга айлантирилмади');
+ out.push(await blobToBase64(blob));
+ }
+ return out;
+ }
+
+ async function aiTextPublish(book, text, statusCb) {
+ const say = statusCb || (() => {});
+ if (!ghToken()) throw new Error('GitHub токени йўқ — Созламаларда токенни сақланг');
+ if (!book.pid) throw new Error('Аввал китобни нашр этинг');
+ const paged = Array.isArray(text);
+ const path = paged ? `text/${book.pid}.json` : `text/${book.pid}.txt`;
+ say('AI матн GitHub га ёзилмоқда…');
+ const existing = await ghGetFile(path);
+ const content = paged
+ ? JSON.stringify(Object.assign({}, ...text.map((p) => ({ [p.pg]: p.text }))), null, 1)
+ : text;
+ await ghPutFile(path, `${paged ? 'AI matn (sahifalangan)' : 'AI матн'}: ${book.title}`, utf8ToB64(content), existing ? existing.sha : undefined);
+ say('Каталог янгиланмоқда…');
+ const cat = await ghGetFile('data/books.json');
+ if (!cat) throw new Error('books.json топилмади');
+ const data = JSON.parse(b64ToUtf8(cat.content));
+ const idx = data.books.findIndex((x) => x && x.pid === book.pid);
+ if (idx < 0) throw new Error('Китоб каталогда топилмади — аввал нашр этинг');
+ data.books[idx].textUrl = path;
+ data.books[idx].updatedAt = Date.now();
+ data.exportedAt = new Date().toISOString();
+ await ghPutFile('data/books.json', `Katalog AI matn: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat.sha);
+ book.textUrl = path;
+ book.updatedAt = Date.now();
+ await dbPut('books', book);
+ }
+
+ function buildToc(text) {
+ const lines = String(text).replace(/\r/g, '').split('\n');
+ const hasToc = lines.some((l) => /^#{1,3}\s/.test(l) && /мундарижа/i.test(l));
+ if (hasToc) return text;
+ const heads = [];
+ for (const l of lines) {
+ const m = l.match(/^#{1,2}\s+(.+)$/);
+ if (m) heads.push(m[1].trim());
+ }
+ if (heads.length < 2) return text;
+ const toc = ['# Мундарижа', '', ...heads.map((h, i) => `${i + 1}. ${h}`)];
+ return toc.join('\n') + '\n\n' + text;
+ }
+
+ async function runAiText(book) {
+ if (!requireAdmin()) return;
+ if (isWordBook(book)) { toast('DOCX китоблар учун AI матн керак эмас'); return; }
+ if (!book.pid) { toast('Аввал китобни нашр этинг (Нашр тугмаси)'); return; }
+ if (!geminiKey()) { toast('Созламаларда Gemini калитини сақланг (aistudio.google.com/apikey)'); return; }
+ if (!ghToken()) { toast('Созламаларда GitHub токенини сақланг'); return; }
+ const modal = openModal(`
+ <h3>AI матн — ${esc(book.title)}</h3>
+ <p id="ai-status">Саҳифа расмлари тайёрланмоқда…</p>
+ <textarea id="ai-text-area" rows="14" style="display:none;width:100%"></textarea>
+ <div class="modal-actions">
+ <button class="btn btn-soft" id="ai-cancel">Бекор қилиш</button>
+ <button class="btn btn-primary" id="ai-save" style="display:none">Сақлаш ва нашр этиш</button>
+ </div>
+ `);
+ const statusEl = modal.querySelector('#ai-status');
+ const area = modal.querySelector('#ai-text-area');
+ const saveBtn = modal.querySelector('#ai-save');
+ modal.querySelector('#ai-cancel').addEventListener('click', closeModal);
+ try {
+ const say = (m) => { statusEl.textContent = m; };
+ say('Саҳифа расмлари тайёрланмоқда…');
+ const images = await renderBookPagesToJpeg(book, (p, n) => say(`Саҳифа расмлари тайёрланмоқда: ${p} / ${n}…`));
+ say('Gemini ишлаяпти…');
+ const pages = await geminiExtract(images, (c, n, msg) => say(msg || `Gemini ишлаяпти: ${c} / ${n} гуруҳ…`));
+ const text = buildToc(pages.map((p) => p.text).join('\n\n'));
+ area.value = text;
+ area.style.display = '';
+ saveBtn.style.display = '';
+ statusEl.textContent = 'Матн тайёр — кўриб чиқинг, хатоларни тузатишингиз мумкин:';
+ saveBtn.addEventListener('click', async () => {
+ saveBtn.disabled = true;
+ try {
+ const edited = area.value !== text;
+ await aiTextPublish(book, edited ? area.value : pages, say);
+ closeModal();
+ toast('AI матн сақланди — барча фойдаланувчиларга кўринади');
+ } catch (err) {
+ saveBtn.disabled = false;
+ toast('Сақланмади: ' + String((err && err.message) || err));
+ }
+ });
+ } catch (err) {
+ statusEl.textContent = 'Хатолик: ' + String((err && err.message) || err);
+ }
+ }
+
+ async function importData(file) {
+ if (!requireAdmin()) return;
+ try {
+ const text = await file.text();
+ const data = JSON.parse(text);
+ if (data.app !== 'kitob' || !Array.isArray(data.books)) throw new Error('bad format');
+ const strip = (b) => { delete b.published; return b; };
+ const existing = await dbGetAll('books');
+ const key = (b) => `${(b.title || '').toLowerCase()}|${(b.author || '').toLowerCase()}`;
+ const existingMap = new Map(existing.map((b) => [key(b), b]));
+ let added = 0, updated = 0;
+ for (const item of data.books.map(strip)) {
+ delete item.id;
+ const match = existingMap.get(key(item));
+ if (match) {
+ await dbPut('books', { ...match, ...item, id: match.id });
+ updated++;
+ } else {
+ await dbPut('books', { ...item, addedAt: item.addedAt || Date.now() });
+ added++;
+ }
+ }
+ toast(`Импорт: ${added} қўшилди, ${updated} янгиланди`);
+ render();
+ } catch {
+ toast('Файлни ўқиб бўлмади — нотўғри захира формати');
+ }
+ }
+
+ function canReadText(book) {
+ if (isEpubBook(book)) return false;
+ return Boolean(book.file || safeUrl(book.fileUrl));
+ }
+
+ const pdfDocCache = new Map();
+ const pdfTextCache = new Map();
+ const ocrTextCache = new Map();
+ const ocrWorkers = new Map();
+ const bookScriptCache = new Map();
+ const bookFullTextCache = new Map();
+
+ async function getPdfDoc(book) {
+ if (pdfDocCache.has(book.id)) return pdfDocCache.get(book.id);
+ const lib = window.pdfjsLib;
+ if (!lib) throw new Error('pdf.js юкланмади — саҳифани янгилаб қайтадан киринг');
+ const src = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
+ if (!src) throw new Error('Китоб файли топилмади');
+ const doc = await Promise.race([
+ lib.getDocument({ url: src }).promise,
+ new Promise((_, rej) => setTimeout(() => rej(new Error('PDF юклаш кутилмади (тайм-аут) — саҳифани тўлиқ ёпиб, қайта киринг')), 45000)),
+ ]);
+ pdfDocCache.set(book.id, doc);
+ return doc;
+ }
+
+ async function getPdfPageText(doc, bookId, pg) {
+ const key = `${bookId}:${pg}`;
+ if (pdfTextCache.has(key)) return pdfTextCache.get(key);
+ const page = await doc.getPage(pg);
+ const content = await page.getTextContent();
+ let text = '';
+ for (const item of content.items) {
+ if (typeof item.str !== 'string') continue;
+ text += item.str;
+ if (item.hasEOL) text += '\n';
+ }
+ text = cleanPageText(text);
+ pdfTextCache.set(key, text);
+ return text;
+ }
+
+ function cleanPageText(text) {
+ let t = String(text || '').normalize('NFKC');
+ t = t.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD\uF000-\uF8FF]/g, '');
+ t = t.replace(/[ \t]+/g, ' ');
+ const lines = t.split('\n').map((l) => l.trim()).filter(Boolean);
+ return lines.join('\n').trim();
+ }
+
+ function loadMammoth() {
+ if (window.mammoth) return Promise.resolve();
+ return new Promise((resolve, reject) => {
+ const sc = document.createElement('script');
+ sc.src = './js/mammoth.browser.min.js';
+ sc.onload = resolve;
+ sc.onerror = () => reject(new Error('DOCX кутубхонаси юкланмади'));
+ document.head.appendChild(sc);
+ });
+ }
+
+ async function getDocxBuffer(book) {
+ if (book.file) return await book.file.arrayBuffer();
+ const url = safeUrl(book.fileUrl);
+ if (!url) throw new Error('Китоб файли топилмади');
+ const res = await fetch(url);
+ if (!res.ok) throw new Error('HTTP ' + res.status);
+ return await res.arrayBuffer();
+ }
+
+ async function getOcrWorker(lang) {
+ if (ocrWorkers.has(lang)) return ocrWorkers.get(lang);
+ if (!window.Tesseract) {
+ await new Promise((resolve, reject) => {
+ const sc = document.createElement('script');
+ sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+ sc.onload = resolve;
+ sc.onerror = () => reject(new Error('OCR кутубхонаси юкланмади — интернет керак'));
+ document.head.appendChild(sc);
+ });
+ }
+ const worker = await window.Tesseract.createWorker(lang);
+ try {
+ await worker.setParameters({ preserve_interword_spaces: '1' });
+ } catch (err) { }
+ ocrWorkers.set(lang, worker);
+ return worker;
+ }
+
+ async function ocrPdfPage(doc, bookId, pg, statusEl, lang) {
+ const key = `${bookId}:${pg}`;
+ if (ocrTextCache.has(key)) return ocrTextCache.get(key);
+ if (statusEl) statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
+ const worker = await getOcrWorker(lang || 'uzb_cyrl');
+ const page = await doc.getPage(pg);
+ const viewport = page.getViewport({ scale: 2 });
+ const canvas = document.createElement('canvas');
+ canvas.width = viewport.width;
+ canvas.height = viewport.height;
+ await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+ const { data } = await worker.recognize(canvas);
+ const text = (data.text || '').trim();
+ ocrTextCache.set(key, text);
+ return text;
+ }
+
+ function detectScript(s) {
+ const counts = { ara: 0, cyrl: 0, lat: 0 };
+ for (const ch of String(s || '')) {
+ const c = ch.codePointAt(0);
+ if (c >= 0x600 && c <= 0x6ff) counts.ara++;
+ else if (c >= 0x400 && c <= 0x4ff) counts.cyrl++;
+ else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) counts.lat++;
+ }
+ if (counts.ara > 0 && counts.ara >= counts.cyrl && counts.ara >= counts.lat) return 'ara';
+ if (counts.lat > 0 && counts.lat > counts.cyrl) return 'lat';
+ return 'cyrl';
+ }
+
+ function ocrLangForScript(script) {
+ if (script === 'ara') return 'ara';
+ if (script === 'lat') return 'uzb';
+ return 'uzb_cyrl';
+ }
+
+ function applyPageDir(el, script) {
+ el.setAttribute('dir', script === 'ara' ? 'rtl' : 'ltr');
+ }
+
+ async function detectBookScript(doc, bookId) {
+ if (bookScriptCache.has(bookId)) return bookScriptCache.get(bookId);
+ let sample = '';
+ const limit = Math.min(3, doc.numPages || 1);
+ for (let p = 1; p <= limit; p++) {
+ try {
+ sample += '\n' + ((await getPdfPageText(doc, bookId, p)) || '');
+ } catch (err) { sample += ''; }
+ }
+ const script = detectScript(sample);
+ bookScriptCache.set(bookId, script);
+ return script;
+ }
+
+ function looksHeading(line) {
+ const t = String(line || '').trim();
+ if (t.length < 3 || t.length > 60) return false;
+ if (!/^[A-Za-z\u0400-\u04FF\u0600-\u06FF]/.test(t)) return false;
+ if (/[.,;:!?\u061F\u060C\u061B]$/.test(t)) return false;
+ if (/[.!?\u061F]\s/.test(t)) return false;
+ const words = t.split(/\s+/);
+ if (words.length > 10) return false;
+ return true;
+ }
+
+ function reflowText(text) {
+ const lines = String(text).replace(/\r/g, '').split('\n');
+ const out = [];
+ let cur = [];
+ const flush = () => {
+ for (const raw of cur) {
+ const line = raw.replace(/\s+/g, ' ').trim();
+ if (!line) continue;
+ if (/^#{1,3}\s+/.test(line)) { out.push({ t: line.replace(/^#{1,3}\s+/, ''), h: true, md: true }); continue; }
+ if (/^(\*{3,}|_{3,}|—{3,}|-{3,})$/.test(line)) { out.push({ sep: true, t: '' }); continue; }
+ const prev = out[out.length - 1];
+ const canJoin = Boolean(prev) && !prev.sep && !prev.h
+ && !/[.!?:;»”’)]$/.test(prev.t)
+ && !looksHeading(line)
+ && !/^[-–—•▪\[\d(]/.test(line)
+ && prev.t.length + line.length <= 500;
+ if (canJoin) { prev.t += ' ' + line; prev.merged = true; }
+ else out.push({ t: line, h: false });
+ }
+ cur = [];
+ };
+ for (const l of lines) {
+ if (!l.trim()) flush();
+ else cur.push(l);
+ }
+ flush();
+ for (const p of out) {
+ if (p.sep || p.merged || p.md) continue;
+ p.h = looksHeading(p.t);
+ }
+ return out;
+ }
+
+ function renderLines(text) {
+ return reflowText(text)
+ .map((p) => (p.sep ? '<hr class="tt-sep">' : (p.h ? `<h3>${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`)))
+ .join('');
+ }
+
+ function highlightSnippet(line, q) {
+ const nq = normText(q);
+ if (!nq) return esc(line);
+ const pat = [...nq].map((ch) => (ch === "'"
+ ? "['\\u02BB\\u02BC\\u2018\\u2019\\u00B4\\u02C8`]"
+ : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('');
+ try {
+ return esc(line).replace(new RegExp(pat, 'gi'), (m) => `<mark>${m}</mark>`);
+ } catch (err) { return esc(line); }
+ }
+
+ async function getBookPageTexts(doc, bookId, pagesCount, onProgress) {
+ if (bookFullTextCache.has(bookId)) return bookFullTextCache.get(bookId);
+ const arr = new Array(pagesCount + 1).fill('');
+ for (let p = 1; p <= pagesCount; p++) {
+ if (onProgress) onProgress(p);
+ try {
+ arr[p] = (await getPdfPageText(doc, bookId, p)) || '';
+ } catch (err) { arr[p] = ''; }
+ }
+ bookFullTextCache.set(bookId, arr);
+ return arr;
+ }
+
+ async function renderTextReader(id) {
+ const book = await dbGet('books', Number(id));
+ if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
+ const pageKey = `kitob-textpage:${book.id}`;
+ $app.innerHTML = `
+ <div class="reader-fabs">
+ <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
+ <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
+ </div>
+ <div class="tt-search" id="tt-search-panel" style="display:none">
+ <div class="tt-search-row">
+ <input type="search" id="tt-q" placeholder="Китоб ичида қидириш…">
+ <button class="btn btn-primary" id="tt-go">Топиш</button>
+ <button class="icon-btn" id="tt-sclose" aria-label="Ёпиш">${ICO.close}</button>
+ </div>
+ <div class="tt-results" id="tt-results"></div>
+ </div>
+ <div class="tt-toc-panel" id="tt-toc-panel">
+ <div class="tt-toc-head"><span>Мундарижа</span><button class="icon-btn" id="tt-toc-close" aria-label="Ёпиш">${ICO.close}</button></div>
+ <nav class="tt-toc-list" id="tt-toc-list"></nav>
+ </div>
+ <div class="turath-reader">
+ <div class="turath-status" id="tt-status">Юкланмоқда…</div>
+ <div class="turath-feed" id="tt-feed"></div>
+ </div>
+ <div class="reader-bar" id="tt-bar" style="display:none">
+ <button class="rbtn" id="tt-script" style="display:none" title="Алифбони алмаштириш"></button>
+ <span class="rb-sep" id="tt-script-sep" style="display:none"></span>
+ <button class="rbtn" id="tt-search" title="Китоб ичида қидириш">${ICO.search} <span>Қидирув</span></button>
+ <span class="rb-sep" id="tt-search-sep"></span>
+ <button class="rbtn tt-fbtn" id="tt-fsize" title="Шрифт ўлчами">Aa</button>
+ ${isWordBook(book) ? '' : `<span class="rb-sep"></span><button class="rbtn" id="tt-pdf" title="PDF китобни очиш">${ICO.pdf} <span>PDF</span></button>`}
+ <span class="rb-sep" id="tt-toc-sep" style="display:none"></span>
+ <button class="rbtn" id="tt-toc-btn" style="display:none" title="Мундарижа">${ICO.list} <span>Мундарижа</span></button>
+ <span class="tt-pos" id="tt-pos"></span>
+ </div>
+ `;
+ const statusEl = document.getElementById('tt-status');
+ const feedEl = document.getElementById('tt-feed');
+ const posEl = document.getElementById('tt-pos');
+ const barEl = document.getElementById('tt-bar');
+ const readerCard = document.querySelector('.turath-reader');
+ const searchPanel = document.getElementById('tt-search-panel');
+ const scriptBtn = document.getElementById('tt-script');
+ const scriptSep = document.getElementById('tt-script-sep');
+ const sKey = `kitob-script:${book.id}`;
+ function applyScript(text, origScript) {
+ const mode = localStorage.getItem(sKey) || '';
+ if (mode === 'lat' && origScript !== 'lat') return translitCyr2Lat(text);
+ if (mode === 'cyr' && origScript !== 'cyrl') return translitLat2Cyr(text);
+ return text;
+ }
+ function tocWorthy(t, origScript) {
+ const str = String(t || '').trim();
+ if (!str) return false;
+ if (origScript !== 'ara' && detectScript(str) === 'ara') return false;
+ const bt = normText(book.title || '');
+ if (!bt) return true;
+ const nt = normText(str);
+ if (nt === bt) return false;
+ const clean = (x) => x.replace(/x/g, 'h').replace(/[^a-z0-9' ]/g, '').split(' ').filter(Boolean);
+ const tw = clean(nt);
+ const bw = new Set(clean(bt));
+ if (tw.length >= 3 && tw.every((w) => bw.has(w))) return false;
+ return true;
+ }
+
+ function setupTocPanel(headEntries) {
+ const tocBtn = document.getElementById('tt-toc-btn');
+ const tocPanel = document.getElementById('tt-toc-panel');
+ const tocList = document.getElementById('tt-toc-list');
+ if (!tocBtn || !tocPanel || !headEntries || headEntries.length < 2) return;
+ tocList.innerHTML = headEntries
+ .map((h, k) => `<button class="tt-toc-item" data-tt-jump="${h.id}"><span class="tt-toc-num">${k + 1}.</span>${esc(h.title)}</button>`)
+ .join('');
+ tocBtn.style.display = '';
+ const sep = document.getElementById('tt-toc-sep');
+ if (sep) sep.style.display = '';
+ tocBtn.addEventListener('click', () => { tocPanel.classList.toggle('open'); });
+ tocPanel.addEventListener('click', (e) => {
+ if (e.target.closest('#tt-toc-close')) { tocPanel.classList.remove('open'); return; }
+ const item = e.target.closest('.tt-toc-item');
+ if (!item) return;
+ tocPanel.classList.remove('open');
+ const el = document.getElementById(item.getAttribute('data-tt-jump'));
+ if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ });
+ }
+
+ function setupScriptBtn(origScript) {
+ if (!scriptBtn || (origScript !== 'lat' && origScript !== 'cyrl')) return;
+ const isLat = origScript === 'lat';
+ const cur = localStorage.getItem(sKey) || '';
+ const dispLat = isLat ? cur !== 'cyr' : cur === 'lat';
+ scriptBtn.textContent = dispLat ? 'Кирилл' : 'Lotin';
+ scriptBtn.style.display = '';
+ scriptSep.style.display = '';
+ scriptBtn.addEventListener('click', () => {
+ const cur2 = localStorage.getItem(sKey) || '';
+ const next = isLat ? (cur2 === 'cyr' ? '' : 'cyr') : (cur2 === 'lat' ? '' : 'lat');
+ if (next) localStorage.setItem(sKey, next); else localStorage.removeItem(sKey);
+ render();
+ });
+ }
+ const resultsEl = document.getElementById('tt-results');
+
+ let fs = Number(localStorage.getItem('kitob-reader-font')) || 100;
+ function applyFs() {
+ readerCard.style.setProperty('--tt-fs', String(fs / 100));
+ localStorage.setItem('kitob-reader-font', String(fs));
+ }
+ applyFs();
+ const fontSteps = [70, 100, 130, 160, 200];
+ document.getElementById('tt-fsize').addEventListener('click', () => {
+ let idx = fontSteps.findIndex((v) => v >= fs);
+ if (idx < 0) idx = fontSteps.length - 1;
+ idx = (idx + 1) % fontSteps.length;
+ fs = fontSteps[idx];
+ applyFs();
+ toast(`Шрифт ўлчами: ${fs}%`);
+ });
+ const pdfBtn = document.getElementById('tt-pdf');
+ if (pdfBtn) pdfBtn.addEventListener('click', () => { location.hash = `#/read/${book.id}`; });
+
+ if (book.textUrl) {
+ try {
+ const res = await fetch(safeUrl(book.textUrl), { cache: 'no-cache' });
+ if (res.ok) {
+ const raw = (await res.text()).trim();
+ let pagesObj = null;
+ if (book.textUrl.endsWith('.json')) {
+ try { pagesObj = JSON.parse(raw); } catch (err) { pagesObj = null; }
+ }
+ if (pagesObj && typeof pagesObj === 'object' && !Array.isArray(pagesObj)) {
+ const entriesRaw = Object.keys(pagesObj)
+ .map(Number)
+ .filter((n) => Number.isFinite(n) && n > 0 && String(pagesObj[n] || '').trim())
+ .sort((a, b) => a - b)
+ .map((n) => ({ pg: n, text: String(pagesObj[n]).trim() }));
+ if (entriesRaw.length) {
+ const origScript = detectScript(entriesRaw.map((e) => e.text).join('\n'));
+ const entries = entriesRaw.map((e) => ({ pg: e.pg, text: applyScript(e.text, origScript) }));
+ setupScriptBtn(origScript);
+ const dirVal = detectScript(entries.map((e) => e.text).join('\n')) === 'ara' ? 'rtl' : 'ltr';
+ applyPageDir(feedEl, dirVal === 'rtl' ? 'ara' : 'lat');
+ statusEl.style.display = 'none';
+ barEl.style.display = '';
+ const parts = [];
+ for (const e of entries) for (const p of reflowText(e.text)) parts.push({ ...p, pg: e.pg });
+ const headIds = [];
+ parts.forEach((p, i) => { if (p.h) headIds.push(i); });
+ setupTocPanel(headIds
+ .filter((hi) => tocWorthy(parts[hi].t, origScript))
+ .map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
+ const lastPg = entries[entries.length - 1].pg;
+ let last = null;
+ let buf = [];
+ const blocks = [];
+ const flushBlock = () => { if (last !== null) blocks.push({ pg: last, html: buf.join('') }); buf = []; };
+ parts.forEach((p, i) => {
+ if (p.pg !== last) { flushBlock(); last = p.pg; }
+ buf.push(p.sep ? '<hr class="tt-sep">' : p.h ? `<h3 id="tt-h${i}">${esc(p.t)}</h3>` : `<p>${esc(p.t)}</p>`);
+ });
+ flushBlock();
+ feedEl.innerHTML = blocks.map((b) => `<section class="turath-page" id="tt-p${b.pg}" dir="${dirVal}">${b.html}<div class="tt-pnum">${b.pg} / ${lastPg}</div></section>`).join('');
+ feedEl.addEventListener('click', (e) => {
+ const a = e.target.closest('[data-tt-jump]');
+ if (!a) return;
+ const el = document.getElementById(a.getAttribute('data-tt-jump'));
+ if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ });
+ posEl.textContent = `${entries.length} саҳифа`;
+ document.getElementById('tt-search').addEventListener('click', () => {
+ searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
+ if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
+ });
+ document.getElementById('tt-sclose').addEventListener('click', () => { searchPanel.style.display = 'none'; });
+ async function runPagedSearch() {
+ const q = document.getElementById('tt-q').value.trim();
+ if (!q || q.length < 2) return;
+ const nq = matchText(q);
+ statusEl.style.display = '';
+ statusEl.textContent = 'Қидирилмоқда…';
+ resultsEl.innerHTML = '';
+ const out = [];
+ for (const e of entries) {
+ for (const line of e.text.split('\n')) {
+ const t = line.trim();
+ if (t && matchText(t).includes(nq)) {
+ out.push({ pg: e.pg, line: t });
+ if (out.length >= 200) break;
+ }
+ }
+ if (out.length >= 200) break;
+ }
+ statusEl.style.display = 'none';
+ resultsEl.innerHTML = out.length
+ ? out.map((r) => `<button class="tt-result" data-pg="${r.pg}"><span class="tt-rpage">${r.pg}</span>${highlightSnippet(r.line, q)}</button>`).join('')
+ : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
+ }
+ document.getElementById('tt-go').addEventListener('click', runPagedSearch);
+ document.getElementById('tt-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runPagedSearch(); });
+ resultsEl.addEventListener('click', (e) => {
+ const btn = e.target.closest('.tt-result');
+ if (!btn) return;
+ searchPanel.style.display = 'none';
+ const block = document.getElementById(`tt-p${btn.dataset.pg}`);
+ if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ });
+ window.scrollTo({ top: 0 });
+ return;
+ }
+ }
+ const aiTextRaw = raw.replace(/\r/g, '').trim();
+ if (aiTextRaw) {
+ const origScript = detectScript(aiTextRaw);
+ const aiText = applyScript(aiTextRaw, origScript);
+ setupScriptBtn(origScript);
+ feedEl.classList.add('turath-page');
+ applyPageDir(feedEl, detectScript(aiText));
+ statusEl.style.display = 'none';
+ barEl.style.display = '';
+ const searchBtn0 = document.getElementById('tt-search');
+ if (searchBtn0) searchBtn0.style.display = 'none';
+ const searchSep0 = document.getElementById('tt-search-sep');
+ if (searchSep0) searchSep0.style.display = 'none';
+ const parts = reflowText(aiText);
+ const headIdx = [];
+ parts.forEach((p, i) => { if (p.h) headIdx.push(i); });
+ const tocStart = parts.findIndex((p) => p.h && /мундарижа/i.test(p.t));
+ const tocEnd = tocStart >= 0 ? parts.findIndex((p, i) => i > tocStart && p.h) : -1;
+ const hideToc = tocStart >= 0 && tocEnd > tocStart ? [tocStart, tocEnd] : null;
+ setupTocPanel(headIdx
+ .filter((hi) => (!hideToc || hi < hideToc[0] || hi >= hideToc[1]) && tocWorthy(parts[hi].t, origScript))
+ .map((hi) => ({ id: `tt-h${hi}`, title: parts[hi].t })));
+ feedEl.innerHTML = parts.map((p, i) => {
+ if (hideToc && i >= hideToc[0] && i < hideToc[1]) return '';
+ if (p.sep) return '<hr class="tt-sep">';
+ if (p.h) return `<h3 id="tt-h${i}">${esc(p.t)}</h3>`;
+ return `<p>${esc(p.t)}</p>`;
+ }).join('');
+ feedEl.addEventListener('click', (e) => {
+ const a = e.target.closest('[data-tt-jump]');
+ if (!a) return;
+ const el = document.getElementById(a.getAttribute('data-tt-jump'));
+ if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ });
+ window.scrollTo({ top: 0 });
+ return;
+ }
+ }
+ } catch (err) {}
+ }
+
+ if (isWordBook(book)) {
+ try {
+ await loadMammoth();
+ const buf = await getDocxBuffer(book);
+ const result = await window.mammoth.extractRawText({ arrayBuffer: buf });
+ const textRaw = (result.value || '').replace(/\n{3,}/g, '\n\n').trim();
+ const origScript = detectScript(textRaw);
+ const text = applyScript(textRaw, origScript);
+ setupScriptBtn(origScript);
+ feedEl.classList.add('turath-page');
+ applyPageDir(feedEl, detectScript(text));
+ statusEl.style.display = 'none';
+ const searchBtnW = document.getElementById('tt-search');
+ if (searchBtnW) searchBtnW.style.display = 'none';
+ const searchSepW = document.getElementById('tt-search-sep');
+ if (searchSepW) searchSepW.style.display = 'none';
+ posEl.style.display = 'none';
+ barEl.style.display = '';
+ if (text) {
+ feedEl.innerHTML = renderLines(text);
+ } else {
+ feedEl.innerHTML = '<p>Файлда матн топилмади.</p>';
+ }
+ window.scrollTo({ top: 0 });
+ } catch (err) {
+ statusEl.innerHTML = `<h3>DOCX очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+ }
+ return;
+ }
+
+ let doc = null;
+ statusEl.textContent = 'Китоб файли юкланмоқда…';
+ try {
+ doc = await getPdfDoc(book);
+ } catch (err) {
+ statusEl.innerHTML = `<h3>Китоб файли очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+ return;
+ }
+ const pagesCount = doc.numPages;
+ const script = await detectBookScript(doc, book.id);
+ const dirVal = script === 'ara' ? 'rtl' : 'ltr';
+ feedEl.setAttribute('dir', dirVal);
+ const ocrLang = ocrLangForScript(script);
+
+ let savedPg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
+ if (pagesCount) savedPg = Math.min(savedPg, pagesCount);
+
+ let nextPg = 1;
+ let loadingMore = false;
+ let sentinelVisible = false;
+
+ function pageBlock(p) {
+ const block = document.createElement('section');
+ block.className = 'turath-page';
+ block.id = `tt-p${p}`;
+ block.dataset.pg = String(p);
+ block.setAttribute('dir', dirVal);
+ block.innerHTML = '';
+ return block;
+ }
+
+ async function appendPage(p) {
+ const block = pageBlock(p);
+ feedEl.appendChild(block);
+ try {
+ let text = await getPdfPageText(doc, book.id, p);
+ if (!text) {
+ block.insertAdjacentHTML('beforeend', '<p class="tt-loading">Бу саҳифа OCR қилинмоқда (биринчи марта суст бўлиши мумкин)…</p>');
+ text = await ocrPdfPage(doc, book.id, p, null, ocrLang);
+ }
+ const shown = applyScript(text, script);
+ block.innerHTML = (shown ? renderLines(shown) : '<p>Бу саҳифада матн топилмади.</p>') + `<div class="tt-pnum">${p} / ${pagesCount}</div>`;
+ } catch (err) {
+ block.innerHTML = `<p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p><div class="tt-pnum">${p} / ${pagesCount}</div>`;
+ }
+ }
+
+ const sentinel = document.createElement('div');
+ sentinel.className = 'tt-sentinel';
+ readerCard.appendChild(sentinel);
+
+ async function loadMore() {
+ if (loadingMore || nextPg > pagesCount) return;
+ loadingMore = true;
+ try {
+ for (let i = 0; i < 2 && nextPg <= pagesCount; i++) {
+ await appendPage(nextPg++);
+ }
+ } finally {
+ loadingMore = false;
+ }
+ if (sentinelVisible && nextPg <= pagesCount && document.contains(feedEl)) loadMore();
+ }
+
+ const feedObserver = new IntersectionObserver((entries) => {
+ sentinelVisible = entries.some((e) => e.isIntersecting);
+ if (sentinelVisible) loadMore();
+ }, { rootMargin: '600px 0px' });
+ feedObserver.observe(sentinel);
+
+ statusEl.textContent = 'Саҳифа матни ажратиб олинмоқда…';
+ await loadMore();
+ statusEl.style.display = 'none';
+ barEl.style.display = '';
+ posEl.textContent = `1 / ${pagesCount}`;
+ setupScriptBtn(script);
+
+ const tocBtnPdf = document.getElementById('tt-toc-btn');
+ const tocSepPdf = document.getElementById('tt-toc-sep');
+ const tocPanelPdf = document.getElementById('tt-toc-panel');
+ const tocListPdf = document.getElementById('tt-toc-list');
+ let tocBuilt = false;
+ let tocBuilding = false;
+ if (tocBtnPdf && tocPanelPdf && tocListPdf) {
+ tocBtnPdf.style.display = '';
+ if (tocSepPdf) tocSepPdf.style.display = '';
+ async function buildPdfToc() {
+ if (tocBuilding) return;
+ tocBuilding = true;
+ tocListPdf.innerHTML = '<p class="tt-loading">Саҳифалар ажратилмоқда…</p>';
+ try {
+ const texts = await getBookPageTexts(doc, book.id, pagesCount, (p) => {
+ tocListPdf.innerHTML = `<p class="tt-loading">Саҳифалар ажратилмоқда: ${p} / ${pagesCount}…</p>`;
+ });
+ const out = [];
+ for (let p = 1; p <= pagesCount; p++) {
+ for (const part of reflowText(texts[p] || '')) {
+ if (part.h && tocWorthy(part.t, script)) out.push({ pg: p, title: part.t });
+ }
+ }
+ tocBuilt = true;
+ tocListPdf.innerHTML = out.length
+ ? out.map((h, k) => `<button class="tt-toc-item" data-pg="${h.pg}"><span class="tt-toc-num">${k + 1}.</span>${esc(h.title)}</button>`).join('')
+ : '<p class="tt-empty">Сарлавҳа топилмади.</p>';
+ } catch (err) {
+ tocListPdf.innerHTML = `<p class="tt-empty">${esc(String((err && err.message) || err))}</p>`;
+ tocBuilding = false;
+ }
+ }
+ tocBtnPdf.addEventListener('click', () => {
+ const opening = !tocPanelPdf.classList.contains('open');
+ tocPanelPdf.classList.toggle('open');
+ if (opening && !tocBuilt) buildPdfToc();
+ });
+ tocPanelPdf.addEventListener('click', (e) => {
+ if (e.target.closest('#tt-toc-close')) { tocPanelPdf.classList.remove('open'); return; }
+ const item = e.target.closest('.tt-toc-item');
+ if (!item) return;
+ tocPanelPdf.classList.remove('open');
+ gotoPage(Number(item.getAttribute('data-pg')));
+ });
+ }
+
+ if (savedPg > 1) {
+ while (nextPg <= savedPg) await appendPage(nextPg++);
+ const target = document.getElementById(`tt-p${savedPg}`);
+ if (target) target.scrollIntoView();
+ }
+
+ function highlightSnippetFor(line, q) { return highlightSnippet(line, q); }
+
+ document.getElementById('tt-search').addEventListener('click', () => {
+ searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
+ if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
+ });
+ document.getElementById('tt-sclose').addEventListener('click', () => { searchPanel.style.display = 'none'; });
+ document.getElementById('tt-go').addEventListener('click', runSearch);
+ document.getElementById('tt-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+
+ async function runSearch() {
+ const q = document.getElementById('tt-q').value.trim();
+ if (!q || q.length < 2) return;
+ const ql = matchText(q);
+ statusEl.style.display = '';
+ resultsEl.innerHTML = '';
+ try {
+ const texts = await getBookPageTexts(doc, book.id, pagesCount, (p) => {
+ statusEl.textContent = `Қидирилмоқда: ${p} / ${pagesCount} саҳифа…`;
+ });
+ const out = [];
+ for (let p = 1; p <= pagesCount && out.length < 200; p++) {
+ for (const line of (texts[p] || '').split('\n')) {
+ const t = line.trim();
+ if (t && matchText(t).includes(ql)) {
+ out.push({ page: p, line: t });
+ if (out.length >= 200) break;
+ }
+ }
+ }
+ statusEl.style.display = 'none';
+ resultsEl.innerHTML = out.length
+ ? out.map((r) => `<button class="tt-result" data-pg="${r.page}"><span class="tt-rpage">${r.page}</span>${highlightSnippetFor(r.line, q)}</button>`).join('')
+ : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
+ } catch (err) {
+ statusEl.innerHTML = `<h3>Қидирувда хатолик</h3><p>${esc(String((err && err.message) || err))}</p>`;
+ }
+ }
+
+ resultsEl.addEventListener('click', (e) => {
+ const btn = e.target.closest('.tt-result');
+ if (!btn) return;
+ searchPanel.style.display = 'none';
+ gotoPage(Number(btn.dataset.pg));
+ });
+
+ async function gotoPage(p) {
+ const target = Math.max(1, Math.min(p, pagesCount));
+ while (nextPg <= target) await appendPage(nextPg++);
+ const block = document.getElementById(`tt-p${target}`);
+ if (block) block.scrollIntoView({ behavior: 'smooth' });
+ }
+
+ let scrollRaf = 0;
+ function onScroll() {
+ if (scrollRaf) return;
+ scrollRaf = requestAnimationFrame(() => {
+ scrollRaf = 0;
+ if (!document.contains(feedEl)) {
+ window.removeEventListener('scroll', onScroll);
+ return;
+ }
+ let cur = 1;
+ for (const block of feedEl.children) {
+ if (block.getBoundingClientRect().top <= 120) cur = Number(block.dataset.pg) || cur;
+ else break;
+ }
+ posEl.textContent = `${cur} / ${pagesCount}`;
+ localStorage.setItem(pageKey, String(cur));
+ });
+ }
+ window.addEventListener('scroll', onScroll, { passive: true });
+ }
+
+ async function renderReader(id) {
+ const book = await dbGet('books', Number(id));
+ if (!book) { location.hash = `#/book/${id}`; return; }
+ book.lastOpenedAt = Date.now();
+ await dbPut('books', book);
+
+ {
+ const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
+ if (!url) { location.hash = `#/book/${book.id}`; return; }
+ $app.innerHTML = `
+ <div class="reader-fabs">
+ <a class="r-fab" href="#/book/${book.id}" title="Китоб саҳифасига қайтиш">${ICO.back}</a>
+ <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
+ </div>
+ <div class="reader-main">
+ ${isEpubBook(book)
+ ? emptyState(ICO.book, 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
+ `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
+ : isWordBook(book)
+ ? emptyState(ICO.book, 'Word (DOCX) файл', 'Word файллари браузерда тўғридан-тўғри очилмайди. Юклаб олиб, Word ёки мос ўқувчида очинг.',
+ `<a class="btn btn-primary" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} Юклаб олиш</a>`)
+ : `<div class="pdf-viewer" id="pdf-viewer"><div class="turath-status" id="pdf-status">Юкланмоқда…</div></div>`}
+ </div>
+ <div class="reader-bar">
+ ${isEpubBook(book) || isWordBook(book) ? `
+ <button class="rbtn" id="btn-focus">${ICO.focus} <span>Диққат режими</span></button>
+ <span class="rb-sep"></span>
+ <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener">${ICO.ext} <span>Ойна</span></a>
+ <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}">${ICO.down} <span>Юклаш</span></a>
+ ` : `
+ <a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.bookOpen} <span>Матн</span></a>
+ <span class="rb-sep"></span>
+ <span class="tt-pos" id="pdf-pos"></span>
+ <span class="rb-sep"></span>
+ <button class="rbtn tt-fbtn" id="pdf-zoom" title="Зум ўлчами">Aa</button>
+ <span class="rb-sep"></span>
+ <a class="rbtn" href="${esc(url)}" target="_blank" rel="noopener" title="Ойна">${ICO.ext}</a>
+ <a class="rbtn" href="${esc(url)}" download="${esc(book.fileName || book.title)}" title="Юклаш">${ICO.down}</a>
+ `}
+ </div>
+ `;
+
+ const focusBtn = document.getElementById('btn-focus');
+ if (focusBtn) focusBtn.addEventListener('click', (e) => {
+ const on = document.body.classList.toggle('focus-mode');
+ e.currentTarget.innerHTML = on ? `${ICO.close} <span>Режимдан чиқиш</span>` : `${ICO.focus} <span>Диққат режими</span>`;
+ });
+
+ if (!isEpubBook(book) && !isWordBook(book)) {
+ const viewerEl = document.getElementById('pdf-viewer');
+ const statusEl = document.getElementById('pdf-status');
+ const posEl = document.getElementById('pdf-pos');
+ const pdfPageKey = `kitob-pdfpage:${book.id}`;
+ let pdfDoc = null;
+ let pdfCount = 0;
+ let pdfPg = 1;
+ let pdfZoom = Math.min(Math.max(Number(localStorage.getItem('kitob-pdf-zoom')) || 1, 0.5), 3);
+ let nextPg = 1;
+ let loadingMore = false;
+ let sentinelVisible = false;
+ let reRendering = false;
+ let docReady = false;
+ let estHeight = 400;
+
+ function availWidth() {
+ return Math.max(200, (viewerEl.clientWidth || 320) - 20);
+ }
+
+ function pageBlock(p, estH) {
+ const block = document.createElement('section');
+ block.className = 'pdf-page';
+ block.id = `pdf-p${p}`;
+ block.dataset.pg = String(p);
+ block.innerHTML = `<div class="pdf-ph" style="height:${estH}px">Саҳифа ${p} юкланмоқда…</div>`;
+ return block;
+ }
+
+ async function renderInto(block, p) {
+ const page = await pdfDoc.getPage(p);
+ const vp1 = page.getViewport({ scale: 1 });
+ const cssScale = (availWidth() / vp1.width) * pdfZoom;
+ const dpr = Math.min(window.devicePixelRatio || 1, 2);
+ const viewport = page.getViewport({ scale: cssScale * dpr });
+ const canvas = document.createElement('canvas');
+ canvas.className = 'pdf-canvas';
+ canvas.width = Math.floor(viewport.width);
+ canvas.height = Math.floor(viewport.height);
+ canvas.style.width = `${Math.floor(vp1.width * cssScale)}px`;
+ await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+ block.innerHTML = '';
+ block.appendChild(canvas);
+ block.insertAdjacentHTML('beforeend', `<div class="pdf-pnum">${p} / ${pdfCount}</div>`);
+ }
+
+ async function appendPage(p, estH) {
+ const block = pageBlock(p, estH);
+ viewerEl.appendChild(block);
+ try {
+ await renderInto(block, p);
+ } catch (err) {
+ block.innerHTML = `<p class="tt-loading">Саҳифа юкланмади: ${esc(String((err && err.message) || err))}</p><div class="pdf-pnum">${p} / ${pdfCount}</div>`;
+ }
+ }
+
+ const sentinel = document.createElement('div');
+ sentinel.className = 'pdf-sentinel';
+ viewerEl.appendChild(sentinel);
+
+ async function loadMore() {
+ if (!docReady || loadingMore || reRendering || nextPg > pdfCount) return;
+ loadingMore = true;
+ try {
+ for (let i = 0; i < 2 && nextPg <= pdfCount; i++) {
+ await appendPage(nextPg++, estHeight);
+ }
+ } finally {
+ loadingMore = false;
+ }
+ if (sentinelVisible && nextPg <= pdfCount && document.contains(viewerEl)) loadMore();
+ }
+
+ const feedObserver = new IntersectionObserver((entries) => {
+ sentinelVisible = entries.some((e) => e.isIntersecting);
+ if (sentinelVisible) loadMore();
+ }, { root: viewerEl, rootMargin: '800px 0px' });
+ feedObserver.observe(sentinel);
+
+ try {
+ pdfDoc = await getPdfDoc(book);
+ pdfCount = pdfDoc.numPages;
+ const first = await pdfDoc.getPage(1);
+ const vp1 = first.getViewport({ scale: 1 });
+ estHeight = Math.round((availWidth() / vp1.width) * vp1.height * pdfZoom);
+ docReady = true;
+ const savedPg = Math.min(Math.max(1, Number(localStorage.getItem(pdfPageKey)) || 1), pdfCount);
+ pdfPg = savedPg;
+ statusEl.textContent = 'Саҳифалар тайёрланмоқда…';
+ await loadMore();
+ if (savedPg > 1) {
+ while (nextPg <= savedPg) await appendPage(nextPg++, estHeight);
+ }
+ statusEl.style.display = 'none';
+ posEl.textContent = `${Math.min(savedPg, nextPg - 1)} / ${pdfCount}`;
+ if (savedPg > 1) {
+ const target = document.getElementById(`pdf-p${savedPg}`);
+ if (target) target.scrollIntoView();
+ }
+ } catch (err) {
+ statusEl.style.display = '';
+ statusEl.innerHTML = `<h3>Китоб файли очилмади</h3><p>${esc(String((err && err.message) || err))}</p>`;
+ }
+
+ let scrollRaf = 0;
+ viewerEl.addEventListener('scroll', () => {
+ if (scrollRaf) return;
+ scrollRaf = requestAnimationFrame(() => {
+ scrollRaf = 0;
+ if (!document.contains(viewerEl)) return;
+ let cur = 1;
+ for (const block of viewerEl.querySelectorAll('.pdf-page')) {
+ if (block.getBoundingClientRect().top - viewerEl.getBoundingClientRect().top <= 100) {
+ cur = Number(block.dataset.pg) || cur;
+ } else break;
+ }
+ pdfPg = cur;
+ posEl.textContent = `${cur} / ${pdfCount}`;
+ localStorage.setItem(pdfPageKey, String(cur));
+ });
+ }, { passive: true });
+
+ const textLink = document.getElementById('pdf-text');
+ if (textLink) textLink.addEventListener('click', () => {
+ try { localStorage.setItem(pdfPageKey.replace('kitob-pdfpage:', 'kitob-textpage:'), String(pdfPg)); } catch (err) { }
+ });
+
+ const zoomSteps = [0.7, 1, 1.3, 1.6, 2];
+ document.getElementById('pdf-zoom').addEventListener('click', () => {
+ let idx = zoomSteps.findIndex((v) => v >= pdfZoom);
+ if (idx < 0) idx = zoomSteps.length - 1;
+ idx = (idx + 1) % zoomSteps.length;
+ pdfZoom = zoomSteps[idx];
+ localStorage.setItem('kitob-pdf-zoom', String(pdfZoom));
+ reZoom();
+ toast(`Зум ўлчами: ${Math.round(pdfZoom * 100)}%`);
+ });
+
+ async function reZoom() {
+ if (!pdfDoc) return;
+ const blocks = Array.from(viewerEl.querySelectorAll('.pdf-page'));
+ if (!blocks.length) return;
+ reRendering = true;
+ try {
+ const first = await pdfDoc.getPage(Number(blocks[0].dataset.pg));
+ const vp1 = first.getViewport({ scale: 1 });
+ estHeight = Math.round((availWidth() / vp1.width) * vp1.height * pdfZoom);
+ const ratio = viewerEl.scrollTop / Math.max(1, viewerEl.scrollHeight);
+ for (const block of blocks) {
+ if (!document.contains(viewerEl)) return;
+ try {
+ await renderInto(block, Number(block.dataset.pg));
+ } catch (err) { }
+ }
+ viewerEl.scrollTop = ratio * viewerEl.scrollHeight;
+ } finally {
+ reRendering = false;
+ }
+ if (sentinelVisible && nextPg <= pdfCount && document.contains(viewerEl)) loadMore();
+ }
+ }
+ }
+ }
+
+ function safeDecode(v) {
+ try { return decodeURIComponent(v); } catch { return v; }
+ }
+
+ let routeHistory = [];
+
+ async function render() {
+ revokeUrls();
+ const hash = location.hash || '#/';
+ if (routeHistory[routeHistory.length - 1] !== hash) {
+ if (routeHistory.length >= 2 && routeHistory[routeHistory.length - 2] === hash) routeHistory.pop();
+ else {
+ routeHistory.push(hash);
+ if (routeHistory.length > 20) routeHistory = routeHistory.slice(-20);
+ }
+ }
+ state.route = hash;
+ syncNavActive();
+ document.body.classList.toggle('in-reader', hash.startsWith('#/text/') || hash.startsWith('#/read/'));
+
+ if (hash === '#/' || hash === '' || hash === '#/library') await renderLibrary();
+ else if (hash.startsWith('#/category/')) await renderCategory(hash.split('/')[2]);
+ else if (hash === '#/authors') await renderAuthors();
+ else if (hash.startsWith('#/author/')) await renderAuthor(hash.slice(9));
+ else if (hash === '#/favorites') await renderFavorites();
+ else if (hash === '#/settings') renderSettings();
+ else if (hash.startsWith('#/book/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderBook(id); else await renderLibrary(); }
+ else if (hash.startsWith('#/read/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) renderReader(id); else await renderLibrary(); }
+ else if (hash.startsWith('#/text/')) { const id = Number(hash.split('/')[2]); if (Number.isFinite(id) && id > 0) await renderTextReader(id); else await renderLibrary(); }
+ else if (hash.startsWith('#/search/')) await renderSearch(safeDecode(hash.replace('#/search/', '')));
+ else await renderLibrary();
+ }
+
+ function openQuickSearch() {
+ const modal = openModal(`
+ <div class="quick-search">
+ <div class="qs-row">
+ <input id="qs-input" type="search" placeholder="Китоб ёки муаллиф номини ёзинг…" autocomplete="off">
+ </div>
+ <div id="qs-results" class="qs-results"></div>
+ <div class="qs-hint">Enter — излаш · Esc — ёпиш</div>
+ </div>
+ `);
+ const input = modal.querySelector('#qs-input');
+ const results = modal.querySelector('#qs-results');
+ input.focus();
+ let timer = null;
+
+ const commands = async () => {
+ const cats = await getCategories();
+ const parents = cats.filter((c) => !c.parent);
+ return [
+ { label: 'Кутубхона', hash: '#/' },
+ { label: 'Муаллифлар', hash: '#/authors' },
+ { label: 'Саҳифа белгилари', hash: '#/favorites' },
+ { label: 'Созламалар', hash: '#/settings' },
+ ...parents.map((c) => ({ label: c.name, hash: `#/category/${c.id}` })),
+ ];
+ };
+
+ const run = async () => {
+ const q = input.value.trim().toLowerCase();
+ const cmds = await commands();
+ const matchedCmds = q
+ ? cmds.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 4)
+ : cmds;
+
+ if (q.length < 1) {
+ const hist = getSearchHistory();
+ const histHtml = hist.length
+ ? `<div class="qs-section">Сўнгги қидирувлар</div>${hist.map((h) => `<a class="qs-cmd" href="#/search/${encodeURIComponent(h)}"><span class="qs-title">${esc(h)}</span><span class="qs-meta">қидирув</span></a>`).join('')}<button class="qs-clear" id="qs-clear-hist">Тарихни тозалаш</button>`
+ : '';
+ results.innerHTML = histHtml + (matchedCmds.length
+ ? `<div class="qs-section">Тезкор ўтиш</div>${matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join('')}`
+ : '');
+ const clearBtn = document.getElementById('qs-clear-hist');
+ if (clearBtn) clearBtn.addEventListener('click', () => {
+ localStorage.removeItem('kitob-search-history');
+ run();
+ });
+ bindCmdLinks();
+ return;
+ }
+
+ const books = await dbGetAll('books');
+ const nq = matchText(q);
+ const hits = books
+ .filter((b) =>
+ matchText(b.title).includes(nq) ||
+ matchText(b.author).includes(nq) ||
+ matchText(b.tarjimon).includes(nq))
+ .sort((a, b) => b.addedAt - a.addedAt)
+ .slice(0, 6);
+ const authorHits = [...new Set(books
+ .flatMap(bookPeople)
+ .filter((a) => a && matchText(a).includes(nq)))].slice(0, 3);
+
+ const parts = [];
+ if (matchedCmds.length) {
+ parts.push(matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join(''));
+ }
+ if (authorHits.length) {
+ parts.push(authorHits.map((a) => `<a class="qs-cmd" href="#/author/${encodeURIComponent(a)}"><span class="qs-title ${isArabic(a) ? 'arabic' : ''}">${esc(a)}</span><span class="qs-meta">муаллиф</span></a>`).join(''));
+ }
+ if (hits.length) {
+ parts.push(hits.map((b) => `
+ <a class="qs-item" href="${canReadText(b) ? '#/text/' + b.id : '#/book/' + b.id}">
+ <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
+ <span class="qs-meta">${esc(b.author || '')}</span>
+ </a>`).join(''));
+ }
+ results.innerHTML = parts.length
+ ? parts.join('')
+ : '<div class="qs-empty">Ҳеч нарса топилмади</div>';
+ bindCmdLinks();
+ };
+
+ function bindCmdLinks() {
+ results.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeModal));
+ }
+
+ input.addEventListener('input', () => {
+ clearTimeout(timer);
+ timer = setTimeout(run, 150);
+ });
+ input.addEventListener('keydown', (e) => {
+ if (e.key === 'Enter') {
+ const q = input.value.trim();
+ closeModal();
+ if (q) { pushSearchHistory(q); location.hash = `#/search/${encodeURIComponent(q)}`; }
+ }
+ });
+ run();
+ }
+
+ function initTheme() {
+ const saved = localStorage.getItem('kitob-theme');
+ const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+ const theme = ['light', 'sepia', 'dark'].includes(saved) ? saved : (prefersDark ? 'dark' : 'sepia');
+ document.documentElement.dataset.theme = theme;
+ applyThemeColor(theme);
+ }
+
+ function initDrawer() {
+ const sidebar = document.getElementById('sidebar');
+ const overlay = document.getElementById('drawer-overlay');
+ const open = () => {
+ sidebar.classList.add('open');
+ overlay.classList.add('open');
+ syncNavActive();
+ };
+ const close = () => {
+ sidebar.classList.remove('open');
+ overlay.classList.remove('open');
+ };
+ document.getElementById('btn-menu').addEventListener('click', open);
+ document.getElementById('btn-drawer-close').addEventListener('click', close);
+ overlay.addEventListener('click', close);
+ sidebar.querySelectorAll('[data-nav]').forEach((a) => a.addEventListener('click', close));
+ document.getElementById('btn-quick').addEventListener('click', openQuickSearch);
+ }
+
+ function syncNavActive() {
+ const hash = location.hash || '#/';
+ const raw = hash === '#/' ? 'home' : hash.replace('#/', '').split('/')[0];
+ const key = raw === 'author' ? 'authors' : (raw === 'category' || raw === 'book' || raw === 'search' || raw === 'library') ? 'home' : raw;
+ document.querySelectorAll('[data-nav]').forEach((a) => {
+ a.classList.toggle('active', a.dataset.key === key);
+ });
+ }
+
+ function initInstall() {
+ const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+ const drawerBtn = document.getElementById('btn-install');
+ const iosHint = document.getElementById('ios-install-hint');
+ const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+ let deferredPrompt = null;
+
+ const showBanner = (text) => {
+ if (localStorage.getItem('kitob-install-dismissed') === '1') return;
+ const banner = document.createElement('div');
+ banner.className = 'install-banner';
+ banner.innerHTML = `
+ <div class="ib-text"><b>Китоб</b><br>${text}</div>
+ <button class="btn btn-primary" id="ib-install">Ўрнатиш</button>
+ <button class="icon-btn" id="ib-close" style="background:var(--surface-2);color:var(--text)" aria-label="Ёпиш">${ICO.close}</button>
+ `;
+ document.body.appendChild(banner);
+ banner.querySelector('#ib-install').addEventListener('click', async () => {
+ if (deferredPrompt) {
+ deferredPrompt.prompt();
+ const { outcome } = await deferredPrompt.userChoice;
+ if (outcome === 'accepted') toast('Илова ўрнатилди');
+ deferredPrompt = null;
+ } else {
+ toast(iosHint.textContent);
+ }
+ banner.remove();
+ });
+ banner.querySelector('#ib-close').addEventListener('click', () => {
+ localStorage.setItem('kitob-install-dismissed', '1');
+ banner.remove();
+ });
+ };
+
+ window.addEventListener('beforeinstallprompt', (e) => {
+ e.preventDefault();
+ deferredPrompt = e;
+ if (!isStandalone()) {
+ drawerBtn.style.display = 'block';
+ setTimeout(() => showBanner('Кутубхонани телефонга оддий иловадек ўрнатиб, интернетсиз ўқинг'), 3000);
+ }
+ });
+
+ drawerBtn.addEventListener('click', async () => {
+ if (deferredPrompt) {
+ deferredPrompt.prompt();
+ const { outcome } = await deferredPrompt.userChoice;
+ if (outcome === 'accepted') toast('Илова ўрнатилди');
+ deferredPrompt = null;
+ drawerBtn.style.display = 'none';
+ }
+ });
+
+ if (isStandalone()) {
+ drawerBtn.style.display = 'none';
+ } else if (isIos) {
+ iosHint.style.display = 'block';
+ setTimeout(() => showBanner('Safari\'да «Улашиш» → «Бош экранга қўшиш» орқали ўрнатилади'), 3000);
+ }
+ }
+
+ function init() {
+ initTheme();
+ initDrawer();
+ initInstall();
+ updateAdminUi();
+
+ document.addEventListener('keydown', (e) => {
+ if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+ e.preventDefault();
+ openQuickSearch();
+ }
+ });
+
+ document.getElementById('btn-add').addEventListener('click', () => openBookForm());
+
+ const importInput = document.createElement('input');
+ importInput.type = 'file';
+ importInput.accept = '.json,application/json';
+ importInput.style.display = 'none';
+ document.body.appendChild(importInput);
+ importInput.addEventListener('change', (e) => {
+ const f = e.target.files[0];
+ if (f) importData(f);
+ });
+ document.getElementById('btn-import').addEventListener('click', () => importInput.click());
+
+ const searchInput = document.getElementById('global-search');
+ let searchTimer = null;
+ searchInput.addEventListener('input', () => {
+ clearTimeout(searchTimer);
+ searchTimer = setTimeout(() => {
+ const q = searchInput.value.trim();
+ if (q.length >= 2) {
+ if (location.hash.startsWith('#/search/')) renderSearch(q);
+ else location.hash = `#/search/${encodeURIComponent(q)}`;
+ } else if (!q && location.hash.startsWith('#/search/')) {
+ location.hash = '#/';
+ }
+ }, 300);
+ });
+
+ window.addEventListener('hashchange', () => {
+ searchInput.blur();
+ if (location.hash.startsWith('#/search/')) pushSearchHistory(safeDecode(location.hash.replace('#/search/', '')));
+ render();
+ });
+
+ dbOpen().then(async (d) => {
+ db = d;
+ const cats = await dbGetAll('categories');
+ const customOnly = cats.filter((c) => !c.preset);
+ const presetIds = new Set(PRESET_CATEGORIES.map((c) => c.id));
+ const stalePresets = cats.filter((c) => c.preset && !presetIds.has(c.id));
+ await Promise.all([
+ ...PRESET_CATEGORIES.map((c) => dbPut('categories', { ...c }, { silent: true })),
+ ...customOnly.map((c) => dbPut('categories', c, { silent: true })),
+ ...stalePresets.map((c) => dbDelete('categories', c.id)),
+ ]);
+ await syncPublishedCatalog();
+ render();
+ }).catch(() => {
+ $app.innerHTML = `<div class='empty-state' style='text-align:center;padding:60px 20px'><h2>Маълумотлар базаси очилмади</h2><p>Браузер хотираси блокланган бўлиши мумкин — иловани ёпиб, қайта очинг ёки махсус режимдан чиқинг.</p></div>`;
+ });
+ }
+
+ window.addEventListener('error', (e) => {
+ try { toast('Хатолик: ' + ((e && e.message) || 'номаълум')); } catch (err) {}
+ });
+ window.addEventListener('unhandledrejection', (e) => {
+ const r = e && e.reason;
+ try { toast('Хатолик: ' + ((r && r.message) || String(r || 'номаълум'))); } catch (err) {}
+ });
+
+ init();
 })();
