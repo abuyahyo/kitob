@@ -1159,31 +1159,43 @@ function setUiScript(mode) {
 
 function startUiScriptObserver() {
   if (_uiObserver) return;
-  applyUiScriptToRoot(document.body, getUiScript());
-  if (getUiScript() === 'lat') {
+  const initMode = getUiScript();
+  if (initMode === 'lat') {
+    applyUiScriptToRoot(document.body, initMode);
     _uiOrigAttrs.set(document.documentElement, { docTitle: document.title });
     document.title = translitCyr2Lat(document.title);
   }
-  _uiObserver = new MutationObserver((muts) => {
+  const pending = new Set();
+  let rafId = 0;
+  function flush() {
+    rafId = 0;
     if (_uiApplying) return;
     const mode = getUiScript();
-    if (mode !== 'lat') return;
-    for (const m of muts) {
-      if (m.type === 'childList') {
-        m.addedNodes.forEach((n) => {
-          if (n.nodeType === 1) applyUiScriptToRoot(n, mode);
-          else if (n.nodeType === 3 && n.parentElement && !shouldSkipUiNode(n.parentElement)) {
-            const cur = n.nodeValue;
-            if (cur && /[Ѐ-ӿ]/.test(cur)) {
-              _uiOrigText.set(n, cur);
-              _uiApplying = true;
-              n.nodeValue = translitCyr2Lat(cur);
-              _uiApplying = false;
-            }
-          }
-        });
+    if (mode !== 'lat') { pending.clear(); return; }
+    for (const n of pending) {
+      if (!n.isConnected) continue;
+      if (n.nodeType === 1) {
+        if (!shouldSkipUiNode(n)) applyUiScriptToRoot(n, mode);
+      } else if (n.nodeType === 3 && n.parentElement && !shouldSkipUiNode(n.parentElement)) {
+        const cur = n.nodeValue;
+        if (cur && /[Ѐ-ӿ]/.test(cur)) {
+          _uiOrigText.set(n, cur);
+          _uiApplying = true;
+          n.nodeValue = translitCyr2Lat(cur);
+          _uiApplying = false;
+        }
       }
     }
+    pending.clear();
+  }
+  _uiObserver = new MutationObserver((muts) => {
+    if (_uiApplying || getUiScript() !== 'lat') return;
+    for (const m of muts) {
+      const t = m.target && m.target.nodeType === 1 ? m.target : (m.target && m.target.parentElement);
+      if (t && (t.id === 'pdf-status' || t.closest('.pdf-viewer, .turath-feed, .turath-page, .arabic'))) continue;
+      for (const n of m.addedNodes) pending.add(n);
+    }
+    if (pending.size && !rafId) rafId = requestAnimationFrame(flush);
   });
   _uiObserver.observe(document.body, { childList: true, subtree: true });
 }
@@ -2601,6 +2613,8 @@ function canReadText(book) {
  const mb = (n) => (n / 1048576).toFixed(1);
  if (total > 0) {
  const pct = Math.min(100, Math.round((loaded / total) * 100));
+ if (statusEl.dataset.pct === String(pct)) return;
+ statusEl.dataset.pct = String(pct);
  statusEl.innerHTML = `<div class="pdf-prog-wrap"><div class="pdf-prog-label">Юкланмоқда… ${pct}%</div><div class="pdf-prog-bar"><div class="pdf-prog-fill" style="width:${pct}%"></div></div><div class="pdf-prog-sub">${mb(loaded)} / ${mb(total)} MB</div></div>`;
  } else {
  statusEl.innerHTML = `<div class="pdf-prog-wrap"><div class="pdf-prog-label">Юкланмоқда…</div><div class="pdf-prog-bar"><div class="pdf-prog-fill indet"></div></div><div class="pdf-prog-sub">${mb(loaded)} MB</div></div>`;
