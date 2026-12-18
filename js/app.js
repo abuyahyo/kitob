@@ -1736,14 +1736,45 @@ function canReadText(book) {
  if (!lib) throw new Error('pdf.js юкланмади — саҳифани янгилаб қайтадан киринг');
  const src = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
  if (!src) throw new Error('Китоб файли топилмади');
- const task = lib.getDocument({ url: src });
- if (onProgress) {
- task.onProgress = (p) => onProgress(p.loaded || 0, p.total || book.fileSize || 0);
+ let doc;
+ if (!book.file && onProgress && typeof fetch === 'function') {
+ const res = await fetch(src);
+ if (!res.ok) throw new Error('PDF юклаб бўлмади (' + res.status + ')');
+ const total = Number(res.headers.get('content-length')) || Number(book.fileSize) || 0;
+ if (res.body && res.body.getReader) {
+ const reader = res.body.getReader();
+ const chunks = [];
+ let loaded = 0;
+ let lastEmit = 0;
+ while (true) {
+ const { done, value } = await reader.read();
+ if (done) break;
+ chunks.push(value);
+ loaded += value.byteLength;
+ const now = Date.now();
+ if (now - lastEmit > 120 || (total && loaded >= total)) {
+ lastEmit = now;
+ onProgress(loaded, total);
  }
- const doc = await Promise.race([
+ }
+ onProgress(loaded, total || loaded);
+ const data = new Uint8Array(loaded);
+ let pos = 0;
+ for (const c of chunks) { data.set(c, pos); pos += c.byteLength; }
+ doc = await lib.getDocument({ data }).promise;
+ } else {
+ const buf = await res.arrayBuffer();
+ onProgress(buf.byteLength, buf.byteLength);
+ doc = await lib.getDocument({ data: new Uint8Array(buf) }).promise;
+ }
+ } else {
+ const task = lib.getDocument({ url: src });
+ if (onProgress) task.onProgress = (p) => onProgress(p.loaded || 0, p.total || book.fileSize || 0);
+ doc = await Promise.race([
  task.promise,
  new Promise((_, rej) => setTimeout(() => rej(new Error('PDF юклаш кутилмади (тайм-аут) — саҳифани тўлиқ ёпиб, қайта киринг')), 120000)),
  ]);
+ }
  pdfDocCache.set(book.id, doc);
  return doc;
  }
