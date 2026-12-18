@@ -1081,6 +1081,113 @@
  }
  }
 
+
+/* ui-script-v96 */
+const UI_SKIP_SEL = [
+  '.turath-feed', '.turath-page', '.pdf-viewer', '.reader-frame',
+  '.tt-results', '.tt-toc-list', '.arabic',
+  '.row-title', '.book-title', '.detail-title', '.tc-title', '.qs-title',
+  '.row-author', '.book-author', '.tc-author', '.qs-meta',
+  '.detail-desc', '[data-no-translit]', 'code', 'pre', 'script', 'style', 'input', 'textarea'
+].join(',');
+const _uiOrigText = new WeakMap();
+const _uiOrigAttrs = new WeakMap();
+let _uiObserver = null;
+let _uiApplying = false;
+
+function getUiScript() {
+  return localStorage.getItem('kitob-ui-script') === 'lat' ? 'lat' : 'cyr';
+}
+
+function shouldSkipUiNode(el) {
+  if (!el || el.nodeType !== 1) return false;
+  return Boolean(el.closest(UI_SKIP_SEL));
+}
+
+function convertUiAttrs(el, mode) {
+  if (el.nodeType !== 1 || el.hasAttribute('data-no-translit')) return;
+  if (el.closest('.turath-feed, .turath-page, .pdf-viewer, .arabic')) return;
+  let saved = _uiOrigAttrs.get(el);
+  for (const attr of ['placeholder', 'title', 'aria-label']) {
+    if (!el.hasAttribute(attr)) continue;
+    const val = el.getAttribute(attr);
+    if (!saved) { saved = {}; _uiOrigAttrs.set(el, saved); }
+    if (!(attr in saved) && /[Ѐ-ӿ]/.test(val)) saved[attr] = val;
+    if (!(attr in saved)) continue;
+    const next = mode === 'lat' ? translitCyr2Lat(saved[attr]) : saved[attr];
+    if (val !== next) el.setAttribute(attr, next);
+  }
+}
+
+function applyUiScriptToRoot(root, mode) {
+  if (!root || _uiApplying) return;
+  _uiApplying = true;
+  try {
+    const isEl = root.nodeType === 1;
+    if (isEl && !shouldSkipUiNode(root)) convertUiAttrs(root, mode);
+    if (isEl) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || shouldSkipUiNode(parent)) continue;
+        const cur = node.nodeValue;
+        if (!cur || !cur.trim()) continue;
+        if (!_uiOrigText.has(node)) {
+          if (!/[Ѐ-ӿ]/.test(cur)) continue;
+          _uiOrigText.set(node, cur);
+        }
+        const orig = _uiOrigText.get(node);
+        const next = mode === 'lat' ? translitCyr2Lat(orig) : orig;
+        if (cur !== next) node.nodeValue = next;
+      }
+      root.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => convertUiAttrs(el, mode));
+    }
+  } finally {
+    _uiApplying = false;
+  }
+}
+
+function setUiScript(mode) {
+  const next = mode === 'lat' ? 'lat' : 'cyr';
+  localStorage.setItem('kitob-ui-script', next);
+  applyUiScriptToRoot(document.body, next);
+  if (!_uiOrigAttrs.has(document.documentElement)) _uiOrigAttrs.set(document.documentElement, { docTitle: document.title });
+  const dt = _uiOrigAttrs.get(document.documentElement).docTitle;
+  if (dt) document.title = next === 'lat' ? translitCyr2Lat(dt) : dt;
+}
+
+function startUiScriptObserver() {
+  if (_uiObserver) return;
+  applyUiScriptToRoot(document.body, getUiScript());
+  if (getUiScript() === 'lat') {
+    _uiOrigAttrs.set(document.documentElement, { docTitle: document.title });
+    document.title = translitCyr2Lat(document.title);
+  }
+  _uiObserver = new MutationObserver((muts) => {
+    if (_uiApplying) return;
+    const mode = getUiScript();
+    if (mode !== 'lat') return;
+    for (const m of muts) {
+      if (m.type === 'childList') {
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType === 1) applyUiScriptToRoot(n, mode);
+          else if (n.nodeType === 3 && n.parentElement && !shouldSkipUiNode(n.parentElement)) {
+            const cur = n.nodeValue;
+            if (cur && /[Ѐ-ӿ]/.test(cur)) {
+              _uiOrigText.set(n, cur);
+              _uiApplying = true;
+              n.nodeValue = translitCyr2Lat(cur);
+              _uiApplying = false;
+            }
+          }
+        });
+      }
+    }
+  });
+  _uiObserver.observe(document.body, { childList: true, subtree: true });
+}
+
  function renderSettings() {
  const adminTools = isAdmin() ? `
  <div class="settings-block">
@@ -1114,6 +1221,8 @@
  </div>`;
  const curTheme = document.documentElement.dataset.theme || 'sepia';
  const themeBtn = (val, label) => `<button class="btn ${curTheme === val ? 'btn-primary' : 'btn-outline'} theme-opt" data-theme="${val}">${label}</button>`;
+ const curUiScript = getUiScript();
+ const uiScriptBtn = (val, label) => `<button class="btn ${curUiScript === val ? 'btn-primary' : 'btn-outline'} ui-script-opt" data-script="${val}" data-no-translit>${label}</button>`;
  $app.innerHTML = `
  <h1 class="page-title">${ICO.gear} Созламалар</h1>
  <p class="page-sub">Кутубхона созламалари</p>
@@ -1122,9 +1231,25 @@
  <p>Илова кўринишини танланг — танлов қурилмада сақланади.</p>
  <div class="theme-opts">${themeBtn('light', 'Ёруғ')}${themeBtn('sepia', 'Сепия')}${themeBtn('dark', 'Тунги')}</div>
  </div>
+ <div class="settings-block">
+ <h3>Ёзув</h3>
+ <p>Илова интерфейс матнини кирилл ёки лотин ёзувига ўзгартиради (китоб матни ўзгармайди).</p>
+ <div class="theme-opts">${uiScriptBtn('cyr', 'Кирилл')}${uiScriptBtn('lat', 'Lotin')}</div>
+ </div>
  ${adminBlock}
  ${adminTools}
  `;
+  document.querySelectorAll('.ui-script-opt').forEach((b) => {
+ b.addEventListener('click', () => {
+ const next = b.getAttribute('data-script');
+ setUiScript(next);
+ document.querySelectorAll('.ui-script-opt').forEach((x) => {
+ x.classList.toggle('btn-primary', x === b);
+ x.classList.toggle('btn-outline', x !== b);
+ });
+ toast(next === 'lat' ? 'Lotin yozuvi yoqildi' : 'Кирилл ёзуви ёқилди');
+ });
+ });
  document.querySelectorAll('.theme-opt').forEach((b) => {
  b.addEventListener('click', () => {
  const next = b.getAttribute('data-theme');
@@ -2898,6 +3023,7 @@ function canReadText(book) {
  try { toast('Хатолик: ' + ((r && r.message) || String(r || 'номаълум'))); } catch (err) {}
  });
 
+ startUiScriptObserver();
  init();
 })();
 // ===== KITOB-V3 =====
