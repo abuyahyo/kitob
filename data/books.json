@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T21:15:58.000Z",
+  "exportedAt": "2026-12-18T21:18:56.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -20,7 +20,7 @@
       "updatedAt": 1797240966720,
       "fileSize": 289403,
       "fileUrl": "files/bmxmu3z0wy3w7.pdf",
-      "fileName": "100 ta hadis .pdf",
+      "fileName": "Саҳиҳи Буҳорий ва Муслимдан 100 та ҳадис (1-китоб).pdf",
       "coverUrl": "covers/bmxmu3z0wy3w7.jpg",
       "textUrl": "text/bmxmu3z0wy3w7.txt"
     },
@@ -41,7 +41,7 @@
       "updatedAt": 1797625545685,
       "fileSize": 33854176,
       "fileUrl": "files/barabmumtoz1.pdf",
-      "fileName": "Arab mumtoz grammatikasi.pdf",
+      "fileName": "Араб мумтоз грамматикаси.pdf",
       "coverUrl": "covers/barabmumtoz1.jpg",
       "preferPdf": true
     },
@@ -62,7 +62,7 @@
       "updatedAt": 1797626502914,
       "fileSize": 5038975,
       "fileUrl": "files/bsarfimlo1.pdf",
-      "fileName": "Sarf va Imlo fanidan tanlangan mavzular.pdf",
+      "fileName": "Сарф ва имло фанидан танланган мавзулар.pdf",
       "coverUrl": "covers/bsarfimlo1.jpg",
       "preferPdf": true
     },
@@ -83,7 +83,7 @@
       "updatedAt": 1797627696228,
       "fileSize": 56572,
       "textUrl": "text/btolibiilm1.txt",
-      "fileName": "btolibiilm1.txt",
+      "fileName": "Толиби илмнинг масъулиятлари.txt",
       "preferPdf": false
     },
     {
@@ -103,7 +103,7 @@
       "updatedAt": 1797627952839,
       "fileSize": 223260,
       "textUrl": "text/bqurontaqvo1.txt",
-      "fileName": "Qurondan taqvoga oid foidalar.pdf",
+      "fileName": "Қуръондан тақвога оид фойдалар.pdf",
       "preferPdf": false,
       "fileUrl": "files/bqurontaqvo1.pdf"
     },
@@ -125,7 +125,7 @@
       "fileSize": 203059,
       "fileUrl": "files/b100hadis2.pdf",
       "textUrl": "text/b100hadis2.txt",
-      "fileName": "100 hadis 2-kitob.pdf",
+      "fileName": "Саҳиҳи Буҳорий ва Муслимдан 100 та ҳадис (2-китоб).pdf",
       "preferPdf": false
     }
   ]
