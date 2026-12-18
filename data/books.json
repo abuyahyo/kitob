@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T16:16:08.000Z",
+  "exportedAt": "2026-12-18T17:24:50.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -26,8 +26,8 @@
     },
     {
       "pid": "barabmumtoz1",
-      "title": "Arab mumtoz grammatikasi",
-      "author": "Mirsamat Mirkamol",
+      "title": "Араб мумтоз грамматикаси",
+      "author": "Мирсамат Миркамол",
       "year": "",
       "publisher": "",
       "muhaqqiq": "",
@@ -38,7 +38,7 @@
       "textQuality": null,
       "pages": 149,
       "addedAt": 1797610568404,
-      "updatedAt": 1797610568404,
+      "updatedAt": 1797614690264,
       "fileSize": 33854176,
       "fileUrl": "files/barabmumtoz1.pdf",
       "fileName": "Arab mumtoz grammatikasi.pdf",
