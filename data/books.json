@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T21:07:29.000Z",
+  "exportedAt": "2026-12-18T21:15:58.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -106,6 +106,27 @@
       "fileName": "Qurondan taqvoga oid foidalar.pdf",
       "preferPdf": false,
       "fileUrl": "files/bqurontaqvo1.pdf"
+    },
+    {
+      "pid": "b100hadis2",
+      "title": "Саҳиҳи Буҳорий ва Муслимдан 100 та ҳадис (2-китоб)",
+      "author": "",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Хасанбоев Абдумалик",
+      "categoryId": "sunnat-kitoblar",
+      "description": "Саҳиҳи Бухорий ва Муслимдан танлаб олинган ҳадислар тўплами (2-китоб).",
+      "sources": "",
+      "textQuality": null,
+      "pages": 18,
+      "addedAt": 1797628558601,
+      "updatedAt": 1797628558601,
+      "fileSize": 203059,
+      "fileUrl": "files/b100hadis2.pdf",
+      "textUrl": "text/b100hadis2.txt",
+      "fileName": "100 hadis 2-kitob.pdf",
+      "preferPdf": false
     }
   ]
 }
