@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T23:26:28.126Z",
+  "exportedAt": "2026-12-18T23:29:18.205Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -188,6 +188,26 @@
       "fileName": "Hadis oqishdan 50 foyda.pdf",
       "coverUrl": "covers/bmxtma7gzmfoz.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "bmxtmdzzez9fh",
+      "title": "Ashuro ro'zasining diniy hukimlari",
+      "author": "Shayx Saud Haji Al Junaydiy",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abu Hojar Abdurahmon",
+      "categoryId": "fiqh-masalalar",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797636551350,
+      "updatedAt": 1797636558205,
+      "fileSize": 154905,
+      "fileUrl": "files/bmxtmdzzez9fh.pdf",
+      "fileName": "Ashuro roʻzasining diniy hukmlari.pdf",
+      "coverUrl": "covers/bmxtmdzzez9fh.jpg"
     }
   ]
 }
