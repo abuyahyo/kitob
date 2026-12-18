@@ -1580,3 +1580,43 @@ body.in-reader .pdf-viewer > :first-child {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(260%); }
 }
+
+/* book-row-right-actions-v95 */
+@media (max-width: 900px) {
+  .book-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 10px 12px 13px;
+  }
+  .row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .row-title {
+    flex: none;
+    width: 100%;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.35;
+  }
+  .row-author {
+    flex: none;
+    width: 100%;
+    font-size: .78rem;
+  }
+  .row-dl, .row-fav {
+    flex: none;
+    margin-left: 0;
+    padding: 6px;
+    align-self: center;
+  }
+}
