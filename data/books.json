@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T20:41:42.914Z",
+  "exportedAt": "2026-12-18T21:01:36.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -65,6 +65,26 @@
       "fileName": "Sarf va Imlo fanidan tanlangan mavzular.pdf",
       "coverUrl": "covers/bsarfimlo1.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "btolibiilm1",
+      "title": "Толиби илмнинг масъулиятлари",
+      "author": "Ибн Боз",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Фазлиддин",
+      "categoryId": "nasihat",
+      "description": "Толиби илмнинг нафси, даъват, илмни етказиш, юмшоқлик ва жамият олдидаги масъулиятлари ҳақидаги рисола ҳамда 8 та савол-жавоб.",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797627696228,
+      "updatedAt": 1797627696228,
+      "fileSize": 56572,
+      "textUrl": "text/btolibiilm1.txt",
+      "fileName": "btolibiilm1.txt",
+      "preferPdf": false
     }
   ]
 }
