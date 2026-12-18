@@ -457,7 +457,7 @@ function bookCard(book, cat) {
  matchText(b.description).includes(q));
  }
 
- if (state.sortBy === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'uz'));
+ state.sortBy = 'newest'; if (false) list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'uz'));
  else if (state.sortBy === 'author') list.sort((a, b) => bookByline(a).localeCompare(bookByline(b), 'uz'));
  else list.sort((a, b) => b.addedAt - a.addedAt);
 
@@ -474,11 +474,6 @@ function bookCard(book, cat) {
  <select id="f-author">
  <option value="">Барча муаллифлар</option>
  ${(authors || []).map((a) => `<option value="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
- </select>
- <select id="f-sort">
- <option value="newest" ${state.sortBy === 'newest' ? 'selected' : ''}>Аввало янгилари</option>
- <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>Номи бўйича</option>
- <option value="author" ${state.sortBy === 'author' ? 'selected' : ''}>Муаллифи бўйича</option>
  </select>
  <div class="view-toggle">
  <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар">${ICO.grid}</button>
