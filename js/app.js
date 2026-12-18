@@ -1031,6 +1031,31 @@
  });
  }
 
+ 
+async function extractPdfFirstPageCover(pdfFile) {
+  try {
+    const doc = await getPdfDoc({ id: 'tmp-cover-' + Date.now(), file: pdfFile, fileUrl: '' });
+    if (!doc || !doc.numPages) return null;
+    const page = await doc.getPage(1);
+    const vp0 = page.getViewport({ scale: 1 });
+    const scale = Math.min(2, 520 / Math.max(1, vp0.width));
+    const vp = page.getViewport({ scale });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.82));
+    try { await doc.destroy(); } catch (e) {}
+    return blob || null;
+  } catch (err) {
+    console.warn('PDF muqova olishda xato:', err);
+    return null;
+  }
+}
+
  async function saveBookForm(e, existing, b) {
  const fd = new FormData(e.target);
  const rec = { ...b };
@@ -1057,6 +1082,11 @@
  rec.file = bookFile;
  rec.fileName = bookFile.name;
  rec.fileType = bookFile.type;
+ if ((!coverFile || !coverFile.size) && (bookFile.type === 'application/pdf' || /\.pdf$/i.test(bookFile.name || ''))) {
+   toast('Муқова PDF 1-саҳифасидан олинмоқда…');
+   const autoCover = await extractPdfFirstPageCover(bookFile);
+   if (autoCover) rec.cover = autoCover;
+ }
  }
 
  if (!existing) {
