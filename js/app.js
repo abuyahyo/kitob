@@ -464,19 +464,29 @@ function bookCard(book, cat) {
  }
 
  function filterBarHtml(cats, selectedCat, authors) {
+ const hasFilters = !!(selectedCat || state.filterAuthor);
  return `
- <div class="filters">
+ <div class="filters${hasFilters ? ' has-active' : ''}">
+ <label class="filter-field">
+ <span class="filter-label">Туркум</span>
  <select id="f-cat">
- <option value="">Барча туркумлар</option>
+ <option value="">Барчаси</option>
  ${cats.map((c) => `<option value="${esc(c.id)}" ${selectedCat === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
  </select>
+ </label>
+ <label class="filter-field">
+ <span class="filter-label">Муаллиф</span>
  <select id="f-author">
- <option value="">Барча муаллифлар</option>
+ <option value="">Барчаси</option>
  ${(authors || []).map((a) => `<option value="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
  </select>
- <div class="view-toggle">
- <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар">${ICO.grid}</button>
- <button id="v-list" class="${state.view === 'list' ? 'active' : ''}" title="Зич рўйхат">${ICO.list}</button>
+ </label>
+ <div class="filters-end">
+ ${hasFilters ? `<button id="f-clear" class="btn-ghost-sm" type="button">Тозалаш</button>` : ''}
+ <div class="view-toggle" aria-label="Кўриниш">
+ <button id="v-grid" class="${state.view === 'grid' ? 'active' : ''}" title="Карточкалар" aria-label="Карточкалар">${ICO.grid}</button>
+ <button id="v-list" class="${state.view === 'list' ? 'active' : ''}" title="Рўйхат" aria-label="Рўйхат">${ICO.list}</button>
+ </div>
  </div>
  </div>`;
  }
@@ -548,6 +558,7 @@ function bookCard(book, cat) {
  const fCat = document.getElementById('f-cat');
  const fAuthor = document.getElementById('f-author');
  const fSort = document.getElementById('f-sort');
+ const fClear = document.getElementById('f-clear');
  if (fAuthor) fAuthor.addEventListener('change', () => { state.filterAuthor = fAuthor.value; rerender(); });
  if (fCat) fCat.addEventListener('change', () => {
  state.filterCategory = fCat.value;
@@ -558,6 +569,12 @@ function bookCard(book, cat) {
  }
  });
  if (fSort) fSort.addEventListener('change', () => { state.sortBy = fSort.value; rerender(); });
+ if (fClear) fClear.addEventListener('click', () => {
+ state.filterCategory = '';
+ state.filterAuthor = '';
+ if (location.hash.startsWith('#/category/')) { location.hash = '#/'; }
+ else rerender();
+ });
  }
 
  async function renderCategory(catId) {
@@ -574,8 +591,13 @@ function bookCard(book, cat) {
 
  $app.innerHTML = `
  <a href="#/" class="back-link">← Кутубхона</a>
- <h1 class="page-title">${esc(cat.name)}</h1>
- <p class="page-sub">${list.length} китоб</p>
+ <div class="page-head">
+   <div>
+     <p class="page-eyebrow">Туркум</p>
+     <h1 class="page-title">${esc(cat.name)}</h1>
+     <p class="page-sub">${list.length} та китоб</p>
+   </div>
+ </div>
  ${children.length ? `
  <div class="sub-chips">
  ${children.map((c) => `<a class="sub-chip" href="#/category/${c.id}">${esc(c.name)} <b>${childCounts[c.id] || 0}</b></a>`).join('')}
@@ -593,8 +615,13 @@ function bookCard(book, cat) {
  const { list, catMap, cats } = await renderList({ favorite: true, author: state.filterAuthor, categoryId: state.filterCategory });
  const authors = uniqueAuthors(await dbGetAll('books'));
  $app.innerHTML = `
- <h1 class="page-title">${ICO.bookmark} Белги</h1>
- <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
+ <div class="page-head">
+   <div>
+     <p class="page-eyebrow">Шахсий</p>
+     <h1 class="page-title">${ICO.bookmark} Белгилар</h1>
+     <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
+   </div>
+ </div>
  ${filterBarHtml(cats, state.filterCategory, authors)}
  ${list.length ? booksAreaHtml(list, catMap)
  : emptyState(ICO.bookmark, 'Ҳозирча белги йўқ', 'Китоб саҳифасидаги белги тугмаси билан китобни белгилаб қўйинг')}
@@ -613,8 +640,13 @@ function bookCard(book, cat) {
  const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
 
  $app.innerHTML = `
- <h1 class="page-title">Муаллифлар</h1>
- <p class="page-sub">${authors.length} та муаллиф — китоблар сони бўйича</p>
+ <div class="page-head">
+   <div>
+     <p class="page-eyebrow">Кутубхона</p>
+     <h1 class="page-title">Муаллифлар</h1>
+     <p class="page-sub">${authors.length} та муаллиф</p>
+   </div>
+ </div>
  ${authors.length
  ? `<div class="author-list">${authors.map(([name, count]) => {
    const ch = (name || '?').trim().charAt(0).toUpperCase();
@@ -655,14 +687,21 @@ function bookCard(book, cat) {
  : '';
  const { list } = await renderList({ author: state.filterAuthor, categoryId: state.filterCategory });
  const authors = uniqueAuthors(books);
+ const hasFilters = !!(state.filterCategory || state.filterAuthor);
+ const shown = hasFilters ? `${list.length} / ${books.length} та китоб` : `${books.length} та китоб`;
  const body = `
  ${filterBarHtml(cats, state.filterCategory, authors)}
  ${list.length ? booksAreaHtml(list, catMap)
  : emptyState(ICO.library, 'Бу йўналишда китоб йўқ', 'Фильтрни ўзгартириб кўринг ёки янги китоб қўшинг', emptyAction)}`;
 
  $app.innerHTML = `
- <h1 class="page-title">Кутубхона</h1>
- <p class="page-sub">${books.length} та китоб — ҳаммаси бир жойда</p>
+ <div class="page-head">
+   <div>
+     <p class="page-eyebrow">Китоблар тўплами</p>
+     <h1 class="page-title">Кутубхона</h1>
+     <p class="page-sub">${shown}</p>
+   </div>
+ </div>
  ${body}
  `;
  bindFilterBar(() => renderLibrary());
@@ -676,8 +715,13 @@ function bookCard(book, cat) {
  const { list, catMap } = await renderList({ query });
  $app.innerHTML = `
  <a href="#/" class="back-link">← Кутубхона</a>
- <h1 class="page-title">Излаш натижалари</h1>
- <p class="page-sub">«${esc(query)}» бўйича ${list.length} та натижа</p>
+ <div class="page-head">
+   <div>
+     <p class="page-eyebrow">Қидирув</p>
+     <h1 class="page-title">Натижалар</h1>
+     <p class="page-sub">«${esc(query)}» — ${list.length} та</p>
+   </div>
+ </div>
  ${list.length
  ? booksAreaHtml(list, catMap)
  : emptyState(ICO.search, 'Ҳеч нарса топилмади', 'Бошқа сўз билан излаб кўринг')}
