@@ -1452,3 +1452,14 @@ html, body { overflow-x: hidden; }
 .turath-page,.text-page,.text-view,.reader-text{
   padding-bottom:150px!important;
 }
+
+
+/* ===== KITOB-V10: remove bottom nav (redundant with sidebar) ===== */
+.bottom-nav, .tabbar, .tab-bar, .bottom-bar, .bottom-tabs,
+.bottom-navigation, .mobile-nav, .nav-bottom,
+nav[class*="bottom"], nav[class*="tab"], footer[class*="nav"] {
+  display: none !important;
+}
+
+/* Reclaim body bottom padding that was reserved for bottom nav */
+body { padding-bottom: 0 !important; }

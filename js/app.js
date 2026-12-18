@@ -3020,3 +3020,32 @@
   run();
 })();
 // ===== /KITOB-V9 =====
+
+// ===== KITOB-V10: remove bottom nav =====
+(function(){
+  function hideBottomNav(){
+    try{
+      var cands = document.querySelectorAll('nav, div, footer, section');
+      for (var i=0;i<cands.length;i++){
+        var el = cands[i];
+        var st = getComputedStyle(el);
+        if(st.position !== 'fixed' && st.position !== 'sticky') continue;
+        var links = el.querySelectorAll('a, button');
+        if(links.length < 2) continue;
+        var labels = [];
+        links.forEach(function(a){ labels.push((a.textContent||'').trim()); });
+        var hasLib = labels.some(function(x){ return /^Кутубхона$/i.test(x); });
+        var hasFav = labels.some(function(x){ return /^Белги$/i.test(x); });
+        var hasSet = labels.some(function(x){ return /^Созлаш$/i.test(x); });
+        if(hasLib && hasFav && hasSet){
+          el.style.display = 'none';
+        }
+      }
+    }catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded', hideBottomNav);
+  window.addEventListener('hashchange', function(){ setTimeout(hideBottomNav, 80); });
+  try{ new MutationObserver(hideBottomNav).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  hideBottomNav();
+})();
+// ===== /KITOB-V10 =====
