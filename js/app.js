@@ -3064,3 +3064,177 @@
   sync();
 })();
 // ===== /KITOB-V11 =====
+
+// ===== KITOB-V12: OCR text file upload in admin form =====
+(function(){
+  var wrapped = false;
+
+  async function parseText(file){
+    var content = await file.text();
+    if (/\.json$/i.test(file.name) || file.type === 'application/json'){
+      try {
+        var d = JSON.parse(content);
+        if (Array.isArray(d)) return { pages: d, raw: content };
+        if (d && Array.isArray(d.pages)) return { pages: d.pages, raw: content };
+        if (d && typeof d.text === 'string') return { text: d.text, raw: content };
+        return { text: content, raw: content };
+      } catch(e) { return { text: content, raw: content }; }
+    }
+    return { text: content, raw: content };
+  }
+
+  function attach(book, parsed){
+    if (parsed.pages && parsed.pages.length){
+      book.textPages = parsed.pages;
+      book.text = parsed.pages.join('\n\n');
+    } else if (parsed.text != null){
+      book.text = parsed.text;
+    }
+    if (!book.textQuality) book.textQuality = 'ocr';
+  }
+
+  function wrapDbPut(){
+    if (wrapped) return;
+    var g = (typeof globalThis !== 'undefined') ? globalThis : window;
+    var names = ['dbPut', 'dbAdd', 'dbSet', 'dbSave'];
+    var found = false;
+    for (var i = 0; i < names.length; i++){
+      var name = names[i];
+      if (typeof g[name] !== 'function') continue;
+      (function(nm){
+        var orig = g[nm];
+        g[nm] = async function(store, val){
+          try {
+            if (store === 'books' && val && typeof val === 'object'){
+              var inp = document.getElementById('kitob-text-file');
+              if (inp && inp.files && inp.files[0]){
+                var parsed = await parseText(inp.files[0]);
+                attach(val, parsed);
+              }
+            }
+          } catch(e){ console.error('[KITOB-V12] attach failed:', e); }
+          return orig.apply(this, arguments);
+        };
+      })(name);
+      found = true;
+    }
+    if (found) wrapped = true;
+  }
+
+  function injectField(){
+    if (document.getElementById('kitob-text-file')) return;
+    var labels = document.querySelectorAll('label');
+    var fileLabel = null;
+    for (var i = 0; i < labels.length; i++){
+      if (/Китоб файли/i.test(labels[i].textContent || '')){ fileLabel = labels[i]; break; }
+    }
+    if (!fileLabel) return;
+    var field = fileLabel.parentElement;
+    if (!field) return;
+
+    var div = document.createElement('div');
+    div.className = field.className || 'field';
+    div.innerHTML =
+      '<label for="kitob-text-file">Матн файли (TXT / JSON — OCR натижаси)</label>' +
+      '<input type="file" id="kitob-text-file" accept=".txt,.json,text/plain,application/json">' +
+      '<div id="kitob-text-info">Ихтиёрий — агар тайёр OCR-матн бўлса, шу ердан юкланг</div>';
+
+    if (field.parentElement){
+      field.parentElement.insertBefore(div, field.nextSibling);
+    }
+  }
+
+  function onChange(e){
+    if (!e.target || e.target.id !== 'kitob-text-file') return;
+    var info = document.getElementById('kitob-text-info');
+    var f = e.target.files && e.target.files[0];
+    if (!f){
+      if (info){ info.textContent = 'Ихтиёрий — агар тайёр OCR-матн бўлса, шу ердан юкланг'; info.classList.remove('ok'); }
+      return;
+    }
+    if (info){
+      info.textContent = '⏳ ' + f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)';
+      info.classList.remove('ok');
+    }
+    f.text().then(function(txt){
+      if (info){
+        info.textContent = '✓ ' + f.name + ' — ' + txt.length.toLocaleString() + ' белги юкланди';
+        info.classList.add('ok');
+      }
+    }).catch(function(){
+      if (info) info.textContent = '⚠ Файлни ўқиб бўлмади';
+    });
+  }
+
+  function run(){
+    wrapDbPut();
+    injectField();
+  }
+
+  function init(){
+    run();
+    document.addEventListener('change', onChange);
+    try {
+      new MutationObserver(run).observe(document.body, {childList: true, subtree: true});
+    } catch(e){}
+  }
+
+  if (document.readyState !== 'loading'){
+    init();
+  } else {
+    document.addEventListener('DOMContentLoaded', init);
+  }
+})();
+// ===== /KITOB-V12 =====
+
+// ===== KITOB-V13: hide "Захирадан тиклаш" (import) card =====
+(function(){
+  function removeImport(){
+    try{
+      // 1) Find heading containing "Захирадан тиклаш"
+      var nodes = document.querySelectorAll('h1,h2,h3,h4,h5,.card-title,.section-title,div,span');
+      for (var i = 0; i < nodes.length; i++){
+        var el = nodes[i];
+        if (el.children.length) continue;
+        var txt = (el.textContent || '').trim();
+        if (!/Захирадан\s+тиклаш/i.test(txt)) continue;
+
+        // Climb up to the card container
+        var card = el;
+        var steps = 0;
+        while (card && steps < 6){
+          var cls = (card.className || '') + ' ' + (card.id || '');
+          if (/card|panel|box|section/i.test(cls)) break;
+          card = card.parentElement;
+          steps++;
+        }
+
+        if (card){
+          // Only hide card if it also contains "Импорт қилиш"
+          if (/Импорт\s+қилиш/i.test(card.textContent || '')){
+            card.style.display = 'none';
+            card.setAttribute('data-kitob-hidden','v13');
+          }
+        }
+      }
+
+      // 2) Also hide any standalone "Импорт қилиш" button if left behind
+      document.querySelectorAll('button,a').forEach(function(b){
+        if (/^\s*Импорт\s+қилиш\s*$/i.test(b.textContent || '')){
+          var box = b.closest('.card,.panel,.box,section') || b.parentElement;
+          if (box) box.style.display = 'none';
+          b.style.display = 'none';
+        }
+      });
+    }catch(e){}
+  }
+  function run(){ removeImport(); }
+  if (document.readyState !== 'loading'){
+    run();
+  } else {
+    document.addEventListener('DOMContentLoaded', run);
+  }
+  window.addEventListener('hashchange', function(){ setTimeout(run, 80); });
+  try{ new MutationObserver(run).observe(document.body, {childList:true, subtree:true}); }catch(e){}
+})();
+// ===== /KITOB-V13 =====

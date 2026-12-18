@@ -1511,3 +1511,8 @@ select option, select optgroup {
 :root[data-theme="dark"] select {
   border-color: #2a2d31;
 }
+
+/* ===== KITOB-V12: OCR text field ===== */
+#kitob-text-info{font-size:12px;color:var(--text-soft);margin-top:6px;line-height:1.3}
+#kitob-text-info.ok{color:#7ec97e}
+#kitob-text-file{width:100%}
