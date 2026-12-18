@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T21:01:36.000Z",
+  "exportedAt": "2026-12-18T21:05:52.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -84,6 +84,26 @@
       "fileSize": 56572,
       "textUrl": "text/btolibiilm1.txt",
       "fileName": "btolibiilm1.txt",
+      "preferPdf": false
+    },
+    {
+      "pid": "bqurontaqvo1",
+      "title": "Қуръондан тақвога оид фойдалар",
+      "author": "Муҳаммад Солиҳ Усаймин",
+      "year": "1393 ҳ.",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Дилмурод ўғли Исмоил",
+      "categoryId": "nasihat",
+      "description": "Қуръони каримдан тақвонинг дунё ва охиратдаги 81 та фойдаси ва далиллари ҳақидаги рисола.",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797627952839,
+      "updatedAt": 1797627952839,
+      "fileSize": 33965,
+      "textUrl": "text/bqurontaqvo1.txt",
+      "fileName": "bqurontaqvo1.txt",
       "preferPdf": false
     }
   ]
