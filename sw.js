@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v100';
+const CACHE_NAME = 'kitob-v101';
 const ASSETS = [
  './',
  './index.html',
@@ -50,6 +50,7 @@ self.addEventListener('fetch', (event) => {
 
  if (url.origin === location.origin) {
  if (req.headers.has('range')) return;
+ if (url.pathname.toLowerCase().endsWith('.pdf')) return;
  if (req.cache === 'no-cache') {
  event.respondWith(
  fetch(req)
