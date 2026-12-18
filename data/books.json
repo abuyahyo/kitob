@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T17:24:50.000Z",
+  "exportedAt": "2026-12-18T20:25:45.685Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -38,10 +38,11 @@
       "textQuality": null,
       "pages": 149,
       "addedAt": 1797610568404,
-      "updatedAt": 1797614690264,
+      "updatedAt": 1797625545685,
       "fileSize": 33854176,
       "fileUrl": "files/barabmumtoz1.pdf",
       "fileName": "Arab mumtoz grammatikasi.pdf",
+      "coverUrl": "covers/barabmumtoz1.jpg",
       "preferPdf": true
     }
   ]
