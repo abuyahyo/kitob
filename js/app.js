@@ -3395,7 +3395,13 @@ window.__kDeb = window.__kDeb || function(fn){
 
 
 
-/* custom-select-sheet v117 */
+/* custom-select-sheet v118 */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
 function openSelectSheet(sel) {
   if (!sel || document.getElementById('bs-backdrop')) return;
   const isCat = sel.id === 'f-cat';
@@ -3483,4 +3489,4 @@ document.addEventListener('click', (e) => {
   sel.blur();
   openSelectSheet(sel);
 }, true);
-/* /custom-select-sheet v117 */
+/* /custom-select-sheet v118 */
