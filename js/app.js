@@ -786,9 +786,6 @@ function bookCard(book, cat) {
  $app.innerHTML = `
  <a href="${esc(bookBackHref(book.id))}" class="back-link">← Орқага</a>
  <div class="detail-card detail-v2">
-   <div class="detail-cover-wrap">
-     <div class="detail-cover">${coverHtml(book, cat)}</div>
-   </div>
    <div class="detail-info">
      ${cat ? `<div class="detail-cat-eyebrow">${esc(cat.name)}</div>` : ''}
      <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>

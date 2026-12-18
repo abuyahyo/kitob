@@ -1667,7 +1667,7 @@ body.in-reader .pdf-viewer > :first-child {
 
 
 /* detail-v2 ergonomics */
-.detail-v2{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:20px;align-items:start}
+.detail-v2{display:block;padding:20px}
 .detail-cover-wrap{display:flex;justify-content:center}
 .detail-v2 .detail-cover{width:100%;max-width:190px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08)}
 .detail-cat-eyebrow{font-size:12px;font-weight:600;color:var(--accent,#0d5b46);margin-bottom:6px;line-height:1.35}
