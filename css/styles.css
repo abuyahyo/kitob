@@ -1351,3 +1351,37 @@ html, body { overflow-x: hidden; }
 .tabs, .filter-tabs {
   padding-right: 16px;
 }
+
+
+/* ===== KITOB-V5 ===== */
+
+/* 1. If .book-row is flex, center all items vertically */
+.book-row {
+  align-items: center !important;
+}
+
+/* 2. If .book-row is block with inline icons, align visual centers */
+.book-row .row-dl,
+.book-row .row-fav {
+  vertical-align: middle !important;
+  align-self: center !important;
+}
+
+/* 3. Make row-dl match row-fav (44x44) for uniform alignment + touch */
+.book-row .row-dl {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* 4. Keep bookmark icon centered in its 44x44 area */
+.book-row .row-fav {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
