@@ -3393,3 +3393,94 @@ window.__kDeb = window.__kDeb || function(fn){
 })();
 // ===== /KITOB-V12 =====
 
+
+
+/* custom-select-sheet v117 */
+function openSelectSheet(sel) {
+  if (!sel || document.getElementById('bs-backdrop')) return;
+  const isCat = sel.id === 'f-cat';
+  const title = isCat ? 'Туркумлар' : 'Муаллифлар';
+  const opts = [...sel.options].map((o) => ({
+    value: o.value,
+    label: o.textContent || '',
+    selected: o.value === sel.value
+  }));
+
+  const bd = document.createElement('div');
+  bd.id = 'bs-backdrop';
+  bd.className = 'bs-backdrop';
+
+  const showSearch = opts.length >= 6;
+  bd.innerHTML = `
+    <div class="bs-sheet" role="dialog" aria-modal="true">
+      <div class="bs-handle"></div>
+      <div class="bs-head">
+        <span class="bs-title">${esc(title)}</span>
+        <button class="bs-close" type="button" aria-label="Ёпиш">✕</button>
+      </div>
+      ${showSearch ? '<div class="bs-search-wrap"><input class="bs-search" type="search" placeholder="Қидириш…"></div>' : ''}
+      <div class="bs-list"></div>
+    </div>
+  `;
+
+  const listEl = bd.querySelector('.bs-list');
+  const renderOpts = (q) => {
+    const query = (q || '').trim().toLowerCase();
+    const filtered = query ? opts.filter((o) => o.label.toLowerCase().includes(query)) : opts;
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="bs-empty">Ҳеч нарса топилмади</div>';
+      return;
+    }
+    listEl.innerHTML = filtered.map((o) => `
+      <button type="button" class="bs-item ${o.selected ? 'active' : ''}" data-val="${esc(o.value)}">
+        <span class="bs-label">${esc(o.label)}</span>
+        ${o.selected ? '<span class="bs-check">✓</span>' : ''}
+      </button>
+    `).join('');
+  };
+  renderOpts('');
+
+  const close = () => {
+    bd.classList.remove('open');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => bd.remove(), 180);
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+  bd.addEventListener('click', (e) => {
+    if (e.target === bd || e.target.closest('.bs-close')) { close(); return; }
+    const btn = e.target.closest('.bs-item');
+    if (btn) {
+      const next = btn.getAttribute('data-val') || '';
+      if (sel.value !== next) {
+        sel.value = next;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      close();
+    }
+  });
+
+  const searchEl = bd.querySelector('.bs-search');
+  if (searchEl) searchEl.addEventListener('input', () => renderOpts(searchEl.value));
+
+  document.body.appendChild(bd);
+  document.addEventListener('keydown', onKey);
+  requestAnimationFrame(() => bd.classList.add('open'));
+}
+
+document.addEventListener('mousedown', (e) => {
+  const sel = e.target && e.target.closest ? e.target.closest('select#f-cat, select#f-author') : null;
+  if (!sel) return;
+  e.preventDefault();
+  sel.blur();
+  openSelectSheet(sel);
+}, true);
+
+document.addEventListener('click', (e) => {
+  const sel = e.target && e.target.closest ? e.target.closest('select#f-cat, select#f-author') : null;
+  if (!sel) return;
+  e.preventDefault();
+  sel.blur();
+  openSelectSheet(sel);
+}, true);
+/* /custom-select-sheet v117 */
