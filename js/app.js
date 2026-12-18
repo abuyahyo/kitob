@@ -603,7 +603,7 @@
  const { list, catMap, cats } = await renderList({ favorite: true, author: state.filterAuthor, categoryId: state.filterCategory });
  const authors = uniqueAuthors(await dbGetAll('books'));
  $app.innerHTML = `
- <h1 class="page-title">${ICO.bookmark} Саҳифа белгиси</h1>
+ <h1 class="page-title">${ICO.bookmark} Белги</h1>
  <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
  ${filterBarHtml(cats, state.filterCategory, authors)}
  ${list.length ? booksAreaHtml(list, catMap)
@@ -2896,3 +2896,26 @@
   try{new MutationObserver(f).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
 // ===== /KITOB-V3 =====
+
+// ===== KITOB-V7 =====
+(function(){
+  function readerPad(){
+    var h = location.hash || '';
+    var on = h.indexOf('#/read/')===0 || h.indexOf('#/text/')===0;
+    document.body.style.paddingTop    = on ? '56px' : '';
+    document.body.style.paddingBottom = on ? '96px' : '';
+  }
+  function hideCtrlK(){
+    if (window.innerWidth > 640) return;
+    document.querySelectorAll('kbd, .kbd, [class*="kbd"], span, small, div').forEach(function(el){
+      if (el.children.length) return;
+      if (/^\s*Ctrl\s*K\s*$/i.test(el.textContent || '')) el.style.display = 'none';
+    });
+  }
+  function run(){ readerPad(); hideCtrlK(); }
+  document.addEventListener('DOMContentLoaded', run);
+  window.addEventListener('hashchange', function(){ setTimeout(run, 60); });
+  window.addEventListener('resize', hideCtrlK);
+  run();
+})();
+// ===== /KITOB-V7 =====

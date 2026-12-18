@@ -1397,3 +1397,16 @@ html, body { overflow-x: hidden; }
 .size-chip {
   display: none !important;
 }
+
+
+/* ===== KITOB-V7 ===== */
+
+/* Reader: keep content clear of floating top buttons & bottom pill */
+.reader, .reader-wrap, .text-page, .text-view, #reader {
+  padding-bottom: 96px;
+}
+
+/* Mobile: never show Ctrl+K hint */
+@media (max-width: 640px){
+  kbd, .kbd, [class*="kbd"] { display: none !important; }
+}
