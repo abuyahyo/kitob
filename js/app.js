@@ -103,7 +103,6 @@
  filterAuthor: '',
  sortBy: 'newest',
  view: localStorage.getItem('kitob-view') || 'list',
- libTab: ['all', 'fav', 'authors', 'cats'].includes(localStorage.getItem('kitob-libtab')) ? localStorage.getItem('kitob-libtab') : 'all',
  };
 
  function getSearchHistory() {
@@ -651,105 +650,24 @@ function bookCard(book, cat) {
  const books = await dbGetAll('books');
  const cats = await getCategories();
  const catMap = new Map(cats.map((c) => [c.id, c]));
- const counts = {
- all: books.length,
- fav: books.filter((b) => b.favorite).length,
- };
- const tab = state.libTab;
- const tabs = [
- { id: 'all', label: 'Барчаси', count: counts.all },
- { id: 'fav', label: 'Белгилар', count: counts.fav },
- { id: 'authors', label: 'Муаллифлар' },
- { id: 'cats', label: 'Туркумлар' },
- ];
- const tabsHtml = `
- <div class="lib-tabs">
- ${tabs.map((t) => `<button class="lib-tab ${tab === t.id ? 'active' : ''}" data-tab="${t.id}">${esc(t.label)}${t.count != null ? ` <b>${t.count}</b>` : ''}</button>`).join('')}
- </div>`;
-
- const emptyAction = tab === 'all' && !state.filterCategory && !state.filterAuthor && isAdmin()
+ const emptyAction = !state.filterCategory && !state.filterAuthor && isAdmin()
  ? '<button class="btn btn-primary" id="empty-add">+ Китоб қўшиш</button>'
  : '';
- let body = '';
- if (tab === 'authors') {
- const map = new Map();
- books.forEach((b) => {
- bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
- });
- const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
- body = authors.length
- ? `<div class="sec-grid">${authors.map(([name, count]) => `
- <a class="sec-card" href="#/author/${encodeURIComponent(name)}">
- <span class="sec-num">${count}</span>
- <span class="sec-info">
- <span class="sec-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span><br>
- <span class="sec-count">${count} китоб</span>
- </span>
- </a>`).join('')}</div>`
- : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади');
- } else if (tab === 'cats') {
- const catCounts = {};
- books.forEach((b) => {
- const c = catMap.get(b.categoryId);
- if (!c) return;
- catCounts[c.id] = (catCounts[c.id] || 0) + 1;
- if (c.parent) catCounts[c.parent] = (catCounts[c.parent] || 0) + 1;
- });
- const parents = cats
- .filter((c) => !c.parent)
- .sort((a, b) => (catCounts[b.id] || 0) - (catCounts[a.id] || 0));
- const renderCatCard = (c) => {
- const kids = cats.filter((k) => k.parent === c.id);
- return `
- <a class="sec-card" href="#/category/${c.id}">
- <span class="sec-num">${catCounts[c.id] || 0}</span>
- <span class="sec-info">
- <span class="sec-name">${esc(c.name)}</span><br>
- <span class="sec-count">${catCounts[c.id] || 0} китоб</span>
- ${kids.length ? `<span class="sec-chips">${kids.slice(0, 4).map((k) => `<span class="sec-chip">${esc(k.name)} <b>${catCounts[k.id] || 0}</b></span>`).join('')}${kids.length > 4 ? `<span class="sec-chip">+${kids.length - 4}</span>` : ''}</span>` : ''}
- </span>
- </a>`;
- };
- if (!parents.length) {
- body = emptyState(ICO.inbox, 'Туркумлар ҳозирча йўқ', 'Кутубхонага китоб қўшганда туркумлар шу ерда кўринади');
- } else {
- const nonEmpty = parents.filter((c) => (catCounts[c.id] || 0) > 0);
- const emptyParents = parents.filter((c) => (catCounts[c.id] || 0) === 0);
- body = nonEmpty.length && emptyParents.length
- ? `<div class="sec-grid">${nonEmpty.map(renderCatCard).join('')}</div>
- <details class="empty-cats-wrap">
- <summary class="empty-cats-toggle">Бошқа туркумлар (${emptyParents.length})</summary>
- <div class="sec-grid">${emptyParents.map(renderCatCard).join('')}</div>
- </details>`
- : `<div class="sec-grid">${parents.map(renderCatCard).join('')}</div>`;
- }
- } else {
- const opts = { author: state.filterAuthor, categoryId: state.filterCategory };
- if (tab === 'fav') opts.favorite = true;
- const { list } = await renderList(opts);
+ const { list } = await renderList({ author: state.filterAuthor, categoryId: state.filterCategory });
  const authors = uniqueAuthors(books);
- body = `
+ const body = `
  ${filterBarHtml(cats, state.filterCategory, authors)}
  ${list.length ? booksAreaHtml(list, catMap)
  : emptyState(ICO.library, 'Бу йўналишда китоб йўқ', 'Фильтрни ўзгартириб кўринг ёки янги китоб қўшинг', emptyAction)}`;
- }
 
  $app.innerHTML = `
  <h1 class="page-title">Кутубхона</h1>
  <p class="page-sub">${books.length} та китоб — ҳаммаси бир жойда</p>
- ${tabsHtml}
  ${body}
  `;
- document.querySelectorAll('.lib-tab').forEach((b) => b.addEventListener('click', () => {
- state.libTab = b.dataset.tab;
- localStorage.setItem('kitob-libtab', b.dataset.tab);
- renderLibrary();
- }));
- if (tab !== 'authors' && tab !== 'cats') {
  bindFilterBar(() => renderLibrary());
  bindViewToggle(() => renderLibrary());
  bindBookRows(() => renderLibrary());
- }
  const emptyAdd = document.getElementById('empty-add');
  if (emptyAdd) emptyAdd.addEventListener('click', () => openBookForm());
  }
