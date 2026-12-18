@@ -763,7 +763,7 @@
  : safeUrl(book.fileUrl);
 
  $app.innerHTML = `
- <a href="${routeHistory.length > 1 ? esc(routeHistory[routeHistory.length - 2]) : '#'}" class="back-link">← Орқага</a>
+ <a href="${esc(bookBackHref(book.id))}" class="back-link">← Орқага</a>
  <div class="detail-card">
  <div>
  <div class="detail-cover">${coverHtml(book)}</div>
@@ -874,11 +874,27 @@
  modal.querySelector('#c-cancel').addEventListener('click', closeModal);
  modal.querySelector('#c-del').addEventListener('click', async () => {
  if (!requireAdmin()) return;
+ const delBtn = modal.querySelector('#c-del');
+ delBtn.disabled = true;
+ try {
+ if (book.published && book.pid && ghToken()) {
+ toast('GitHub каталогидан ўчирилмоқда…');
+ await unpublishBook(book);
  await dbDelete('books', book.id);
+ toast('Китоб ўчирилди (ҳаммага)');
+ } else {
+ await dbDelete('books', book.id);
+ toast(book.published && !ghToken()
+ ? 'Локал ўчирилди — ҳаммага ўчиши учун GitHub токен сақланг'
+ : 'Китоб ўчирилди');
+ }
  closeModal();
- toast('Китоб ўчирилди');
  location.hash = '#/';
  render();
+ } catch (err) {
+ delBtn.disabled = false;
+ toast('Ўчирилмади: ' + String((err && err.message) || err));
+ }
  });
  });
  }
@@ -1294,6 +1310,7 @@
  fileName: book.fileName || fileUrl.split('/').pop(),
  };
  if (coverUrl) entry.coverUrl = coverUrl;
+ if (book.textUrl) entry.textUrl = book.textUrl;
  const idx = data.books.findIndex((x) => x && x.pid === pid);
  if (idx >= 0) data.books[idx] = entry;
  else data.books.push(entry);
@@ -1305,6 +1322,20 @@
  book.published = true;
  book.updatedAt = Date.now();
  await dbPut('books', book);
+ }
+
+ async function unpublishBook(book) {
+ if (!ghToken() || !book.pid) return false;
+ const cat = await ghGetFile('data/books.json');
+ if (!cat) return false;
+ const data = JSON.parse(b64ToUtf8(cat.content));
+ if (!data || !Array.isArray(data.books)) return false;
+ const next = data.books.filter((x) => x && x.pid !== book.pid);
+ if (next.length === data.books.length) return false;
+ data.books = next;
+ data.exportedAt = new Date().toISOString();
+ await ghPutFile('data/books.json', `Ochirildi: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat.sha);
+ return true;
  }
 
  const GEMINI_MODEL = 'gemini-3.8-flash';
@@ -1631,7 +1662,8 @@
  else if (c >= 0x400 && c <= 0x4ff) counts.cyrl++;
  else if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) counts.lat++;
  }
- if (counts.ara > 0 && counts.ara >= counts.cyrl && counts.ara >= counts.lat) return 'ara';
+ const uzTotal = counts.cyrl + counts.lat;
+ if (counts.ara > 0 && (uzTotal < 20 || uzTotal <= counts.ara * 0.25) && counts.ara >= counts.cyrl && counts.ara >= counts.lat) return 'ara';
  if (counts.lat > 0 && counts.lat > counts.cyrl) return 'lat';
  return 'cyrl';
  }
@@ -1737,6 +1769,8 @@
  async function renderTextReader(id) {
  const book = await dbGet('books', Number(id));
  if (!book || !canReadText(book)) { location.hash = `#/book/${id}`; return; }
+ book.lastOpenedAt = Date.now();
+ await dbPut('books', book, { silent: true });
  const pageKey = `kitob-textpage:${book.id}`;
  $app.innerHTML = `
  <div class="reader-fabs">
@@ -1905,7 +1939,34 @@
  const el = document.getElementById(a.getAttribute('data-tt-jump'));
  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
  });
- posEl.textContent = `${entries.length} саҳифа`;
+ const savedJsonPg = Math.max(1, Number(localStorage.getItem(pageKey)) || 1);
+ posEl.textContent = `${Math.min(savedJsonPg, lastPg)} / ${lastPg}`;
+ if (savedJsonPg > 1) {
+ const targetBlock = document.getElementById(`tt-p${savedJsonPg}`);
+ if (targetBlock) requestAnimationFrame(() => targetBlock.scrollIntoView());
+ }
+ let jsonScrollRaf = 0;
+ function onJsonScroll() {
+ if (jsonScrollRaf) return;
+ jsonScrollRaf = requestAnimationFrame(() => {
+ jsonScrollRaf = 0;
+ if (!document.contains(feedEl)) {
+ window.removeEventListener('scroll', onJsonScroll);
+ return;
+ }
+ let cur = entries[0].pg;
+ for (const block of feedEl.children) {
+ const idMatch = String(block.id || '').match(/^tt-p(\d+)$/);
+ if (!idMatch) continue;
+ if (block.getBoundingClientRect().top <= 120) cur = Number(idMatch[1]) || cur;
+ else break;
+ }
+ posEl.textContent = `${cur} / ${lastPg}`;
+ localStorage.setItem(pageKey, String(cur));
+ saveReadingProgress(book, cur, lastPg);
+ });
+ }
+ window.addEventListener('scroll', onJsonScroll, { passive: true });
  document.getElementById('tt-search').addEventListener('click', () => {
  searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
  if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
@@ -1956,10 +2017,6 @@
  applyPageDir(feedEl, detectScript(aiText));
  statusEl.style.display = 'none';
  barEl.style.display = '';
- const searchBtn0 = document.getElementById('tt-search');
- if (searchBtn0) searchBtn0.style.display = 'none';
- const searchSep0 = document.getElementById('tt-search-sep');
- if (searchSep0) searchSep0.style.display = 'none';
  const parts = reflowText(aiText);
  const headIdx = [];
  parts.forEach((p, i) => { if (p.h) headIdx.push(i); });
@@ -1973,8 +2030,36 @@
  if (hideToc && i >= hideToc[0] && i < hideToc[1]) return '';
  if (p.sep) return '<hr class="tt-sep">';
  if (p.h) return `<h3 id="tt-h${i}">${esc(p.t)}</h3>`;
- return `<p>${esc(p.t)}</p>`;
+ return `<p id="tt-h${i}">${esc(p.t)}</p>`;
  }).join('');
+ document.getElementById('tt-search').addEventListener('click', () => {
+ searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
+ if (searchPanel.style.display !== 'none') document.getElementById('tt-q').focus();
+ });
+ document.getElementById('tt-sclose').addEventListener('click', () => { searchPanel.style.display = 'none'; });
+ function runTxtSearch() {
+ const q = document.getElementById('tt-q').value.trim();
+ if (!q || q.length < 2) return;
+ const nq = matchText(q);
+ const out = [];
+ parts.forEach((p, i) => {
+ if (out.length >= 200 || p.sep || !p.t) return;
+ if (hideToc && i >= hideToc[0] && i < hideToc[1]) return;
+ if (matchText(p.t).includes(nq)) out.push({ id: `tt-h${i}`, line: p.t });
+ });
+ resultsEl.innerHTML = out.length
+ ? out.map((r, k) => `<button class="tt-result" data-jump="${r.id}"><span class="tt-rpage">${k + 1}</span>${highlightSnippet(r.line.slice(0, 140), q)}</button>`).join('')
+ : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
+ }
+ document.getElementById('tt-go').addEventListener('click', runTxtSearch);
+ document.getElementById('tt-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') runTxtSearch(); });
+ resultsEl.addEventListener('click', (e) => {
+ const btn = e.target.closest('.tt-result');
+ if (!btn) return;
+ searchPanel.style.display = 'none';
+ const target = document.getElementById(btn.dataset.jump);
+ if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ });
  feedEl.addEventListener('click', (e) => {
  const a = e.target.closest('[data-tt-jump]');
  if (!a) return;
@@ -2115,7 +2200,7 @@
  const out = [];
  for (let p = 1; p <= pagesCount; p++) {
  for (const part of reflowText(texts[p] || '')) {
- if (part.h && tocWorthy(part.t, script)) out.push({ pg: p, title: part.t });
+ if (part.h && tocWorthy(part.t, script)) out.push({ pg: p, title: applyScript(part.t, script) });
  }
  }
  tocBuilt = true;
@@ -2216,6 +2301,7 @@
  }
  posEl.textContent = `${cur} / ${pagesCount}`;
  localStorage.setItem(pageKey, String(cur));
+ saveReadingProgress(book, cur, pagesCount);
  });
  }
  window.addEventListener('scroll', onScroll, { passive: true });
@@ -2225,7 +2311,7 @@
  const book = await dbGet('books', Number(id));
  if (!book) { location.hash = `#/book/${id}`; return; }
  book.lastOpenedAt = Date.now();
- await dbPut('books', book);
+ await dbPut('books', book, { silent: true });
 
  {
  const url = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
@@ -2388,6 +2474,7 @@
  pdfPg = cur;
  posEl.textContent = `${cur} / ${pdfCount}`;
  localStorage.setItem(pdfPageKey, String(cur));
+ saveReadingProgress(book, cur, pdfCount);
  });
  }, { passive: true });
 
@@ -2431,6 +2518,34 @@
  }
  }
  }
+ }
+
+ function bookBackHref(bookId) {
+ const selfBook = `#/book/${bookId}`;
+ const selfText = `#/text/${bookId}`;
+ const selfRead = `#/read/${bookId}`;
+ for (let i = routeHistory.length - 2; i >= 0; i--) {
+ const h = routeHistory[i];
+ if (h && h !== selfBook && h !== selfText && h !== selfRead) return h;
+ }
+ return '#/';
+ }
+
+ const progressTimers = new Map();
+ function saveReadingProgress(book, pg, totalPages) {
+ if (!book || !book.id) return;
+ clearTimeout(progressTimers.get(book.id));
+ progressTimers.set(book.id, setTimeout(async () => {
+ progressTimers.delete(book.id);
+ try {
+ const fresh = await dbGet('books', book.id);
+ if (!fresh) return;
+ let changed = false;
+ if (pg > 0 && fresh.currentPage !== pg) { fresh.currentPage = pg; changed = true; }
+ if (totalPages > 0 && !fresh.pages) { fresh.pages = totalPages; changed = true; }
+ if (changed) await dbPut('books', fresh, { silent: true });
+ } catch (err) {}
+ }, 1200));
  }
 
  function safeDecode(v) {
@@ -2497,7 +2612,7 @@
  const q = input.value.trim().toLowerCase();
  const cmds = await commands();
  const matchedCmds = q
- ? cmds.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 4)
+ ? cmds.filter((c) => matchText(c.label).includes(matchText(q))).slice(0, 4)
  : cmds;
 
  if (q.length < 1) {
