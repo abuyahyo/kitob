@@ -1085,8 +1085,6 @@
 const UI_SKIP_SEL = [
   '.turath-feed', '.turath-page', '.pdf-viewer', '.reader-frame',
   '.tt-results', '.tt-toc-list', '.arabic',
-  '.row-title', '.book-title', '.detail-title', '.tc-title', '.qs-title',
-  '.row-author', '.book-author', '.tc-author', '.qs-meta',
   '.detail-desc', '[data-no-translit]', 'code', 'pre', 'script', 'style', 'input', 'textarea'
 ].join(',');
 const _uiOrigText = new WeakMap();
