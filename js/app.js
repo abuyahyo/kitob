@@ -410,14 +410,16 @@
  return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
  }
 
- function bookCard(book, cat) {
+ function bookByline(b){const a=(b.author||'').trim(),t=(b.tarjimon||'').trim();return [a,t&&t.toLowerCase()!==a.toLowerCase()?t:''].filter(Boolean).join(' · ');}
+
+function bookCard(book, cat) {
  return `
  <a class="book-card" href="${bookDefaultHref(book)}">
  ${statusBadge(book)}
  <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
  <div class="book-title">${esc(book.title)}</div>
- ${book.author ? `<div class="book-author">${esc(book.author)}</div>` : ''}
+ ${bookByline(book) ? `<div class="book-author">${esc(bookByline(book))}</div>` : ''}
  ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : ''}
  
  </div>
@@ -456,7 +458,7 @@
  }
 
  if (state.sortBy === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'uz'));
- else if (state.sortBy === 'author') list.sort((a, b) => (a.author || '').localeCompare(b.author || '', 'uz'));
+ else if (state.sortBy === 'author') list.sort((a, b) => bookByline(a).localeCompare(bookByline(b), 'uz'));
  else list.sort((a, b) => b.addedAt - a.addedAt);
 
  return { list, catMap, cats };
@@ -521,7 +523,7 @@
  <a class="row-main" href="${bookDefaultHref(book)}">
  ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
  <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
- <span class="row-author">${esc(book.author || '')}</span>
+ <span class="row-author">${esc(bookByline(book))}</span>
  <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
  ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size hide-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
  </a>
