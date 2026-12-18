@@ -3049,3 +3049,18 @@
   hideBottomNav();
 })();
 // ===== /KITOB-V10 =====
+
+// ===== KITOB-V11: sync color-scheme with theme =====
+(function(){
+  function sync(){
+    try{
+      var th = document.documentElement.getAttribute('data-theme') || 'light';
+      document.documentElement.style.colorScheme = (th === 'dark') ? 'dark' : 'light';
+    }catch(e){}
+  }
+  document.addEventListener('DOMContentLoaded', sync);
+  window.addEventListener('hashchange', function(){ setTimeout(sync, 60); });
+  try{ new MutationObserver(sync).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']}); }catch(e){}
+  sync();
+})();
+// ===== /KITOB-V11 =====

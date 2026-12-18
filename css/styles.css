@@ -1463,3 +1463,51 @@ nav[class*="bottom"], nav[class*="tab"], footer[class*="nav"] {
 
 /* Reclaim body bottom padding that was reserved for bottom nav */
 body { padding-bottom: 0 !important; }
+
+
+/* ===== KITOB-V11: native select color-scheme + styling ===== */
+
+/* Tell browser which system popup palette to use */
+:root,
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="sepia"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+/* Select itself */
+select {
+  color-scheme: inherit;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-soft) 50%),
+    linear-gradient(135deg, var(--text-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) calc(50% - 2px),
+    calc(100% - 11px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+
+/* Options (best-effort, browser support varies) */
+select option, select optgroup {
+  background-color: var(--surface);
+  color: var(--ink);
+  color-scheme: inherit;
+}
+
+/* Dark theme explicit neutral palette */
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] option {
+  background-color: #16181a;
+  color: #ececec;
+}
+:root[data-theme="dark"] select {
+  border-color: #2a2d31;
+}
