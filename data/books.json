@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T23:23:51.352Z",
+  "exportedAt": "2026-12-18T23:25:02.002Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -147,6 +147,26 @@
       "fileName": "Quronda_ayol.pdf",
       "coverUrl": "covers/bmxtm6wqh8nch.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "bmxtm8dhgh3zj",
+      "title": "Луқмон қиссасидан фойдалар",
+      "author": "Шайҳ Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797636288998,
+      "updatedAt": 1797636302002,
+      "fileSize": 1105729,
+      "fileUrl": "files/bmxtm8dhgh3zj.pdf",
+      "fileName": "Luqmon_Hakim_qissasidan_foydalar.pdf",
+      "coverUrl": "covers/bmxtm8dhgh3zj.jpg"
     }
   ]
 }
