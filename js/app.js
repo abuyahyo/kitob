@@ -907,16 +907,44 @@ function bookCard(book, cat) {
 
  const btnPublish = document.getElementById('btn-publish');
  if (btnPublish) btnPublish.addEventListener('click', async () => {
- if (!ghToken()) { toast('Созламаларда GitHub токен сақланг'); return; }
+ const row = btnPublish.parentElement;
+ let statusBox = document.getElementById('pub-status-msg');
+ if (!statusBox && row) {
+  statusBox = document.createElement('div');
+  statusBox.id = 'pub-status-msg';
+  statusBox.style.cssText = 'width:100%;font-size:13px;margin-top:6px;padding:8px 10px;border-radius:8px;line-height:1.4;';
+  row.after(statusBox);
+ }
+ const setStatus = (msg, isErr) => {
+  if (!statusBox) return;
+  statusBox.textContent = msg;
+  statusBox.style.background = isErr ? 'rgba(220,38,38,.12)' : 'rgba(13,91,70,.1)';
+  statusBox.style.color = isErr ? '#dc2626' : 'var(--text)';
+ };
+ if (!ghToken()) {
+  setStatus('Созламаларда GitHub токен сақланмаган.', true);
+  toast('Созламаларда GitHub токен сақланг');
+  return;
+ }
+ const origHtml = btnPublish.innerHTML;
  btnPublish.disabled = true;
- toast('Нашр этилмоқда…');
+ btnPublish.textContent = 'Юкланмоқда…';
+ setStatus('Нашр этилмоқда…', false);
  try {
- await publishBook(book);
- toast('Китоб нашр этилди — ҳаммага кўринади');
- render();
+  await publishBook(book, (msg) => {
+   setStatus(msg, false);
+   btnPublish.textContent = 'Юкланмоқда…';
+  });
+  setStatus('Китоб муваффақиятли нашр этилди!', false);
+  toast('Китоб нашр этилди — ҳаммага кўринади');
+  render();
  } catch (err) {
- toast('Нашр этилмади: ' + err.message);
- btnPublish.disabled = false;
+  console.error('[publishBook] error:', err);
+  const em = (err && err.message) ? err.message : String(err);
+  setStatus('Нашр этилмади: ' + em, true);
+  toast('Нашр этилмади: ' + em);
+  btnPublish.innerHTML = origHtml;
+  btnPublish.disabled = false;
  }
  });
 
