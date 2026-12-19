@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T00:07:04.427Z",
+  "exportedAt": "2026-12-19T00:09:16.934Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -211,19 +211,20 @@
     },
     {
       "pid": "bmxtmhbl398b0",
-      "title": "مكارم لأخلاق",
+      "title": "Makarimul Axlaq",
       "author": "Muhammad Solih Usaymin",
       "year": "",
       "publisher": "",
       "muhaqqiq": "",
       "tarjimon": "Abu Hojar Abdurahmon",
+      "tayyorlovchi": "",
       "categoryId": "nasihat",
       "description": "",
       "sources": "",
       "textQuality": null,
       "pages": null,
       "addedAt": 1797636706483,
-      "updatedAt": 1797636715786,
+      "updatedAt": 1797638956934,
       "fileSize": 402956,
       "fileUrl": "files/bmxtmhbl398b0.pdf",
       "fileName": "makaarim-akhlaq.pdf",
