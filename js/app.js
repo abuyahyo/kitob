@@ -416,15 +416,27 @@
  return [a, t && t.toLowerCase()!==a.toLowerCase()?t:'', p && ![a.toLowerCase(),t.toLowerCase()].includes(p.toLowerCase())?p:''].filter(Boolean).join(' · ');
  }
 
+ function bookMissingRequired(book) {
+ const missing = [];
+ if (!(book.title || '').trim()) missing.push('title');
+ if (!(book.author || '').trim()) missing.push('author');
+ if (!(book.categoryId || '').trim()) missing.push('categoryId');
+ if (!(book.file || book.fileUrl)) missing.push('file');
+ return missing;
+ }
+ function isBookIncomplete(book) { return bookMissingRequired(book).length > 0; }
+
 function bookCard(book, cat) {
+ const incomplete = isBookIncomplete(book);
  return `
- <a class="book-card" href="${bookDefaultHref(book)}">
+ <a class="book-card${incomplete ? ' is-incomplete' : ''}" href="${bookDefaultHref(book)}">
  ${statusBadge(book)}
+ ${incomplete ? '<span class="badge badge-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
  <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
- <div class="book-title">${esc(book.title)}</div>
- ${bookByline(book) ? `<div class="book-author">${esc(bookByline(book))}</div>` : ''}
- ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : ''}
+ <div class="book-title">${esc(book.title || 'Номсиз китоб')}</div>
+ ${bookByline(book) ? `<div class="book-author">${esc(bookByline(book))}</div>` : '<div class="book-author missing-text">Муаллиф кўрсатилмаган</div>'}
+ ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : '<div class="book-cat missing-text">Туркум танланмаган</div>'}
  
  </div>
  </a>`;
@@ -555,16 +567,15 @@ function bookCard(book, cat) {
  }
 
  function bookRow(book, cat) {
- const dl = book.file
- ? trackUrl(URL.createObjectURL(book.file))
- : safeUrl(book.fileUrl);
+ const incomplete = isBookIncomplete(book);
  return `
- <div class="book-row">
+ <div class="book-row${incomplete ? ' is-incomplete' : ''}">
  <a class="row-main" href="${bookDefaultHref(book)}">
+ ${incomplete ? '<span class="row-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
  ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
- <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</span>
- <span class="row-author">${esc(bookByline(book))}</span>
- <span class="row-cat">${cat ? esc(cat.name) : ''}</span>
+ <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title || 'Номсиз китоб')}</span>
+ <span class="row-author ${bookByline(book) ? '' : 'missing-text'}">${esc(bookByline(book) || 'Муаллиф кўрсатилмаган')}</span>
+ <span class="row-cat ${cat ? '' : 'missing-text'}">${cat ? esc(cat.name) : 'Туркум танланмаган'}</span>
  ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size hide-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
  </a>
  </div>`;
@@ -912,17 +923,21 @@ function bookCard(book, cat) {
  if (!requireAdmin()) return;
  const cats = await getCategories();
  const b = existing || { favorite: false };
+ const hasFile = !!(b.file || b.fileUrl);
  const modal = openModal(`
  <h3>${existing ? 'Китобни таҳрирлаш' : 'Янги китоб қўшиш'}</h3>
- <form id="book-form">
+ <p class="form-note"><span class="req-star">*</span> белгиланган майдонлар мажбурий</p>
+ <form id="book-form" novalidate>
  <div class="form-grid">
- <div class="field full">
- <label>Китоб номи *</label>
- <input name="title" required value="${esc(b.title || '')}">
+ <div class="field full" data-field="title">
+ <label>Китоб номи <span class="req-star">*</span></label>
+ <input name="title" value="${esc(b.title || '')}" aria-required="true">
+ <div class="field-error" id="err-title"></div>
  </div>
- <div class="field">
- <label>Муаллиф</label>
- <input name="author" value="${esc(b.author || '')}">
+ <div class="field" data-field="author">
+ <label>Муаллиф <span class="req-star">*</span></label>
+ <input name="author" value="${esc(b.author || '')}" aria-required="true">
+ <div class="field-error" id="err-author"></div>
  </div>
 
  <div class="field">
@@ -933,12 +948,13 @@ function bookCard(book, cat) {
  <label>Тайёрловчи</label>
  <input name="tayyorlovchi" value="${esc(b.tayyorlovchi || '')}">
  </div>
- <div class="field">
- <label>Туркум</label>
- <select name="categoryId">
+ <div class="field" data-field="categoryId">
+ <label>Туркум <span class="req-star">*</span></label>
+ <select name="categoryId" aria-required="true">
  <option value="">— Танланмаган —</option>
  ${catSelectHtml(cats, b.categoryId)}
  </select>
+ <div class="field-error" id="err-categoryId"></div>
  </div>
 
  <div class="field">
@@ -953,9 +969,11 @@ function bookCard(book, cat) {
  <label>Муқова расми</label>
  <input name="cover" type="file" accept="image/*">
  </div>
- <div class="field">
- <label>Китоб файли (PDF / EPUB / DOCX)</label>
- <input name="file" type="file" accept=".pdf,.epub,.docx,.doc,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
+ <div class="field" data-field="file">
+ <label>Китоб файли (PDF / EPUB / DOCX) ${hasFile ? '' : '<span class="req-star">*</span>'}</label>
+ <input name="file" type="file" accept=".pdf,.epub,.docx,.doc,application/pdf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" aria-required="${hasFile ? 'false' : 'true'}">
+ ${hasFile ? `<div class="field-hint">Ҳозирги файл бор. Янги файл танласангиз, алмаштирилади.</div>` : ''}
+ <div class="field-error" id="err-file"></div>
  </div>
 
  <div class="field full">
@@ -974,8 +992,45 @@ function bookCard(book, cat) {
 
  modal.querySelector('#bf-cancel').addEventListener('click', closeModal);
 
- modal.querySelector('#book-form').addEventListener('submit', async (e) => {
+ const form = modal.querySelector('#book-form');
+ function clearFieldError(name) {
+   const wrap = form.querySelector(`[data-field="${name}"]`);
+   const err = form.querySelector(`#err-${name}`);
+   if (wrap) wrap.classList.remove('has-error');
+   if (err) err.textContent = '';
+ }
+ function setFieldError(name, msg) {
+   const wrap = form.querySelector(`[data-field="${name}"]`);
+   const err = form.querySelector(`#err-${name}`);
+   if (wrap) wrap.classList.add('has-error');
+   if (err) err.textContent = msg;
+ }
+ ['title','author','categoryId','file'].forEach((name) => {
+   const el = form.elements[name];
+   if (!el) return;
+   el.addEventListener('input', () => clearFieldError(name));
+   el.addEventListener('change', () => clearFieldError(name));
+ });
+
+ form.addEventListener('submit', async (e) => {
  e.preventDefault();
+ ['title','author','categoryId','file'].forEach(clearFieldError);
+ const fd = new FormData(form);
+ const title = (fd.get('title') || '').trim();
+ const author = (fd.get('author') || '').trim();
+ const categoryId = (fd.get('categoryId') || '').trim();
+ const file = fd.get('file');
+ const hasFileNow = !!(b.file || b.fileUrl || (file && file.size));
+ let firstInvalid = null;
+ if (!title) { setFieldError('title', 'Китоб номини киритинг'); firstInvalid = firstInvalid || form.elements.title; }
+ if (!author) { setFieldError('author', 'Муаллифни киритинг'); firstInvalid = firstInvalid || form.elements.author; }
+ if (!categoryId) { setFieldError('categoryId', 'Туркумни танланг'); firstInvalid = firstInvalid || form.elements.categoryId; }
+ if (!hasFileNow) { setFieldError('file', 'Китоб файлини юкланг'); firstInvalid = firstInvalid || form.elements.file; }
+ if (firstInvalid) {
+   toast('Мажбурий майдонларни тўлдиринг');
+   try { firstInvalid.focus(); } catch (err) {}
+   return;
+ }
  try {
  await saveBookForm(e, existing, b);
  } catch (err) {

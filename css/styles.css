@@ -962,6 +962,28 @@ body.focus-mode .reader-bar.admin-bar { bottom: calc(14px + 64px); }
 .field input:focus,
 .field select:focus,
 .field textarea:focus { border-color: var(--primary); }
+
+.req-star{color:#d93025;font-weight:700}
+.form-note{margin:-6px 0 14px;color:var(--text-soft);font-size:.84rem}
+.field-hint{margin-top:6px;font-size:.78rem;color:var(--text-soft)}
+.field-error{min-height:1.1em;margin-top:6px;font-size:.78rem;color:#d93025;line-height:1.35}
+.field.has-error label{color:#d93025}
+.field.has-error input,.field.has-error select,.field.has-error textarea{
+  border-color:#d93025 !important;
+  background:#fff8f7;
+  box-shadow:0 0 0 3px rgba(217,48,37,.08);
+}
+.field.has-error input:focus,.field.has-error select:focus,.field.has-error textarea:focus{
+  border-color:#d93025;
+  box-shadow:0 0 0 3px rgba(217,48,37,.12);
+}
+.book-card.is-incomplete{border-color:#e7b8b3;background:linear-gradient(180deg,#fffafa 0%, #fff 100%)}
+.book-card.is-incomplete:hover{border-color:#d93025}
+.book-row.is-incomplete{background:#fff8f7}
+.book-row.is-incomplete .row-title{color:#b42318}
+.badge-warn{left:8px;right:auto;background:#fff1f0;color:#c5221f;border:1px solid #e7b8b3;font-size:.62rem;padding:3px 7px}
+.row-warn{display:inline-flex;align-items:center;flex:0 0 auto;padding:3px 8px;border-radius:999px;background:#fff1f0;color:#c5221f;border:1px solid #e7b8b3;font-size:.68rem;font-weight:700;white-space:nowrap}
+.missing-text{color:#c5221f !important}
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
 .quick-search input {
