@@ -4168,7 +4168,7 @@ document.addEventListener('click', (e) => {
     state.sort = loadSort();
     var liveActive = false, origNodes = [], resultsBox = null;
     var savedScroll = 0, timer = null;
-    var allBooksCache = null, catMapCache = null;
+    var allBooksCache = null, catMapCache = null, cacheTime = 0;
     inp.addEventListener('input', onInput);
     inp.addEventListener('keydown', onKeyDown);
     clearBtn.addEventListener('click', onClear);
@@ -4177,7 +4177,7 @@ document.addEventListener('click', (e) => {
 
     function globalShortcut(e) {
       if (isEditable(e.target)) return;
-      if (e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) {
+      if (e.key === '/') {
         e.preventDefault(); inp.focus(); inp.select();
       }
     }
@@ -4202,7 +4202,7 @@ document.addEventListener('click', (e) => {
       state.query = ''; state.category = null;
       teardown(); inp.focus();
     }
-    function onHash() { if (liveActive) teardown(false); }
+    function onHash() { cacheTime = 0; if (liveActive) { inp.value = ''; clearBtn.hidden = true; state.query = ''; state.category = null; teardown(false); } }
 
     function norm(s) {
       if (s == null) return '';
@@ -4243,10 +4243,11 @@ document.addEventListener('click', (e) => {
       return c ? c.name : 'Бошқа';
     }
     async function getAllBooks() {
-      if (allBooksCache && catMapCache) return { list: allBooksCache, catMap: catMapCache };
+      if (allBooksCache && catMapCache && (Date.now() - cacheTime < 30000)) return { list: allBooksCache, catMap: catMapCache };
       var res = await renderList({});
       allBooksCache = (res && res.list) || [];
       catMapCache = (res && res.catMap) || {};
+      cacheTime = Date.now();
       return { list: allBooksCache, catMap: catMapCache };
     }
 
@@ -4287,7 +4288,7 @@ document.addEventListener('click', (e) => {
         if (state.sort === 'title') {
           filtered = filtered.slice().sort(function (a, b) { return (a.book.title || '').localeCompare(b.book.title || '', 'uz'); });
         } else if (state.sort === 'newest') {
-          filtered = filtered.slice().sort(function (a, b) { return (b.book.id || 0) - (a.book.id || 0); });
+          filtered = filtered.slice().sort(function (a, b) { return (Number(b.book.addedAt || b.book.updatedAt || b.book.id) || 0) - (Number(a.book.addedAt || a.book.updatedAt || a.book.id) || 0); });
         } else {
           filtered = filtered.slice().sort(function (a, b) { return b.score - a.score; });
         }
@@ -4381,10 +4382,10 @@ document.addEventListener('click', (e) => {
     function injectSnippets(root, books, rawTokens) {
       try {
         var byId = {};
-        books.forEach(function (b) { if (b.id != null) byId[b.id] = b; });
+        books.forEach(function (b) { if (b.id != null) byId[String(b.id)] = b; if (b.pid) byId[String(b.pid)] = b; });
         root.querySelectorAll('a[href^="#/book/"]').forEach(function (link) {
-          var id = parseInt(link.getAttribute('href').split('/').pop(), 10);
-          var book = byId[id]; if (!book) return;
+          var rawId = decodeURIComponent((link.getAttribute('href') || '').split('?')[0].split('/').filter(Boolean).pop() || '');
+          var book = byId[rawId]; if (!book) return;
           var desc = book.description || '';
           if (!desc || desc.length < 10) return;
           var snip = buildSnippet(desc, rawTokens);
@@ -4445,7 +4446,7 @@ document.addEventListener('click', (e) => {
     function teardown(rs) {
       if (!liveActive) return;
       if (resultsBox && resultsBox.parentNode) resultsBox.parentNode.removeChild(resultsBox);
-      origNodes.forEach(function (el) { el.style.display = ''; });
+      origNodes.forEach(function (el) { if (el && el.isConnected) el.style.display = ''; });
       resultsBox = null; origNodes = []; liveActive = false;
       document.body.classList.remove('live-search');
       if (rs !== false && savedScroll) { try { window.scrollTo(0, savedScroll); } catch (e) {} }
@@ -4454,7 +4455,7 @@ document.addEventListener('click', (e) => {
       var h = '<div class="books-list">';
       for (var i = 0; i < list.length; i++) {
         var b = list[i];
-        h += '<a class="book-row" href="#/book/' + b.id + '"><div class="book-row-body">' +
+        h += '<a class="book-row" href="#/book/' + encodeURIComponent(b.id != null ? b.id : (b.pid || '')) + '"><div class="book-row-body">' +
           '<div class="book-row-title">' + esc(b.title || 'Номсиз') + '</div>' +
           '<div class="book-row-author">' + esc(b.author || '') + '</div>' +
           '</div></a>';
