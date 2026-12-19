@@ -3304,7 +3304,7 @@ function canReadText(book) {
  function initTheme() {
  const saved = localStorage.getItem('kitob-theme');
  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
- const theme = ['light', 'sepia', 'dark'].includes(saved) ? saved : (prefersDark ? 'dark' : 'sepia');
+ const theme = ['light', 'sepia', 'dark'].includes(saved) ? saved : 'sepia';
  document.documentElement.dataset.theme = theme;
  applyThemeColor(theme);
  }
@@ -3660,7 +3660,7 @@ window.__kDeb = window.__kDeb || function(fn){
 (function(){
   function sync(){
     try{
-      var th = document.documentElement.getAttribute('data-theme') || 'light';
+      var th = document.documentElement.getAttribute('data-theme') || 'sepia';
       document.documentElement.style.colorScheme = (th === 'dark') ? 'dark' : 'light';
     }catch(e){}
   }
