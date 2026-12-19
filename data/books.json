@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:26:42.071Z",
+  "exportedAt": "2026-12-19T01:27:10.264Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -559,6 +559,28 @@
       "fileUrl": "files/bmxtqkp6tzocy.pdf",
       "fileName": "Salaflarning yoshlarga vasiyatlari.pdf",
       "coverUrl": "covers/bmxtqkp6tzocy.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtqlkyfmajy",
+      "title": "Охират илми",
+      "author": "Ваҳид Ибн Абдуссалом Балий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797643623746,
+      "updatedAt": 1797643630264,
+      "fileSize": 148838,
+      "fileUrl": "files/bmxtqlkyfmajy.pdf",
+      "fileName": "Охират илми.pdf",
+      "coverUrl": "covers/bmxtqlkyfmajy.jpg",
       "preferPdf": true
     }
   ]
