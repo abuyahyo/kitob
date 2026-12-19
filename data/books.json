@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T19:21:18.000Z",
+  "exportedAt": "2026-12-19T20:06:52.909Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1496,11 +1496,12 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797692100578,
-      "updatedAt": 1797708078727,
+      "updatedAt": 1797710812909,
       "fileSize": 661093,
       "fileUrl": "files/bmxujglyxsuha.pdf",
       "fileName": "Doc1.pdf",
-      "coverUrl": "covers/bmxujglyxsuha.jpg"
+      "coverUrl": "covers/bmxujglyxsuha.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bmxujk2qi8p3a",
