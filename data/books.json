@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:27:10.264Z",
+  "exportedAt": "2026-12-19T01:47:52.284Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -581,6 +581,28 @@
       "fileUrl": "files/bmxtqlkyfmajy.pdf",
       "fileName": "Охират илми.pdf",
       "coverUrl": "covers/bmxtqlkyfmajy.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtrc4w4zf1u",
+      "title": "Ақида асослари",
+      "author": "Ваҳид Ибн Абдуссалом Балий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797644862474,
+      "updatedAt": 1797644872284,
+      "fileSize": 169380,
+      "fileUrl": "files/bmxtrc4w4zf1u.pdf",
+      "fileName": "Aqida asoslari.pdf",
+      "coverUrl": "covers/bmxtrc4w4zf1u.jpg",
       "preferPdf": true
     }
   ]
