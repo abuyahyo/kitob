@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T18:53:28.756Z",
+  "exportedAt": "2026-12-19T18:54:12.182Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1428,10 +1428,11 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797691010631,
-      "updatedAt": 1797691010631,
+      "updatedAt": 1797706452182,
       "fileSize": 11446543,
       "fileUrl": "files/bislomodoblari.pdf",
-      "fileName": "Islom_odoblari.pdf"
+      "fileName": "Islom_odoblari.pdf",
+      "preferPdf": true
     },
     {
       "pid": "bmxujdlbust2q",
