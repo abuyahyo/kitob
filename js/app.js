@@ -1476,6 +1476,7 @@ function startUiScriptObserver() {
  async function ghGetFile(path) {
  const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}?ref=${GITHUB_BRANCH}`, {
  headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json' },
+ cache: 'no-store',
  });
  if (res.status === 404) return null;
  if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
@@ -1492,9 +1493,56 @@ function startUiScriptObserver() {
  });
  if (!res.ok) {
  if (res.status === 401) throw new Error('GitHub токени нотўғри ёки муддатидан ўтган');
- throw new Error('GitHub HTTP ' + res.status);
+ const err = new Error('GitHub HTTP ' + res.status);
+ err.status = res.status;
+ err.conflict = res.status === 409;
+ throw err;
  }
  return await res.json();
+ }
+
+ // GitHub returns 409 when the file's SHA changed between the read and the
+ // write (e.g. another device published meanwhile, or a cached SHA was served).
+ // Re-read the current SHA and retry a few times before giving up.
+ async function ghPutFileFresh(path, message, contentB64, attempts) {
+ attempts = attempts || 3;
+ let lastErr;
+ for (let i = 0; i < attempts; i++) {
+ const cur = await ghGetFile(path);
+ try {
+ return await ghPutFile(path, message, contentB64, cur ? cur.sha : undefined);
+ } catch (err) {
+ lastErr = err;
+ if (!err || !err.conflict || i === attempts - 1) throw err;
+ }
+ }
+ throw lastErr;
+ }
+
+ // Same for books.json, but rebuild it from the latest remote copy on every
+ // attempt so a concurrent catalog change is never overwritten.
+ async function ghPutCatalog(message, mutate, attempts) {
+ attempts = attempts || 3;
+ let lastErr;
+ for (let i = 0; i < attempts; i++) {
+ const cat = await ghGetFile('data/books.json');
+ let data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: [] };
+ if (cat) {
+ data = JSON.parse(b64ToUtf8(cat.content));
+ if (!data || typeof data !== 'object' || !Array.isArray(data.books)) throw new Error('books.json формати нотўғри');
+ }
+ const next = mutate(data);
+ if (!next) return false;
+ next.exportedAt = new Date().toISOString();
+ try {
+ await ghPutFile('data/books.json', message, utf8ToB64(JSON.stringify(next, null, 2) + '\n'), cat ? cat.sha : undefined);
+ return next;
+ } catch (err) {
+ lastErr = err;
+ if (!err || !err.conflict || i === attempts - 1) throw err;
+ }
+ }
+ throw lastErr;
  }
 
  function blobToBase64(blob) {
@@ -1540,26 +1588,19 @@ function startUiScriptObserver() {
  if (book.file) {
  if (book.file.size > 95 * 1024 * 1024) throw new Error('Файл 95 МБ дан катта — GitHub веб-сайти орқали юкланг');
  say('Китоб файли GitHub га юкланмоқда…');
- const existing = await ghGetFile(fileUrl);
  const b64 = await blobToBase64(book.file);
- await ghPutFile(fileUrl, `Kitob fayli: ${book.title}`, b64, existing ? existing.sha : undefined);
+ await ghPutFileFresh(fileUrl, `Kitob fayli: ${book.title}`, b64);
  }
  let coverUrl = book.coverUrl || '';
  if (book.cover) {
  say('Муқова юкланмоқда…');
  const cpath = `covers/${pid}${coverExt(book.cover)}`;
- const cex = await ghGetFile(cpath);
  const cb64 = await blobToBase64(book.cover);
- await ghPutFile(cpath, `Muqova: ${book.title}`, cb64, cex ? cex.sha : undefined);
+ await ghPutFileFresh(cpath, `Muqova: ${book.title}`, cb64);
  coverUrl = cpath;
  }
  say('Каталог (data/books.json) янгиланмоқда…');
- const cat = await ghGetFile('data/books.json');
- let data = { app: 'kitob-catalog', version: 1, exportedAt: new Date().toISOString(), books: [] };
- if (cat) {
- data = JSON.parse(b64ToUtf8(cat.content));
- if (!data || typeof data !== 'object' || !Array.isArray(data.books)) throw new Error('books.json формати нотўғри');
- }
+ await ghPutCatalog(`Katalog: ${book.title}`, (data) => {
  const entry = {
  pid,
  title: book.title || '',
@@ -1586,8 +1627,8 @@ function startUiScriptObserver() {
  const idx = data.books.findIndex((x) => x && x.pid === pid);
  if (idx >= 0) data.books[idx] = entry;
  else data.books.push(entry);
- data.exportedAt = new Date().toISOString();
- await ghPutFile('data/books.json', `Katalog: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat ? cat.sha : undefined);
+ return data;
+ });
  book.pid = pid;
  book.fileUrl = fileUrl;
  if (coverUrl) book.coverUrl = coverUrl;
@@ -1600,16 +1641,13 @@ function startUiScriptObserver() {
 
  async function unpublishBook(book) {
  if (!ghToken() || !book.pid) return false;
- const cat = await ghGetFile('data/books.json');
- if (!cat) return false;
- const data = JSON.parse(b64ToUtf8(cat.content));
- if (!data || !Array.isArray(data.books)) return false;
+ const res = await ghPutCatalog(`Ochirildi: ${book.title}`, (data) => {
  const next = data.books.filter((x) => x && x.pid !== book.pid);
- if (next.length === data.books.length) return false;
+ if (next.length === data.books.length) return null;
  data.books = next;
- data.exportedAt = new Date().toISOString();
- await ghPutFile('data/books.json', `Ochirildi: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat.sha);
- return true;
+ return data;
+ });
+ return !!res;
  }
 
  const GEMINI_MODEL = 'gemini-3.8-flash';
@@ -1712,21 +1750,18 @@ function startUiScriptObserver() {
  const paged = Array.isArray(text);
  const path = paged ? `text/${book.pid}.json` : `text/${book.pid}.txt`;
  say('AI матн GitHub га ёзилмоқда…');
- const existing = await ghGetFile(path);
  const content = paged
  ? JSON.stringify(Object.assign({}, ...text.map((p) => ({ [p.pg]: p.text }))), null, 1)
  : text;
- await ghPutFile(path, `${paged ? 'AI matn (sahifalangan)' : 'AI матн'}: ${book.title}`, utf8ToB64(content), existing ? existing.sha : undefined);
+ await ghPutFileFresh(path, `${paged ? 'AI matn (sahifalangan)' : 'AI матн'}: ${book.title}`, utf8ToB64(content));
  say('Каталог янгиланмоқда…');
- const cat = await ghGetFile('data/books.json');
- if (!cat) throw new Error('books.json топилмади');
- const data = JSON.parse(b64ToUtf8(cat.content));
+ await ghPutCatalog(`Katalog AI matn: ${book.title}`, (data) => {
  const idx = data.books.findIndex((x) => x && x.pid === book.pid);
  if (idx < 0) throw new Error('Китоб каталогда топилмади — аввал нашр этинг');
  data.books[idx].textUrl = path;
  data.books[idx].updatedAt = Date.now();
- data.exportedAt = new Date().toISOString();
- await ghPutFile('data/books.json', `Katalog AI matn: ${book.title}`, utf8ToB64(JSON.stringify(data, null, 2) + '\n'), cat.sha);
+ return data;
+ });
  book.textUrl = path;
  book.updatedAt = Date.now();
  await dbPut('books', book);
