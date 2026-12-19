@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T00:09:16.934Z",
+  "exportedAt": "2026-12-19T00:10:47.032Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -251,6 +251,28 @@
       "fileUrl": "files/bmxtnpg21ivtt.pdf",
       "fileName": "buxoriy-sahih-toliq.pdf",
       "coverUrl": "covers/bmxtnpg21ivtt.jpg"
+    },
+    {
+      "pid": "bmxtnv8e6vdjx",
+      "title": "Мадина фазилати, унда истиқомат қилиш ва зиёрат қилиш одоблари",
+      "author": "Абдул Муҳсин Аббод",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797639035078,
+      "updatedAt": 1797639047031,
+      "fileSize": 764749,
+      "fileUrl": "files/bmxtnv8e6vdjx.pdf",
+      "fileName": "Madina fazilati.pdf",
+      "coverUrl": "covers/bmxtnv8e6vdjx.jpg",
+      "preferPdf": true
     }
   ]
 }
