@@ -521,6 +521,7 @@ function bookCard(book, cat) {
  return out;
  }
 
+ window.__kitobSearchApi = { renderList, booksAreaHtml, bindBookRows };
  async function renderList(filterOpts) {
  const [booksRaw, cats] = await Promise.all([dbGetAll('books'), getCategories()]);
  const books = dedupeBooks(booksRaw);
@@ -4244,7 +4245,9 @@ document.addEventListener('click', (e) => {
     }
     async function getAllBooks() {
       if (allBooksCache && catMapCache && (Date.now() - cacheTime < 30000)) return { list: allBooksCache, catMap: catMapCache };
-      var res = await renderList({});
+      var api = window.__kitobSearchApi;
+      if (!api || !api.renderList) throw new Error('Қидирув тизими ҳали тайёр эмас');
+      var res = await api.renderList({});
       allBooksCache = (res && res.list) || [];
       catMapCache = (res && res.catMap) || {};
       cacheTime = Date.now();
@@ -4295,8 +4298,8 @@ document.addEventListener('click', (e) => {
         var books = filtered.map(function (x) { return x.book; });
         var listHtml = '';
         if (books.length > 0) {
-          if (typeof booksAreaHtml === 'function') {
-            try { listHtml = booksAreaHtml(books, data.catMap); }
+          if (window.__kitobSearchApi && typeof window.__kitobSearchApi.booksAreaHtml === 'function') {
+            try { listHtml = window.__kitobSearchApi.booksAreaHtml(books, data.catMap); }
             catch (e) { listHtml = fallbackList(books); }
           } else { listHtml = fallbackList(books); }
         }
@@ -4368,7 +4371,7 @@ document.addEventListener('click', (e) => {
           var rawTokens = state.query.trim().split(/\s+/).filter(Boolean);
           if (rawTokens.length) { highlightTitles(resultsBox, rawTokens); injectSnippets(resultsBox, books, rawTokens); }
         }
-        try { if (typeof bindBookRows === 'function') bindBookRows(function () {}); } catch (e) {}
+        try { if (window.__kitobSearchApi && typeof window.__kitobSearchApi.bindBookRows === 'function') window.__kitobSearchApi.bindBookRows(function () {}); } catch (e) {}
       } catch (err) {
         console.warn('[liveSearch v5] error', err);
         try {
