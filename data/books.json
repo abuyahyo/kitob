@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:07:44.637Z",
+  "exportedAt": "2026-12-19T01:13:00.032Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -152,22 +152,24 @@
     {
       "pid": "bmxtm8dhgh3zj",
       "title": "Луқмон қиссасидан фойдалар",
-      "author": "Шайҳ Абдурраззоқ Ал Бадр",
+      "author": "Абдурраззоқ Ал Бадр",
       "year": "",
       "publisher": "",
       "muhaqqiq": "",
       "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
       "categoryId": "nasihat",
       "description": "",
       "sources": "",
       "textQuality": null,
       "pages": null,
       "addedAt": 1797636288998,
-      "updatedAt": 1797636302002,
+      "updatedAt": 1797642780032,
       "fileSize": 1105729,
       "fileUrl": "files/bmxtm8dhgh3zj.pdf",
       "fileName": "Luqmon_Hakim_qissasidan_foydalar.pdf",
-      "coverUrl": "covers/bmxtm8dhgh3zj.jpg"
+      "coverUrl": "covers/bmxtm8dhgh3zj.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bmxtma7gzmfoz",
