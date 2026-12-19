@@ -2558,6 +2558,15 @@ function canReadText(book) {
  <a class="r-fab" href="#/book/${book.id}" title="Маълумот">${ICO.book}</a>
  <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
  </div>
+ ${(!isEpubBook(book) && !isWordBook(book)) ? `
+ <div class="tt-search" id="pdf-search-panel" style="display:none">
+ <div class="tt-search-row">
+ <input type="search" id="pdf-q" placeholder="PDF матнидан қидириш…">
+ <button class="btn btn-primary" id="pdf-go">Топиш</button>
+ <button class="icon-btn" id="pdf-sclose" aria-label="Ёпиш">${ICO.close}</button>
+ </div>
+ <div class="tt-results" id="pdf-results"></div>
+ </div>` : ''}
  <div class="reader-main">
  ${isEpubBook(book)
  ? emptyState(ICO.book, 'EPUB файл', 'EPUB файллар браузерда тўғридан-тўғри очилмайди. Юклаб олиб, махсус ўқувчида очинг.',
@@ -2576,6 +2585,8 @@ function canReadText(book) {
  ` : `
  ${book.preferPdf ? '' : `<a class="rbtn" id="pdf-text" href="#/text/${book.id}" title="Матн режими">${ICO.bookOpen} <span>Матн</span></a>
  <span class="rb-sep"></span>`}
+ <button class="rbtn" id="pdf-search" title="PDF матнидан қидириш">${ICO.search} <span>Қидирув</span></button>
+ <span class="rb-sep"></span>
  <span class="tt-pos" id="pdf-pos"></span>
  <span class="rb-sep"></span>
  <button class="rbtn tt-fbtn" id="pdf-zoom" title="Зум ўлчами">Aa</button>
@@ -2728,6 +2739,55 @@ function canReadText(book) {
  const textLink = document.getElementById('pdf-text');
  if (textLink) textLink.addEventListener('click', () => {
  try { localStorage.setItem(pdfPageKey.replace('kitob-pdfpage:', 'kitob-textpage:'), String(pdfPg)); } catch (err) { }
+ });
+
+ const searchPanel = document.getElementById('pdf-search-panel');
+ const searchBtn = document.getElementById('pdf-search');
+ const searchClose = document.getElementById('pdf-sclose');
+ const searchGo = document.getElementById('pdf-go');
+ const searchInput = document.getElementById('pdf-q');
+ const searchResults = document.getElementById('pdf-results');
+ async function runPdfSearch() {
+ const q = (searchInput && searchInput.value || '').trim();
+ if (!q || q.length < 2 || !searchResults) return;
+ if (!pdfDoc || !pdfCount) { searchResults.innerHTML = '<p class="tt-empty">PDF ҳали юкланмади.</p>'; return; }
+ searchResults.innerHTML = '<p class="tt-loading">Қидирилмоқда…</p>';
+ const nq = matchText(q);
+ const out = [];
+ for (let p = 1; p <= pdfCount; p++) {
+ let text = '';
+ try { text = (await getPdfPageText(pdfDoc, book.id, p)) || ''; } catch (err) { text = ''; }
+ if (!text || !matchText(text).includes(nq)) continue;
+ const lines = text.split('\n');
+ let line = lines.find((l) => matchText(l).includes(nq)) || text;
+ line = line.trim().slice(0, 160);
+ out.push({ pg: p, line });
+ if (out.length >= 80) break;
+ }
+ searchResults.innerHTML = out.length
+ ? out.map((r) => `<button class="tt-result" data-pg="${r.pg}"><span class="tt-rpage">${r.pg}</span>${highlightSnippet(r.line, q)}</button>`).join('')
+ : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
+ }
+ async function ensurePdfPage(p) {
+ p = Math.min(Math.max(1, Number(p) || 1), pdfCount);
+ while (nextPg <= p) await appendPage(nextPg++, estHeight);
+ const block = document.getElementById(`pdf-p${p}`);
+ if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+ }
+ if (searchBtn && searchPanel) {
+ searchBtn.addEventListener('click', () => {
+ searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
+ if (searchPanel.style.display !== 'none' && searchInput) searchInput.focus();
+ });
+ }
+ if (searchClose && searchPanel) searchClose.addEventListener('click', () => { searchPanel.style.display = 'none'; });
+ if (searchGo) searchGo.addEventListener('click', runPdfSearch);
+ if (searchInput) searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runPdfSearch(); });
+ if (searchResults) searchResults.addEventListener('click', async (e) => {
+ const btn = e.target.closest('.tt-result');
+ if (!btn) return;
+ if (searchPanel) searchPanel.style.display = 'none';
+ await ensurePdfPage(btn.dataset.pg);
  });
 
  const zoomSteps = [0.7, 1, 1.3, 1.6, 2];
