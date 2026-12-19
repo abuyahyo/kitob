@@ -3854,3 +3854,171 @@ document.addEventListener('click', (e) => {
   });
   observer.observe(document.body, { childList: true, subtree: true });
 })();
+
+/* ===== UX FIX: per-route scroll save/restore ===== */
+(function () {
+  try {
+    if (window.__kitobScrollSave) return;
+    window.__kitobScrollSave = true;
+
+    var KEY = 'kitob.scroll.v1';
+    var INTERVAL = 50;
+    var MAX_TRIES = 60;        // ~3s kutish (kitoblar yuklanishi uchun)
+    var SAVE_THROTTLE = 120;
+
+    function loadMap() {
+      try { return JSON.parse(sessionStorage.getItem(KEY) || '{}') || {}; }
+      catch (e) { return {}; }
+    }
+    function saveMap(m) {
+      try { sessionStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {}
+    }
+
+    var map = loadMap();
+    var currentKey = location.hash || '#/';
+    var lastY = 0;
+    var lastSave = 0;
+    var saveTimer = null;
+    var pending = null;
+
+    function routeKey() { return location.hash || '#/'; }
+
+    function getScroller() {
+      var doc = document.scrollingElement || document.documentElement;
+      if (doc && doc.scrollHeight > doc.clientHeight + 2) return doc;
+      var els = document.querySelectorAll('#app, main, .container, [data-scroll]');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var st;
+        try { st = window.getComputedStyle(el); } catch (e) { continue; }
+        if (st && /(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 2) return el;
+      }
+      return doc || document.body;
+    }
+
+    function isWindowScroller(el) {
+      return el === document.scrollingElement || el === document.documentElement || el === document.body;
+    }
+
+    function getY() {
+      var el = getScroller();
+      if (isWindowScroller(el)) return window.scrollY || window.pageYOffset || el.scrollTop || 0;
+      return el.scrollTop || 0;
+    }
+
+    function setY(y) {
+      var el = getScroller();
+      if (isWindowScroller(el)) {
+        window.scrollTo(0, y);
+        if (document.documentElement) document.documentElement.scrollTop = y;
+        if (document.body) document.body.scrollTop = y;
+      } else {
+        el.scrollTop = y;
+      }
+    }
+
+    lastY = getY();
+
+    function saveNow() {
+      map[currentKey] = lastY;
+      lastSave = Date.now();
+      saveMap(map);
+    }
+
+    function flushPending() {
+      if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+      pending = null;
+    }
+
+    function onScroll() {
+      lastY = getY();
+      var now = Date.now();
+      if (now - lastSave >= SAVE_THROTTLE) {
+        lastSave = now;
+        map[currentKey] = lastY;
+        saveMap(map);
+        return;
+      }
+      pending = { key: currentKey, y: lastY };
+      if (!saveTimer) {
+        saveTimer = setTimeout(function () {
+          saveTimer = null;
+          if (pending) {
+            map[pending.key] = pending.y;
+            saveMap(map);
+            pending = null;
+            lastSave = Date.now();
+          }
+        }, SAVE_THROTTLE);
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+
+    // клик олдидан жойни дарҳол ёзиб қўйиш (маршрут тез ўзгарса ҳам йўқотмаслик учун)
+    document.addEventListener('click', function () {
+      flushPending();
+      map[currentKey] = getY();
+      saveMap(map);
+    }, true);
+
+    function restore(target) {
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        var el = getScroller();
+        var can = el && (el.scrollHeight - el.clientHeight >= target - 1);
+        if (can) {
+          setY(target);
+          clearInterval(t);
+          requestAnimationFrame(function () { setY(target); });
+          setTimeout(function () { setY(target); }, 80);
+        } else if (tries >= MAX_TRIES) {
+          setY(target);
+          clearInterval(t);
+        }
+      }, INTERVAL);
+    }
+
+    function onRouteMaybe() {
+      var k = routeKey();
+      if (k === currentKey) return; // popstate + hashchange икки марта келса — бир марта ишлайди
+
+      flushPending();
+      map[currentKey] = lastY;
+      saveMap(map);
+
+      currentKey = k;
+      var target = map[k] || 0;
+
+      setTimeout(function () {
+        if (target > 0) restore(target);
+        else setY(0);
+      }, 30);
+    }
+
+    window.addEventListener('hashchange', onRouteMaybe);
+    window.addEventListener('popstate', onRouteMaybe);
+
+    window.addEventListener('pagehide', function () {
+      map[currentKey] = getY();
+      saveMap(map);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') {
+        map[currentKey] = getY();
+        saveMap(map);
+      }
+    });
+
+    try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+
+    // инициализация: саҳифа очилиши билан жойни тиклаш
+    var initTarget = map[currentKey] || 0;
+    if (initTarget > 0) setTimeout(function () { restore(initTarget); }, 60);
+
+  } catch (e) {
+    if (window.console && console.warn) console.warn('scrollsave init error', e);
+  }
+})();
