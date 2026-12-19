@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T18:57:04.260Z",
+  "exportedAt": "2026-12-19T18:57:22.503Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1406,13 +1406,14 @@
       "description": "",
       "sources": "",
       "textQuality": null,
-      "pages": null,
+      "pages": 144,
       "addedAt": 1797685874520,
-      "updatedAt": 1797690803689,
+      "updatedAt": 1797706642503,
       "fileSize": 1104305,
       "fileUrl": "files/bmxufr5p7dchq.pdf",
       "fileName": "Muxtasar Tafsir 30 juz.pdf",
-      "coverUrl": "covers/bmxufr5p7dchq.jpg"
+      "coverUrl": "covers/bmxufr5p7dchq.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bislomodoblari",
