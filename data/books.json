@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:24:48.302Z",
+  "exportedAt": "2026-12-19T01:24:57.974Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -532,7 +532,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797643480688,
-      "updatedAt": 1797643488302,
+      "updatedAt": 1797643497974,
       "fileSize": 129890,
       "fileUrl": "files/bmxtqiim4yptq.pdf",
       "fileName": "Rahmonning bandalarining sifatlari.pdf",
