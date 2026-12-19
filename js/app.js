@@ -4132,10 +4132,13 @@ document.addEventListener('click', (e) => {
     var len = token.length;
     if (len < 4) return Infinity;
     var maxDist = len <= 6 ? 1 : 2;
-    var wMin = Math.max(1, len - maxDist), wMax = len + maxDist;
-    for (var i = 0; i <= haystack.length - wMin; i++) {
-      for (var w = wMin; w <= wMax && i + w <= haystack.length; w++) {
-        var d = lev(haystack.substr(i, w), token, maxDist);
+    var words = haystack.split(' ');
+    for (var wi = 0; wi < words.length; wi++) {
+      var w = words[wi];
+      if (!w) continue;
+      if (w === token) return 0;
+      if (Math.abs(w.length - token.length) <= maxDist + 1) {
+        var d = lev(w, token, maxDist);
         if (d <= maxDist) return d;
       }
     }
@@ -4365,7 +4368,14 @@ document.addEventListener('click', (e) => {
           if (rawTokens.length) { highlightTitles(resultsBox, rawTokens); injectSnippets(resultsBox, books, rawTokens); }
         }
         try { if (typeof bindBookRows === 'function') bindBookRows(function () {}); } catch (e) {}
-      } catch (err) { console.warn('[liveSearch v5] error', err); }
+      } catch (err) {
+        console.warn('[liveSearch v5] error', err);
+        try {
+          if (resultsBox) {
+            resultsBox.innerHTML = '<div style="padding:16px;color:#f87171;font-size:13px">Қидирувда хато: ' + (err && err.message ? err.message : String(err)) + '</div>';
+          }
+        } catch (e2) {}
+      }
     }
 
     function injectSnippets(root, books, rawTokens) {
