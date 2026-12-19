@@ -11,6 +11,14 @@
  ocr: 'OCR — сканерланган',
  };
 
+ // Fields a user edits in the book form. When a local edit is newer than the
+ // published catalog entry, these must survive syncPublishedCatalog().
+ const LOCAL_EDIT_FIELDS = [
+ 'title', 'author', 'muhaqqiq', 'tarjimon', 'tayyorlovchi', 'categoryId',
+ 'pages', 'description', 'sources', 'textQuality', 'fileUrl', 'fileName',
+ 'fileType', 'fileSize', 'coverUrl', 'textUrl', 'preferPdf', 'localEditedAt',
+ ];
+
  const THEME_COLORS = {
  light: '#f7f7f5',
  sepia: '#f6f1e5',
@@ -465,7 +473,7 @@ function bookCard(book, cat) {
  const key = b.pid ? ('pid:' + b.pid) : ('ta:' + titleKey + '|' + authorKey + '|' + fileKey);
  const prev = seen.get(key);
  if (!prev) { seen.set(key, b); out.push(b); continue; }
- const score = (x) => (x.published ? 4 : 0) + (x.file ? 2 : 0) + (x.cover ? 1 : 0) + (x.textUrl ? 1 : 0);
+ const score = (x) => (x.published ? 4 : 0) + (x.localEditedAt > 0 ? 8 : 0) + (x.file ? 2 : 0) + (x.cover ? 1 : 0) + (x.textUrl ? 1 : 0);
  if (score(b) > score(prev) || (score(b) === score(prev) && (b.updatedAt || 0) >= (prev.updatedAt || 0))) {
  b.favorite = b.favorite || prev.favorite;
  b.currentPage = b.currentPage || prev.currentPage;
@@ -1085,6 +1093,8 @@ async function extractPdfFirstPageCover(pdfFile) {
  rec.fileUrl = (fd.get('fileUrl') || b.fileUrl || '').trim();
  rec.preferPdf = fd.get('preferPdf') === 'on';
  rec.updatedAt = Date.now();
+ // Mark this record as locally edited so catalog sync never overwrites it.
+ rec.localEditedAt = rec.updatedAt;
  if (!existing && !rec.pid) rec.pid = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
  const coverFile = fd.get('cover');
@@ -1376,6 +1386,14 @@ function startUiScriptObserver() {
  if (existing.cover) rec.cover = existing.cover;
  rec.addedAt = existing.addedAt || rec.addedAt || Date.now();
  rec.updatedAt = existing.updatedAt || rec.updatedAt;
+ // A locally edited book keeps its edits until they are successfully published.
+ // localEditedAt is cleared only by publishBook(), so any nonzero value means
+ // there are unsynced changes that must not be overwritten by the catalog.
+ if (existing.localEditedAt > 0) {
+ for (const k of LOCAL_EDIT_FIELDS) {
+ if (Object.prototype.hasOwnProperty.call(existing, k)) rec[k] = existing[k];
+ }
+ }
  } else {
  delete rec.id;
  rec.addedAt = item.addedAt || Date.now();
@@ -1384,7 +1402,8 @@ function startUiScriptObserver() {
  await dbPut('books', rec);
  }
  for (const p of published) {
- if (!keep.has(p.pid)) await dbDelete('books', p.id);
+ // Never drop a book that has unsynced local edits, even if the catalog entry vanished.
+ if (!keep.has(p.pid) && !(p.localEditedAt > 0)) await dbDelete('books', p.id);
  }
 
  // Cleanup accidental local duplicates (same book saved twice before publish/pid).
@@ -1400,7 +1419,7 @@ function startUiScriptObserver() {
  }
  for (const arr of groups.values()) {
  if (arr.length < 2) continue;
- const score = (x) => (x.published ? 4 : 0) + (x.file ? 2 : 0) + (x.cover ? 1 : 0) + (x.textUrl ? 1 : 0);
+ const score = (x) => (x.published ? 4 : 0) + (x.localEditedAt > 0 ? 8 : 0) + (x.file ? 2 : 0) + (x.cover ? 1 : 0) + (x.textUrl ? 1 : 0);
  arr.sort((a, b) => (score(b) - score(a)) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
  const keepBook = arr[0];
  let changed = false;
@@ -1548,6 +1567,8 @@ function startUiScriptObserver() {
  if (coverUrl) book.coverUrl = coverUrl;
  book.published = true;
  book.updatedAt = Date.now();
+ // Catalog now holds the edited metadata, so allow future remote updates to sync.
+ book.localEditedAt = 0;
  await dbPut('books', book);
  }
 
