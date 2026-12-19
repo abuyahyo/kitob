@@ -3850,3 +3850,19 @@ document.addEventListener('click', (e) => {
   openSelectSheet(sel);
 }, true);
 /* /custom-select-sheet v118 */
+
+/* ===== UX FIX: keep search input focused after re-render ===== */
+(function () {
+  var searchId = 'global-search';
+  var observer = new MutationObserver(function () {
+    var active = document.activeElement;
+    if (!active || active.id !== searchId) return;
+    var pos = active.selectionStart;
+    var fresh = document.getElementById(searchId);
+    if (fresh && fresh !== active) {
+      fresh.focus();
+      if (pos !== null) fresh.setSelectionRange(pos, pos);
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
