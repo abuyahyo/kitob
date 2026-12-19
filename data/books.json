@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T11:18:47.796Z",
+  "exportedAt": "2026-12-19T13:10:48.969Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1239,6 +1239,27 @@
       "fileName": "Тавҳид ва шаҳодатнинг маъноси.pdf",
       "coverUrl": "covers/bmxtxghnixuui.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "bmxufqckh6dx1",
+      "title": "Мухтасар Тафсир (29- жуз)",
+      "author": "Марказ Тафсир",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "quran-tafsir",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797685837099,
+      "updatedAt": 1797685848969,
+      "fileSize": 920883,
+      "fileUrl": "files/bmxufqckh6dx1.pdf",
+      "fileName": "Muxtasar Tafsir 29 juz.pdf",
+      "coverUrl": "covers/bmxufqckh6dx1.jpg"
     }
   ]
 }
