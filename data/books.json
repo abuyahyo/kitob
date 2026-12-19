@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:18:22.141Z",
+  "exportedAt": "2026-12-19T01:20:41.436Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -472,6 +472,28 @@
       "fileUrl": "files/bmxtqa28znwms.pdf",
       "fileName": "Копия_فوائد_التقوى_من_القرأن_الكريم.pdf",
       "coverUrl": "covers/bmxtqa28znwms.jpg"
+    },
+    {
+      "pid": "bmxtqd6vsxeml",
+      "title": "Аҳли Сунна биродарларга насиҳат",
+      "author": "Муқбил Ибн Хадий Ал Вадиъий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797643232257,
+      "updatedAt": 1797643241436,
+      "fileSize": 125957,
+      "fileUrl": "files/bmxtqd6vsxeml.pdf",
+      "fileName": "Аҳли Сунна биродарларга насиҳат.pdf",
+      "coverUrl": "covers/bmxtqd6vsxeml.jpg",
+      "preferPdf": true
     }
   ]
 }
