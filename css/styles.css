@@ -2402,3 +2402,33 @@ header .brand, .topbar .brand {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ls-snippet .ls-hl { background: rgba(245,158,11,.32); color: inherit; padding: 0 3px; border-radius: 4px; font-weight: 700; }
+
+/* ===== live search v5 styles ===== */
+.ls-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.ls-sort {
+  height: 34px; padding: 0 26px 0 10px; border-radius: 999px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  background: var(--surface-2, #1c1c21); color: var(--text);
+  font-size: 12px; font-weight: 600;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 10px;
+  cursor: pointer; outline: none;
+}
+.ls-sort:focus { border-color: var(--primary); }
+.ls-reset { width: 34px !important; padding: 0 !important; font-size: 20px !important; line-height: 1 !important; border-radius: 50% !important; }
+.ls-cats-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.ls-cat-chip {
+  padding: 6px 12px !important; font-size: 12px !important; font-weight: 600 !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  background: var(--surface-2, #1c1c21); color: var(--text-soft);
+  cursor: pointer; white-space: nowrap;
+}
+.ls-cat-chip:hover { border-color: var(--primary); color: var(--primary); }
+.ls-cat-chip.ls-active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.ls-snippet {
+  font-size: 12.5px; color: var(--text-soft); line-height: 1.45; margin-top: 6px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ls-snippet .ls-hl { background: rgba(245,158,11,.32); color: inherit; padding: 0 3px; border-radius: 4px; font-weight: 700; }

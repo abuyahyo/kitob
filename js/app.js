@@ -4471,3 +4471,68 @@ document.addEventListener('click', (e) => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 300); });
   else setTimeout(start, 300);
 })();
+
+    function highlightTitles(root, rawTokens) {
+      try {
+        var pat = rawTokens.slice().sort(function (a, b) { return b.length - a.length; })
+          .map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
+        if (!pat) return;
+        var re = new RegExp('(' + pat + ')', 'gi');
+        root.querySelectorAll('.book-title, .book-row-title, .book-card-title, .card-title').forEach(function (el) {
+
+          if (el.querySelector('mark.ls-hl')) return;
+          var wk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+          var nodes = [], n;
+          while ((n = wk.nextNode())) nodes.push(n);
+          nodes.forEach(function (tn) {
+            var txt = tn.nodeValue; if (!txt) return;
+            var rep = txt.replace(re, '\u0001$1\u0002');
+            if (rep === txt) return;
+            var parts = rep.split(/(\u0001[^\u0002]+\u0002)/);
+            var frag = document.createDocumentFragment();
+            parts.forEach(function (p) {
+              if (!p) return;
+              if (p.charAt(0) === '\u0001' && p.charAt(p.length - 1) === '\u0002') {
+                var m = document.createElement('mark');
+                m.className = 'ls-hl'; m.textContent = p.slice(1, -1);
+                frag.appendChild(m);
+              } else { frag.appendChild(document.createTextNode(p)); }
+            });
+            tn.parentNode.replaceChild(frag, tn);
+          });
+        });
+      } catch (e) {}
+    }
+
+    function teardown(rs) {
+      if (!liveActive) return;
+      if (resultsBox && resultsBox.parentNode) resultsBox.parentNode.removeChild(resultsBox);
+      origNodes.forEach(function (el) { el.style.display = ''; });
+      resultsBox = null; origNodes = []; liveActive = false;
+      document.body.classList.remove('live-search');
+      if (rs !== false && savedScroll) { try { window.scrollTo(0, savedScroll); } catch (e) {} }
+    }
+
+    function fallbackList(list) {
+      var h = '<div class="books-list">';
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        h += '<a class="book-row" href="#/book/' + b.id + '"><div class="book-row-body">' +
+          '<div class="book-row-title">' + esc(b.title || 'Номсиз') + '</div>' +
+          '<div class="book-row-author">' + esc(b.author || '') + '</div>' +
+          '</div></a>';
+      }
+      return h + '</div>';
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+    console.log('[kitob] live search v5 ready');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 300); });
+  else setTimeout(start, 300);
+})();
