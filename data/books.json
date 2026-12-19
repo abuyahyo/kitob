@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:16:50.774Z",
+  "exportedAt": "2026-12-19T01:17:06.066Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -446,7 +446,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797643003906,
-      "updatedAt": 1797643010774,
+      "updatedAt": 1797643026066,
       "fileSize": 164880,
       "fileUrl": "files/bmxtq8apun67b.pdf",
       "fileName": "Zulhijja oyini fazli.pdf",
