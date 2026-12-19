@@ -551,7 +551,7 @@ function bookCard(book, cat) {
  }
 
  function filterBarHtml(cats, selectedCat, authors, books) {
- const hasFilters = git pull --rebase origin main(selectedCat || state.filterAuthor);
+ const hasFilters = Boolean(selectedCat || state.filterAuthor);
  const roleMap = books ? peopleRoleMap(books) : new Map();
  const authorLabel = (a) => {
   const rec = roleMap.get(a);
@@ -717,7 +717,7 @@ function bookCard(book, cat) {
      <p class="page-sub">Алоҳида белгиланган китобларингиз</p>
    </div>
  </div>
- ${filterBarHtml(cats, state.filterCategory, authors)}
+ ${filterBarHtml(cats, state.filterCategory, authors, allBooks)}
  ${list.length ? booksAreaHtml(list, catMap)
  : emptyState(ICO.bookmark, 'Ҳозирча белги йўқ', 'Китоб саҳифасидаги белги тугмаси билан китобни белгилаб қўйинг')}
  `;
