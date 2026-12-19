@@ -2635,13 +2635,22 @@ function canReadText(book) {
  <a class="r-fab" href="#/" title="Бош саҳифага қайтиш">${ICO.home}</a>
  </div>
  ${(!isEpubBook(book) && !isWordBook(book)) ? `
- <div class="tt-search" id="pdf-search-panel" style="display:none">
- <div class="tt-search-row">
- <input type="search" id="pdf-q" placeholder="PDF матнидан қидириш…">
- <button class="btn btn-primary" id="pdf-go">Топиш</button>
- <button class="icon-btn" id="pdf-sclose" aria-label="Ёпиш">${ICO.close}</button>
+ <div class="pdf-search-backdrop" id="pdf-search-backdrop" hidden></div>
+ <div class="tt-search pdf-search" id="pdf-search-panel" style="display:none" role="dialog" aria-label="PDF матнидан қидириш">
+ <div class="pdf-search-head">
+ <span class="pdf-search-title">${ICO.search} PDF ичида қидириш</span>
+ <button class="pdf-search-close" id="pdf-sclose" type="button" aria-label="Ёпиш">${ICO.close}</button>
  </div>
- <div class="tt-results" id="pdf-results"></div>
+ <div class="pdf-search-row">
+ <div class="pdf-search-input-wrap">
+ <span class="pdf-search-ico">${ICO.search}</span>
+ <input type="search" id="pdf-q" placeholder="Сўз ёки ибора киритинг…" autocomplete="off" enterkeyhint="search" aria-label="Қидирув сўзи">
+ <button class="pdf-search-clear" id="pdf-qclear" type="button" aria-label="Тозалаш" hidden>${ICO.close}</button>
+ </div>
+ <button class="btn btn-primary pdf-search-go" id="pdf-go" type="button">Топиш</button>
+ </div>
+ <div class="pdf-search-status" id="pdf-search-status" hidden></div>
+ <div class="tt-results pdf-search-results" id="pdf-results"></div>
  </div>` : ''}
  <div class="reader-main">
  ${isEpubBook(book)
@@ -2820,16 +2829,45 @@ function canReadText(book) {
  });
 
  const searchPanel = document.getElementById('pdf-search-panel');
+ const searchBackdrop = document.getElementById('pdf-search-backdrop');
  const searchBtn = document.getElementById('pdf-search');
  const searchClose = document.getElementById('pdf-sclose');
+ const searchClear = document.getElementById('pdf-qclear');
  const searchGo = document.getElementById('pdf-go');
  const searchInput = document.getElementById('pdf-q');
+ const searchStatus = document.getElementById('pdf-search-status');
  const searchResults = document.getElementById('pdf-results');
+ const idleHtml = `<p class="pdf-search-idle">${ICO.search}<span>Китоб матнидан сўз ёки ибора қидиринг</span></p>`;
+ const hintText = 'Камида 2 ҳарф киритинг ёки Enter тугмасини босинг.';
+
+ function setSearchStatus(text, isError) {
+ if (!searchStatus) return;
+ if (!text) { searchStatus.hidden = true; searchStatus.textContent = ''; searchStatus.classList.remove('is-error'); return; }
+ searchStatus.hidden = false;
+ searchStatus.textContent = text;
+ searchStatus.classList.toggle('is-error', !!isError);
+ }
+ function closePdfSearch() {
+ if (searchPanel) searchPanel.style.display = 'none';
+ if (searchBackdrop) searchBackdrop.hidden = true;
+ }
+ function openPdfSearch() {
+ if (!searchPanel) return;
+ searchPanel.style.display = '';
+ if (searchBackdrop) searchBackdrop.hidden = false;
+ setSearchStatus(hintText);
+ if (searchResults) searchResults.innerHTML = idleHtml;
+ if (searchClear && searchInput) searchClear.hidden = !searchInput.value;
+ if (searchInput) { try { searchInput.focus(); searchInput.select(); } catch (err) {} }
+ }
  async function runPdfSearch() {
+ if (!searchResults) return;
  const q = (searchInput && searchInput.value || '').trim();
- if (!q || q.length < 2 || !searchResults) return;
- if (!pdfDoc || !pdfCount) { searchResults.innerHTML = '<p class="tt-empty">PDF ҳали юкланмади.</p>'; return; }
- searchResults.innerHTML = '<p class="tt-loading">Қидирилмоқда…</p>';
+ if (!q) { setSearchStatus('Аввал қидирув сўзини киритинг.', true); if (searchInput) searchInput.focus(); return; }
+ if (q.length < 2) { setSearchStatus('Камида 2 ҳарф киритинг.', true); return; }
+ if (!pdfDoc || !pdfCount) { setSearchStatus('PDF ҳали юкланмади.', true); return; }
+ searchResults.innerHTML = `<p class="pdf-search-loading"><span class="pdf-search-spinner"></span>Саҳифалар қидирилмоқда…</p>`;
+ setSearchStatus('');
  const nq = matchText(q);
  const out = [];
  for (let p = 1; p <= pdfCount; p++) {
@@ -2842,9 +2880,14 @@ function canReadText(book) {
  out.push({ pg: p, line });
  if (out.length >= 80) break;
  }
- searchResults.innerHTML = out.length
- ? out.map((r) => `<button class="tt-result" data-pg="${r.pg}"><span class="tt-rpage">${r.pg}</span>${highlightSnippet(r.line, q)}</button>`).join('')
- : '<p class="tt-empty">Ҳеч нарса топилмади.</p>';
+ if (!out.length) {
+ setSearchStatus('Ҳеч нарса топилмади.', true);
+ searchResults.innerHTML = `<p class="pdf-search-idle">${ICO.search}<span>«${esc(q)}» бўйича натижа йўқ</span></p>`;
+ return;
+ }
+ const pageCount = new Set(out.map((r) => r.pg)).size;
+ setSearchStatus(`${out.length} та натижа · ${pageCount} та саҳифа`);
+ searchResults.innerHTML = out.map((r) => `<button class="tt-result" type="button" data-pg="${r.pg}"><span class="tt-rpage">${r.pg}</span><span class="tt-rsnip">${highlightSnippet(r.line, q)}</span><span class="tt-rgo" aria-hidden="true">›</span></button>`).join('');
  }
  async function ensurePdfPage(p) {
  p = Math.min(Math.max(1, Number(p) || 1), pdfCount);
@@ -2852,19 +2895,34 @@ function canReadText(book) {
  const block = document.getElementById(`pdf-p${p}`);
  if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
  }
- if (searchBtn && searchPanel) {
- searchBtn.addEventListener('click', () => {
- searchPanel.style.display = searchPanel.style.display === 'none' ? '' : 'none';
- if (searchPanel.style.display !== 'none' && searchInput) searchInput.focus();
+ if (searchBtn && searchPanel) searchBtn.addEventListener('click', () => {
+ if (searchPanel.style.display === 'none') openPdfSearch(); else closePdfSearch();
+ });
+ if (searchClose) searchClose.addEventListener('click', closePdfSearch);
+ if (searchBackdrop) searchBackdrop.addEventListener('click', closePdfSearch);
+ if (searchPanel) searchPanel.addEventListener('keydown', (e) => {
+ if (e.key === 'Escape') { e.preventDefault(); closePdfSearch(); if (searchBtn) searchBtn.focus(); }
+ });
+ if (searchClear && searchInput) searchClear.addEventListener('click', () => {
+ searchInput.value = '';
+ searchClear.hidden = true;
+ if (searchResults) searchResults.innerHTML = idleHtml;
+ setSearchStatus(hintText);
+ searchInput.focus();
+ });
+ if (searchGo) searchGo.addEventListener('click', runPdfSearch);
+ if (searchInput) {
+ searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runPdfSearch(); } });
+ searchInput.addEventListener('input', () => {
+ if (searchClear) searchClear.hidden = !searchInput.value;
+ setSearchStatus('');
+ if (searchResults && searchResults.querySelector('.pdf-search-idle')) searchResults.innerHTML = '';
  });
  }
- if (searchClose && searchPanel) searchClose.addEventListener('click', () => { searchPanel.style.display = 'none'; });
- if (searchGo) searchGo.addEventListener('click', runPdfSearch);
- if (searchInput) searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') runPdfSearch(); });
  if (searchResults) searchResults.addEventListener('click', async (e) => {
  const btn = e.target.closest('.tt-result');
  if (!btn) return;
- if (searchPanel) searchPanel.style.display = 'none';
+ closePdfSearch();
  await ensurePdfPage(btn.dataset.pg);
  });
 
