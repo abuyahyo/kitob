@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:55:24.275Z",
+  "exportedAt": "2026-12-19T01:58:11.739Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -691,6 +691,27 @@
       "fileUrl": "files/bmxtrlayzfnhu.pdf",
       "fileName": "صِفَاتُ عِبَادِ الرَّحْمَٰنَ.pdf",
       "coverUrl": "covers/bmxtrlayzfnhu.jpg"
+    },
+    {
+      "pid": "bmxtrp5rg1wza",
+      "title": "Rad etilmaydigan duo",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abu Hojar Abdurahmon",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797645470298,
+      "updatedAt": 1797645491739,
+      "fileSize": 260617,
+      "fileUrl": "files/bmxtrp5rg1wza.pdf",
+      "fileName": "الدعاء الذي لا يرد.pdf",
+      "coverUrl": "covers/bmxtrp5rg1wza.jpg"
     }
   ]
 }
