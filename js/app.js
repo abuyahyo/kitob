@@ -4024,22 +4024,25 @@ document.addEventListener('click', (e) => {
 })();
 
 
-/* ===== UX FIX v2: live search ===== */
-(function() {
+
+
+
+/* ===== UX FIX v3: smart live search (multi-field + translit norm) ===== */
+(function () {
   'use strict';
-  if (window.__kitobLiveSearchV2) return;
-  window.__kitobLiveSearchV2 = true;
+  if (window.__kitobLiveSearchV3) return;
+  window.__kitobLiveSearchV3 = true;
 
-  function init() {
+  function start() {
     var oldInput = document.getElementById('global-search');
-    if (!oldInput) return setTimeout(init, 200);
-
+    if (!oldInput) return setTimeout(start, 250);
     var wrapper = oldInput.parentElement;
     if (!wrapper) return;
 
-    // Clone input to detach old handlers (blur/hashchange/nav)
     var inp = oldInput.cloneNode(true);
     inp.value = '';
+    inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('spellcheck', 'false');
     wrapper.replaceChild(inp, oldInput);
 
     var clearBtn = wrapper.querySelector('.search-clear');
@@ -4048,141 +4051,206 @@ document.addEventListener('click', (e) => {
       clearBtn.type = 'button';
       clearBtn.className = 'search-clear';
       clearBtn.setAttribute('aria-label', 'Тозалаш');
-      clearBtn.hidden = true;
-      clearBtn.textContent = '\u00D7';
+      clearBtn.innerHTML = '&times;';
       wrapper.appendChild(clearBtn);
     }
+    clearBtn.hidden = true;
 
     var liveActive = false;
-    var snapshot = null;
+    var origNodes = [];
+    var resultsBox = null;
+    var savedScroll = 0;
     var timer = null;
-    var lastQuery = '';
+    var lastQ = '';
+    var allBooksCache = null;
+    var catMapCache = null;
 
     inp.addEventListener('input', onInput);
     inp.addEventListener('keydown', onKeyDown);
     clearBtn.addEventListener('click', onClear);
     window.addEventListener('hashchange', onHash);
+    window.addEventListener('focus', function () { allBooksCache = null; }, { passive: true });
 
     function onInput() {
       var q = inp.value.trim();
       clearBtn.hidden = !q;
       clearTimeout(timer);
       if (!q) {
-        lastQuery = '';
-        var hash = location.hash || '';
-        if (hash.indexOf('#/search/') === 0) location.hash = '#/';
-        else restoreView();
+        lastQ = '';
+        teardown();
         return;
       }
-      timer = setTimeout(function() { liveSearch(q); }, 160);
+      timer = setTimeout(function () { runSearch(q); }, 120);
     }
 
     function onKeyDown(e) {
       if (e.key === 'Escape' && inp.value) {
         e.preventDefault();
-        inp.value = '';
-        clearBtn.hidden = true;
-        lastQuery = '';
-        var hash = location.hash || '';
-        if (hash.indexOf('#/search/') === 0) location.hash = '#/';
-        else restoreView();
+        onClear();
       }
     }
 
     function onClear() {
       inp.value = '';
       clearBtn.hidden = true;
-      lastQuery = '';
-      var hash = location.hash || '';
-      if (hash.indexOf('#/search/') === 0) location.hash = '#/';
-      else restoreView();
+      lastQ = '';
+      teardown();
       inp.focus();
     }
 
     function onHash() {
       if (liveActive) {
-        document.body.classList.remove('live-search');
-        liveActive = false;
-        snapshot = null;
+        teardown(false);
       }
       var h = location.hash || '';
       if (h.indexOf('#/search/') === 0) {
         try {
           var q = decodeURIComponent(h.replace('#/search/', ''));
-          if (inp.value !== q) {
+          if (q && inp.value !== q) {
             inp.value = q;
-            clearBtn.hidden = !q;
+            clearBtn.hidden = false;
           }
-        } catch (err) {}
-      } else {
-        try { inp.blur(); } catch (err) {}
+        } catch (e) {}
       }
     }
 
-    async function liveSearch(q) {
-      if (q === lastQuery) return;
-      lastQuery = q;
+    function norm(s) {
+      if (s == null) return '';
+      var x = String(s).toLowerCase();
+      var map = {
+        'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z',
+        'и':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','о':'o','п':'p',
+        'р':'r','с':'s','т':'t','у':'u','ў':'o','ф':'f','х':'h','ҳ':'h','ц':'ts',
+        'ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya',
+        'ғ':'g'
+      };
+      x = x.replace(/[а-яёқғҳў]/g, function (ch) { return map[ch] || ch; });
+      x = x.replace(/[‘’`ʻʼ']/g, '');
+      x = x.replace(/w/g, 'v');
+      x = x.replace(/x/g, 'h');
+      x = x.replace(/\s+/g, ' ').trim();
+      return x;
+    }
+
+    function haystack(b, catMap) {
+      var cat = catMap && b.categoryId && catMap[b.categoryId] ? catMap[b.categoryId].name : '';
+      return norm([
+        b.title || '', b.author || '', b.tarjimon || '', b.muhaqqiq || '',
+        b.publisher || '', b.description || '', b.sources || '', cat || ''
+      ].join(' '));
+    }
+
+    function filterBooks(list, catMap, q) {
+      var tokens = norm(q).split(' ').filter(Boolean);
+      if (!tokens.length) return [];
+      return list.filter(function (b) {
+        var h = haystack(b, catMap);
+        for (var i = 0; i < tokens.length; i++) {
+          if (h.indexOf(tokens[i]) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    async function getAllBooks() {
+      if (allBooksCache && catMapCache) {
+        return { list: allBooksCache, catMap: catMapCache };
+      }
+      var res = await renderList({});
+      allBooksCache = (res && res.list) || [];
+      catMapCache = (res && res.catMap) || {};
+      return { list: allBooksCache, catMap: catMapCache };
+    }
+
+    async function runSearch(q) {
+      if (q === lastQ) return;
+      lastQ = q;
       try {
         var appEl = document.getElementById('app');
         if (!appEl) return;
 
         if (!liveActive) {
-          snapshot = { html: appEl.innerHTML, scrollY: window.scrollY || 0 };
+          savedScroll = window.scrollY || window.pageYOffset || 0;
+          origNodes = Array.prototype.slice.call(appEl.children);
+          origNodes.forEach(function (el) { el.style.display = 'none'; });
+          resultsBox = document.createElement('div');
+          resultsBox.id = 'ls-results';
+          resultsBox.className = 'ls-results';
+          appEl.appendChild(resultsBox);
           liveActive = true;
           document.body.classList.add('live-search');
+          window.scrollTo(0, 0);
         }
 
-        var res = null;
-        try {
-          if (typeof renderList === 'function') res = await renderList({ query: q });
-        } catch (e) { console.warn('[liveSearch] renderList error', e); }
-
-        var list = (res && res.list) || [];
-        var catMap = (res && res.catMap) || {};
+        var data = await getAllBooks();
+        var filtered = filterBooks(data.list, data.catMap, q);
 
         var listHtml = '';
-        if (list.length > 0) {
+        if (filtered.length > 0) {
           if (typeof booksAreaHtml === 'function') {
-            try { listHtml = booksAreaHtml(list, catMap); }
-            catch (e) { console.warn('[liveSearch] booksAreaHtml error', e); listHtml = fallbackList(list); }
+            try { listHtml = booksAreaHtml(filtered, data.catMap); }
+            catch (e) { listHtml = fallbackList(filtered); }
           } else {
-            listHtml = fallbackList(list);
+            listHtml = fallbackList(filtered);
           }
         }
 
-        appEl.innerHTML =
-          '<a href="#/" class="back-link">\u2190 \u041A\u0443\u0442\u0443\u0431\u0445\u043E\u043D\u0430</a>' +
-          '<div class="page-head"><div>' +
-            '<p class="page-eyebrow">\u049A\u0438\u0434\u0438\u0440\u0443\u0432</p>' +
-            '<h1 class="page-title">\u041D\u0430\u0442\u0438\u0436\u0430\u043B\u0430\u0440</h1>' +
-            '<p class="page-sub">\u00AB' + esc(q) + '\u00BB \u2014 ' + list.length + ' \u0442\u0430</p>' +
-          '</div></div>' +
-          (list.length > 0 ? listHtml :
-            '<div class="live-search-empty">' +
-              '<p class="live-search-empty-title">\u04B2\u0435\u0447 \u043D\u0430\u0440\u0441\u0430 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438</p>' +
-              '<p class="live-search-empty-sub">\u0411\u043E\u0448\u049B\u0430 \u0441\u045E\u0437 \u0431\u0438\u043B\u0430\u043D \u0438\u0437\u043B\u0430\u0431 \u043A\u045E\u0440\u0438\u043D\u0433</p>' +
-            '</div>');
+        var emptyHtml =
+          '<div class="ls-empty">' +
+            '<p class="ls-empty-title">«' + escapeHtml(q) + '» бўйича ҳеч нарса топилмади</p>' +
+            '<p class="ls-empty-sub">Бошқа сўз билан излаб кўринг ёки қуйидагилардан бирини танланг:</p>' +
+            '<div class="ls-chips">' +
+              '<button type="button" class="ls-chip" data-q="Ақида">Ақида</button>' +
+              '<button type="button" class="ls-chip" data-q="Уч асос">Уч асос</button>' +
+              '<button type="button" class="ls-chip" data-q="Олти асос">Олти асос</button>' +
+              '<button type="button" class="ls-chip" data-q="Ҳадис">Ҳадис</button>' +
+              '<button type="button" class="ls-chip" data-q="Фиқҳ">Фиқҳ</button>' +
+              '<button type="button" class="ls-chip" data-q="Одоб">Одоб</button>' +
+              '<button type="button" class="ls-chip" data-q="Тафсир">Тафсир</button>' +
+            '</div>' +
+          '</div>';
+
+        resultsBox.innerHTML =
+          '<div class="ls-header">' +
+            '<div class="ls-summary"><span class="ls-q">«' + escapeHtml(q) + '»</span> бўйича <b>' + filtered.length + ' та</b> китоб</div>' +
+            '<button type="button" class="ls-reset">Барчаси</button>' +
+          '</div>' +
+          (filtered.length ? listHtml : emptyHtml);
+
+        var resetBtn = resultsBox.querySelector('.ls-reset');
+        if (resetBtn) resetBtn.addEventListener('click', onClear);
+
+        resultsBox.querySelectorAll('.ls-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            var v = chip.getAttribute('data-q') || '';
+            inp.value = v;
+            clearBtn.hidden = !v;
+            lastQ = '';
+            runSearch(v);
+            inp.focus();
+          });
+        });
 
         try {
-          if (typeof bindBookRows === 'function') bindBookRows(function() {});
+          if (typeof bindBookRows === 'function') bindBookRows(function () {});
         } catch (e) {}
       } catch (err) {
-        console.warn('[liveSearch] error', err);
+        console.warn('[liveSearch v3] error', err);
       }
     }
 
-    function restoreView() {
+    function teardown(restoreScroll) {
       if (!liveActive) return;
       var appEl = document.getElementById('app');
-      if (!appEl || !snapshot) return;
-      appEl.innerHTML = snapshot.html;
-      try {
-        if (typeof bindBookRows === 'function') bindBookRows(function() {});
-      } catch (e) {}
-      document.body.classList.remove('live-search');
+      if (resultsBox && resultsBox.parentNode) resultsBox.parentNode.removeChild(resultsBox);
+      origNodes.forEach(function (el) { el.style.display = ''; });
+      resultsBox = null;
+      origNodes = [];
       liveActive = false;
-      try { window.scrollTo(0, snapshot.scrollY || 0); } catch (e) {}
-      snapshot = null;
+      document.body.classList.remove('live-search');
+      if (restoreScroll !== false && savedScroll) {
+        try { window.scrollTo(0, savedScroll); } catch (e) {}
+      }
     }
 
     function fallbackList(list) {
@@ -4191,25 +4259,25 @@ document.addEventListener('click', (e) => {
         var b = list[i];
         html += '<a class="book-row" href="#/book/' + b.id + '">' +
           '<div class="book-row-body">' +
-            '<div class="book-row-title">' + esc(b.title || '\u041D\u043E\u043C\u0441\u0438\u0437') + '</div>' +
-            '<div class="book-row-author">' + esc(b.author || '') + '</div>' +
+            '<div class="book-row-title">' + escapeHtml(b.title || 'Номсиз') + '</div>' +
+            '<div class="book-row-author">' + escapeHtml(b.author || '') + '</div>' +
           '</div></a>';
       }
       return html + '</div>';
     }
 
-    function esc(s) {
-      return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
         return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
       });
     }
 
-    console.log('[kitob] live search v2 ready');
+    console.log('[kitob] live search v3 ready');
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() { setTimeout(init, 300); });
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 300); });
   } else {
-    setTimeout(init, 300);
+    setTimeout(start, 300);
   }
 })();
