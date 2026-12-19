@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:17:06.066Z",
+  "exportedAt": "2026-12-19T01:18:22.141Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -451,6 +451,27 @@
       "fileUrl": "files/bmxtq8apun67b.pdf",
       "fileName": "Zulhijja oyini fazli.pdf",
       "coverUrl": "covers/bmxtq8apun67b.jpg"
+    },
+    {
+      "pid": "bmxtqa28znwms",
+      "title": "Qur'on karimda kelgan taqvo foydalari",
+      "author": "Muhammad Solih Usaymin",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abu Hojar Abdurahmon",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797643086254,
+      "updatedAt": 1797643102141,
+      "fileSize": 396915,
+      "fileUrl": "files/bmxtqa28znwms.pdf",
+      "fileName": "Копия_فوائد_التقوى_من_القرأن_الكريم.pdf",
+      "coverUrl": "covers/bmxtqa28znwms.jpg"
     }
   ]
 }
