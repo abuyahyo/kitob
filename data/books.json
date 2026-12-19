@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:28:32.372Z",
+  "exportedAt": "2026-12-19T02:35:03.157Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -859,6 +859,27 @@
       "fileUrl": "files/bmxtss9f14jtz.pdf",
       "fileName": "Jarh va ta’dil.pdf",
       "coverUrl": "covers/bmxtss9f14jtz.jpg"
+    },
+    {
+      "pid": "bmxtt0uq27gyz",
+      "title": "Umra haqida bazi masalalarni eslab o'tamiz",
+      "author": "Abu Zubayr Abdulbosit",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "Dilmurod o'g'li Ismoil",
+      "categoryId": "fiqh-umumiy",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647695476,
+      "updatedAt": 1797647703157,
+      "fileSize": 108575,
+      "fileUrl": "files/bmxtt0uq27gyz.pdf",
+      "fileName": "Новый документ_5.pdf",
+      "coverUrl": "covers/bmxtt0uq27gyz.jpg"
     }
   ]
 }
