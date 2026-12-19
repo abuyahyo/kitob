@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:51:47.460Z",
+  "exportedAt": "2026-12-19T03:52:00.389Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1027,6 +1027,27 @@
       "fileUrl": "files/bmxttdkezo0x5.pdf",
       "fileName": "Bismillahir Rohmanir Rohim.pdf",
       "coverUrl": "covers/bmxttdkezo0x5.jpg"
+    },
+    {
+      "pid": "bmxttc49jupxf",
+      "title": "Qiyomullayl sunnatlari",
+      "author": "Dilmurod o'g'li Ismoil",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "fiqh-ibodat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648221010,
+      "updatedAt": 1797652320389,
+      "fileSize": 756263,
+      "fileUrl": "files/bmxttc49jupxf.pdf",
+      "fileName": "Qiyom ul.pdf",
+      "coverUrl": "covers/bmxttc49jupxf.jpg"
     }
   ]
 }
