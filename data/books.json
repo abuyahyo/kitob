@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T18:57:22.503Z",
+  "exportedAt": "2026-12-19T18:57:27.054Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1001,13 +1001,14 @@
       "description": "",
       "sources": "",
       "textQuality": null,
-      "pages": null,
+      "pages": 44,
       "addedAt": 1797648409165,
-      "updatedAt": 1797652284764,
+      "updatedAt": 1797706647054,
       "fileSize": 298318,
       "fileUrl": "files/bmxttg5irb5hv.pdf",
       "fileName": "مشكلات الشباب.pdf",
-      "coverUrl": "covers/bmxttg5irb5hv.jpg"
+      "coverUrl": "covers/bmxttg5irb5hv.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bmxttdkezo0x5",
