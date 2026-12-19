@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T00:14:58.536Z",
+  "exportedAt": "2026-12-19T00:19:45.118Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -316,6 +316,28 @@
       "fileUrl": "files/bmxto0qd2szji.pdf",
       "fileName": "Zuhd va Targhib Kirill.pdf",
       "coverUrl": "covers/bmxto0qd2szji.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxto6w2yhdxi",
+      "title": "Уч асос",
+      "author": "Мухаммад Ибн Абдулваҳҳоб",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797639578971,
+      "updatedAt": 1797639585118,
+      "fileSize": 128890,
+      "fileUrl": "files/bmxto6w2yhdxi.pdf",
+      "fileName": "uch asos.pdf",
+      "coverUrl": "covers/bmxto6w2yhdxi.jpg",
       "preferPdf": true
     }
   ]
