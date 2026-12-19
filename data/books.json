@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:24:57.974Z",
+  "exportedAt": "2026-12-19T01:26:29.406Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -537,6 +537,28 @@
       "fileUrl": "files/bmxtqiim4yptq.pdf",
       "fileName": "Rahmonning bandalarining sifatlari.pdf",
       "coverUrl": "covers/bmxtqiim4yptq.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtqkp6tzocy",
+      "title": "Салафларнинг ёшларга васиятлари",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797643582520,
+      "updatedAt": 1797643589406,
+      "fileSize": 214519,
+      "fileUrl": "files/bmxtqkp6tzocy.pdf",
+      "fileName": "Salaflarning yoshlarga vasiyatlari.pdf",
+      "coverUrl": "covers/bmxtqkp6tzocy.jpg",
       "preferPdf": true
     }
   ]
