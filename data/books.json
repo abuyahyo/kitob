@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-18T23:31:55.786Z",
+  "exportedAt": "2026-12-19T00:07:04.427Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -229,6 +229,27 @@
       "fileName": "makaarim-akhlaq.pdf",
       "coverUrl": "covers/bmxtmhbl398b0.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "bmxtnpg21ivtt",
+      "title": "Ал-Жомиъ ас-Саҳиҳ",
+      "author": "Имом Бухорий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "Dilmurod o'g'li Ismoil",
+      "categoryId": "sunnat-kitoblar",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797638765134,
+      "updatedAt": 1797638824426,
+      "fileSize": 7788348,
+      "fileUrl": "files/bmxtnpg21ivtt.pdf",
+      "fileName": "buxoriy-sahih-toliq.pdf",
+      "coverUrl": "covers/bmxtnpg21ivtt.jpg"
     }
   ]
 }
