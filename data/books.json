@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T00:19:45.118Z",
+  "exportedAt": "2026-12-19T00:57:28.118Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -74,17 +74,18 @@
       "publisher": "",
       "muhaqqiq": "",
       "tarjimon": "Фазлиддин",
+      "tayyorlovchi": "",
       "categoryId": "nasihat",
       "description": "Толиби илмнинг нафси, даъват, илмни етказиш, юмшоқлик ва жамият олдидаги масъулиятлари ҳақидаги рисола ҳамда 8 та савол-жавоб.",
       "sources": "",
       "textQuality": null,
       "pages": null,
       "addedAt": 1797627696228,
-      "updatedAt": 1797627696228,
-      "fileSize": 56572,
-      "textUrl": "text/btolibiilm1.txt",
-      "fileName": "Толиби илмнинг масъулиятлари.txt",
-      "preferPdf": false
+      "updatedAt": 1797641848117,
+      "fileSize": 66202,
+      "fileUrl": "files/btolibiilm1.docx",
+      "fileName": "Tolibi ilimning mas’uliyatlari.docx",
+      "textUrl": "text/btolibiilm1.txt"
     },
     {
       "pid": "bqurontaqvo1",
