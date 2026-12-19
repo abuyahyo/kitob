@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:53:18.711Z",
+  "exportedAt": "2026-12-19T03:53:36.267Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1131,6 +1131,27 @@
       "fileUrl": "files/bmxtsnh0gok4t.pdf",
       "fileName": "Tashahhud sig'alari .pdf",
       "coverUrl": "covers/bmxtsnh0gok4t.jpg"
+    },
+    {
+      "pid": "bmxtskfizlqto",
+      "title": "Husni xulq manzumasi",
+      "author": "Omir Bahjat",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "adab-akhlaq",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797646929165,
+      "updatedAt": 1797652416266,
+      "fileSize": 265023,
+      "fileUrl": "files/bmxtskfizlqto.pdf",
+      "fileName": "Husni xulq.pdf",
+      "coverUrl": "covers/bmxtskfizlqto.jpg"
     }
   ]
 }
