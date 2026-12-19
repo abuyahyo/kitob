@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:50:47.440Z",
+  "exportedAt": "2026-12-19T03:51:24.764Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -985,6 +985,27 @@
       "fileUrl": "files/bmxttha9gpmfj.pdf",
       "fileName": "Документ (9).pdf",
       "coverUrl": "covers/bmxttha9gpmfj.jpg"
+    },
+    {
+      "pid": "bmxttg5irb5hv",
+      "title": "Yigitlarning Muammolari",
+      "author": "Muhammad Solih Usaymin",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abdussomad",
+      "tayyorlovchi": "",
+      "categoryId": "adab-akhlaq",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648409165,
+      "updatedAt": 1797652284764,
+      "fileSize": 298318,
+      "fileUrl": "files/bmxttg5irb5hv.pdf",
+      "fileName": "مشكلات الشباب.pdf",
+      "coverUrl": "covers/bmxttg5irb5hv.jpg"
     }
   ]
 }
