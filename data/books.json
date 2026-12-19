@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:51:36.030Z",
+  "exportedAt": "2026-12-19T01:55:24.275Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -670,6 +670,27 @@
       "fileName": "Shayxulislom Ibn Taymiya.pdf",
       "coverUrl": "covers/bmxtrgk5b96tq.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "bmxtrlayzfnhu",
+      "title": "Rahmonning bandalarining sifati",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abu Hojar Abdurahmon",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797645290299,
+      "updatedAt": 1797645324275,
+      "fileSize": 278376,
+      "fileUrl": "files/bmxtrlayzfnhu.pdf",
+      "fileName": "صِفَاتُ عِبَادِ الرَّحْمَٰنَ.pdf",
+      "coverUrl": "covers/bmxtrlayzfnhu.jpg"
     }
   ]
 }
