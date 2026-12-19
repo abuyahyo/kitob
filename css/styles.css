@@ -1959,9 +1959,23 @@ body.in-reader.focus-mode .pdf-viewer{padding-top:calc(env(safe-area-inset-top) 
 .ar-name{flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ar-count{flex-shrink:0;font-size:12.5px;font-weight:500;opacity:.7;padding:3px 9px;border-radius:999px;background:rgba(128,128,128,.09)}
 .ar-chev{flex-shrink:0;font-size:18px;line-height:1;opacity:.4;margin-left:-2px}
-.author-section .section-title{margin-top:26px}
-.author-section:first-of-type .section-title{margin-top:6px}
-.author-section .author-list{margin-top:0}
+.ar-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ar-main .ar-name{display:block}
+.ar-roles{display:flex;flex-wrap:wrap;gap:4px}
+.author-page-roles{margin:0 0 8px}
+.role-chip{
+  display:inline-flex;align-items:center;
+  padding:1px 8px;border-radius:999px;
+  font-size:.7rem;font-weight:600;line-height:1.6;
+  letter-spacing:.01em;white-space:nowrap;
+}
+.role-chip[data-role="author"]{background:rgba(13,91,70,.12);color:var(--primary)}
+.role-chip[data-role="tarjimon"]{background:rgba(180,120,10,.16);color:#8a5c00}
+.role-chip[data-role="tayyorlovchi"]{background:rgba(92,61,168,.14);color:#5b3ea8}
+:root[data-theme="dark"] .role-chip[data-role="author"]{background:rgba(75,190,150,.16);color:#7fd6b6}
+:root[data-theme="dark"] .role-chip[data-role="tarjimon"]{background:rgba(230,170,60,.18);color:#e8bf6a}
+:root[data-theme="dark"] .role-chip[data-role="tayyorlovchi"]{background:rgba(150,120,230,.2);color:#b9a6f2}
+.role-tabs{margin-bottom:12px}
 
 
 /* custom-select-sheet v117 */
