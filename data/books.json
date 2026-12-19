@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:52:23.919Z",
+  "exportedAt": "2026-12-19T03:52:50.922Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1089,6 +1089,27 @@
       "fileUrl": "files/bmxtsyxidc55i.pdf",
       "fileName": "Новый документ_8.pdf",
       "coverUrl": "covers/bmxtsyxidc55i.jpg"
+    },
+    {
+      "pid": "bmxtsvykfzxvg",
+      "title": "Qur’on sohiblariga tuhfa",
+      "author": "Abdulaziz Mansur",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "ilm-talib",
+      "description": "Qur'oni karim ma'nolarining tarjimasi va sharhi kitobidan",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647467291,
+      "updatedAt": 1797652370922,
+      "fileSize": 223599,
+      "fileUrl": "files/bmxtsvykfzxvg.pdf",
+      "fileName": "Қуръон соҳибларига туҳфа 0.2.pdf",
+      "coverUrl": "covers/bmxtsvykfzxvg.jpg"
     }
   ]
 }
