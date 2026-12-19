@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:40:13.080Z",
+  "exportedAt": "2026-12-19T02:49:17.455Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -922,6 +922,27 @@
       "fileUrl": "files/bmxtt7h1fb7ed.pdf",
       "fileName": "Imom Shofe.pdf",
       "coverUrl": "covers/bmxtt7h1fb7ed.jpg"
+    },
+    {
+      "pid": "bmxttj6f63gr0",
+      "title": "Masjidlarda makonatini qaytaring",
+      "author": "Solih ibn Fauvzan ibn Abdulloh Al Favzan",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648550449,
+      "updatedAt": 1797648557455,
+      "fileSize": 142150,
+      "fileUrl": "files/bmxttj6f63gr0.pdf",
+      "fileName": "Masjidlarda makonatini qaytaring.pdf",
+      "coverUrl": "covers/bmxttj6f63gr0.jpg"
     }
   ]
 }
