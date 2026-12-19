@@ -4022,3 +4022,194 @@ document.addEventListener('click', (e) => {
     if (window.console && console.warn) console.warn('scrollsave init error', e);
   }
 })();
+
+
+/* ===== UX FIX v2: live search ===== */
+(function() {
+  'use strict';
+  if (window.__kitobLiveSearchV2) return;
+  window.__kitobLiveSearchV2 = true;
+
+  function init() {
+    var oldInput = document.getElementById('global-search');
+    if (!oldInput) return setTimeout(init, 200);
+
+    var wrapper = oldInput.parentElement;
+    if (!wrapper) return;
+
+    // Clone input to detach old handlers (blur/hashchange/nav)
+    var inp = oldInput.cloneNode(true);
+    inp.value = '';
+    wrapper.replaceChild(inp, oldInput);
+
+    var clearBtn = wrapper.querySelector('.search-clear');
+    if (!clearBtn) {
+      clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'search-clear';
+      clearBtn.setAttribute('aria-label', 'Тозалаш');
+      clearBtn.hidden = true;
+      clearBtn.textContent = '\u00D7';
+      wrapper.appendChild(clearBtn);
+    }
+
+    var liveActive = false;
+    var snapshot = null;
+    var timer = null;
+    var lastQuery = '';
+
+    inp.addEventListener('input', onInput);
+    inp.addEventListener('keydown', onKeyDown);
+    clearBtn.addEventListener('click', onClear);
+    window.addEventListener('hashchange', onHash);
+
+    function onInput() {
+      var q = inp.value.trim();
+      clearBtn.hidden = !q;
+      clearTimeout(timer);
+      if (!q) {
+        lastQuery = '';
+        var hash = location.hash || '';
+        if (hash.indexOf('#/search/') === 0) location.hash = '#/';
+        else restoreView();
+        return;
+      }
+      timer = setTimeout(function() { liveSearch(q); }, 160);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape' && inp.value) {
+        e.preventDefault();
+        inp.value = '';
+        clearBtn.hidden = true;
+        lastQuery = '';
+        var hash = location.hash || '';
+        if (hash.indexOf('#/search/') === 0) location.hash = '#/';
+        else restoreView();
+      }
+    }
+
+    function onClear() {
+      inp.value = '';
+      clearBtn.hidden = true;
+      lastQuery = '';
+      var hash = location.hash || '';
+      if (hash.indexOf('#/search/') === 0) location.hash = '#/';
+      else restoreView();
+      inp.focus();
+    }
+
+    function onHash() {
+      if (liveActive) {
+        document.body.classList.remove('live-search');
+        liveActive = false;
+        snapshot = null;
+      }
+      var h = location.hash || '';
+      if (h.indexOf('#/search/') === 0) {
+        try {
+          var q = decodeURIComponent(h.replace('#/search/', ''));
+          if (inp.value !== q) {
+            inp.value = q;
+            clearBtn.hidden = !q;
+          }
+        } catch (err) {}
+      } else {
+        try { inp.blur(); } catch (err) {}
+      }
+    }
+
+    async function liveSearch(q) {
+      if (q === lastQuery) return;
+      lastQuery = q;
+      try {
+        var appEl = document.getElementById('app');
+        if (!appEl) return;
+
+        if (!liveActive) {
+          snapshot = { html: appEl.innerHTML, scrollY: window.scrollY || 0 };
+          liveActive = true;
+          document.body.classList.add('live-search');
+        }
+
+        var res = null;
+        try {
+          if (typeof renderList === 'function') res = await renderList({ query: q });
+        } catch (e) { console.warn('[liveSearch] renderList error', e); }
+
+        var list = (res && res.list) || [];
+        var catMap = (res && res.catMap) || {};
+
+        var listHtml = '';
+        if (list.length > 0) {
+          if (typeof booksAreaHtml === 'function') {
+            try { listHtml = booksAreaHtml(list, catMap); }
+            catch (e) { console.warn('[liveSearch] booksAreaHtml error', e); listHtml = fallbackList(list); }
+          } else {
+            listHtml = fallbackList(list);
+          }
+        }
+
+        appEl.innerHTML =
+          '<a href="#/" class="back-link">\u2190 \u041A\u0443\u0442\u0443\u0431\u0445\u043E\u043D\u0430</a>' +
+          '<div class="page-head"><div>' +
+            '<p class="page-eyebrow">\u049A\u0438\u0434\u0438\u0440\u0443\u0432</p>' +
+            '<h1 class="page-title">\u041D\u0430\u0442\u0438\u0436\u0430\u043B\u0430\u0440</h1>' +
+            '<p class="page-sub">\u00AB' + esc(q) + '\u00BB \u2014 ' + list.length + ' \u0442\u0430</p>' +
+          '</div></div>' +
+          (list.length > 0 ? listHtml :
+            '<div class="live-search-empty">' +
+              '<p class="live-search-empty-title">\u04B2\u0435\u0447 \u043D\u0430\u0440\u0441\u0430 \u0442\u043E\u043F\u0438\u043B\u043C\u0430\u0434\u0438</p>' +
+              '<p class="live-search-empty-sub">\u0411\u043E\u0448\u049B\u0430 \u0441\u045E\u0437 \u0431\u0438\u043B\u0430\u043D \u0438\u0437\u043B\u0430\u0431 \u043A\u045E\u0440\u0438\u043D\u0433</p>' +
+            '</div>');
+
+        try {
+          if (typeof bindBookRows === 'function') bindBookRows(function() {});
+        } catch (e) {}
+      } catch (err) {
+        console.warn('[liveSearch] error', err);
+      }
+    }
+
+    function restoreView() {
+      if (!liveActive) return;
+      var appEl = document.getElementById('app');
+      if (!appEl || !snapshot) return;
+      appEl.innerHTML = snapshot.html;
+      try {
+        if (typeof bindBookRows === 'function') bindBookRows(function() {});
+      } catch (e) {}
+      document.body.classList.remove('live-search');
+      liveActive = false;
+      try { window.scrollTo(0, snapshot.scrollY || 0); } catch (e) {}
+      snapshot = null;
+    }
+
+    function fallbackList(list) {
+      var html = '<div class="books-list">';
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        html += '<a class="book-row" href="#/book/' + b.id + '">' +
+          '<div class="book-row-body">' +
+            '<div class="book-row-title">' + esc(b.title || '\u041D\u043E\u043C\u0441\u0438\u0437') + '</div>' +
+            '<div class="book-row-author">' + esc(b.author || '') + '</div>' +
+          '</div></a>';
+      }
+      return html + '</div>';
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+
+    console.log('[kitob] live search v2 ready');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { setTimeout(init, 300); });
+  } else {
+    setTimeout(init, 300);
+  }
+})();
