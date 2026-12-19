@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:49:17.455Z",
+  "exportedAt": "2026-12-19T02:51:00.483Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -943,6 +943,27 @@
       "fileUrl": "files/bmxttj6f63gr0.pdf",
       "fileName": "Masjidlarda makonatini qaytaring.pdf",
       "coverUrl": "covers/bmxttj6f63gr0.jpg"
+    },
+    {
+      "pid": "bmxttl7o37t5a",
+      "title": "Олти асос",
+      "author": "Мухаммад Ибн Абдулваҳҳоб",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648645320,
+      "updatedAt": 1797648660483,
+      "fileSize": 105606,
+      "fileUrl": "files/bmxttl7o37t5a.pdf",
+      "fileName": "Документ (11).pdf",
+      "coverUrl": "covers/bmxttl7o37t5a.jpg"
     }
   ]
 }
