@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:15:25.146Z",
+  "exportedAt": "2026-12-19T01:15:51.711Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -424,7 +424,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797642914585,
-      "updatedAt": 1797642925146,
+      "updatedAt": 1797642951711,
       "fileSize": 209723,
       "fileUrl": "files/bmxtq6dss13hp.pdf",
       "fileName": "Arafa-kunining-fazilatlari.pdf",
