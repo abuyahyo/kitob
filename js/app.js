@@ -4281,3 +4281,54 @@ document.addEventListener('click', (e) => {
     setTimeout(start, 300);
   }
 })();
+
+/* ===== HERO UX: hide download button (JS fallback) ===== */
+(function() {
+  'use strict';
+  if (window.__kitobHeroV5) return;
+  window.__kitobHeroV5 = true;
+
+  function hideAll() {
+    var patterns = [
+      '#btn-export', '#btn-download', '#btn-backup',
+      '.btn-export', '.btn-download', '.btn-backup',
+      'button[id*="export" i]', 'button[id*="download" i]', 'button[id*="backup" i]',
+      'button[class*="export" i]', 'button[class*="download" i]', 'button[class*="backup" i]',
+      'a[download]'
+    ];
+
+    patterns.forEach(function(sel) {
+      try {
+        document.querySelectorAll(sel).forEach(function(el) {
+          el.style.display = 'none';
+        });
+      } catch (e) {}
+    });
+
+    try {
+      document.querySelectorAll('button, a').forEach(function(el) {
+        var t = ((el.getAttribute('title') || '') + ' ' +
+                 (el.getAttribute('aria-label') || '')).toLowerCase();
+        if (/download|export|backup|юклаб|юклаш/.test(t)) {
+          el.style.display = 'none';
+        }
+      });
+    } catch (e) {}
+  }
+
+  function schedule() {
+    setTimeout(hideAll, 100);
+    setTimeout(hideAll, 400);
+    setTimeout(hideAll, 1000);
+    setTimeout(hideAll, 2500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedule);
+  } else {
+    schedule();
+  }
+
+  window.addEventListener('hashchange', schedule);
+  window.addEventListener('load', schedule);
+})();
