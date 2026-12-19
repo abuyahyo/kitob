@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:08:30.427Z",
+  "exportedAt": "2026-12-19T02:11:09.335Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -733,6 +733,27 @@
       "fileUrl": "files/bmxts2p12qjl4.pdf",
       "fileName": "Tolib ilm qiladigon niyatlari. .pdf",
       "coverUrl": "covers/bmxts2p12qjl4.jpg"
+    },
+    {
+      "pid": "bmxts65piml7w",
+      "title": "Hasad va uning xavfihaqida risola (qisqa variant)",
+      "author": "Dilmurod o'g'li Ismoil",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797646263190,
+      "updatedAt": 1797646269335,
+      "fileSize": 75259,
+      "fileUrl": "files/bmxts65piml7w.pdf",
+      "fileName": "Hasad.pdf",
+      "coverUrl": "covers/bmxts65piml7w.jpg"
     }
   ]
 }
