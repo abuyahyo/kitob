@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v168';
+const CACHE_NAME = 'kitob-v169';
 const VENDOR_CACHE = 'kitob-vendor-v2';
 
 // Тез ўзгарадиган асосий илова файллари (ҳар янгиланишда янгиланади)

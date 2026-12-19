@@ -550,8 +550,15 @@ function bookCard(book, cat) {
  return { list, catMap, cats };
  }
 
- function filterBarHtml(cats, selectedCat, authors) {
- const hasFilters = !!(selectedCat || state.filterAuthor);
+ function filterBarHtml(cats, selectedCat, authors, books) {
+ const hasFilters = git pull --rebase origin main(selectedCat || state.filterAuthor);
+ const roleMap = books ? peopleRoleMap(books) : new Map();
+ const authorLabel = (a) => {
+  const rec = roleMap.get(a);
+  if (!rec || !rec.roles || !rec.roles.size) return displayPerson(a);
+  const roleStr = PEOPLE_ROLE_ORDER.filter((r) => rec.roles.has(r)).map((r) => PEOPLE_ROLE_LABELS[r]).join(', ');
+  return `${displayPerson(a)} (${roleStr})`;
+ };
  return `
  <div class="filters${hasFilters ? ' has-active' : ''}">
  <label class="filter-field">
@@ -565,7 +572,7 @@ function bookCard(book, cat) {
  <span class="filter-label">Муаллиф</span>
  <select id="f-author">
  <option value="">Барчаси</option>
- ${(authors || []).map((a) => `<option value="${esc(a)}" data-person="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(displayPerson(a))}</option>`).join('')}
+ ${(authors || []).map((a) => `<option value="${esc(a)}" data-person="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(authorLabel(a))}</option>`).join('')}
  </select>
  </label>
  <div class="filters-end">
@@ -689,7 +696,7 @@ function bookCard(book, cat) {
  <div class="sub-chips">
  ${children.map((c) => `<a class="sub-chip" href="#/category/${c.id}">${esc(c.name)} <b>${childCounts[c.id] || 0}</b></a>`).join('')}
  </div>` : ''}
- ${filterBarHtml(cats, catId, authors)}
+ ${filterBarHtml(cats, catId, authors, allBooks)}
  ${list.length ? booksAreaHtml(list, catMap)
  : emptyState(ICO.inbox, 'Бу туркумда ҳозирча китоб йўқ', 'Туркум ичидаги китоблар шу ерда кўринади')}
  `;
@@ -700,7 +707,8 @@ function bookCard(book, cat) {
 
  async function renderFavorites() {
  const { list, catMap, cats } = await renderList({ favorite: true, author: state.filterAuthor, categoryId: state.filterCategory });
- const authors = uniqueAuthors(await dbGetAll('books'));
+ const allBooks = await dbGetAll('books');
+ const authors = uniqueAuthors(allBooks);
  $app.innerHTML = `
  <div class="page-head">
    <div>
@@ -799,7 +807,7 @@ function bookCard(book, cat) {
  const hasFilters = !!(state.filterCategory || state.filterAuthor);
  const shown = hasFilters ? `${list.length} / ${books.length} та китоб` : `${books.length} та китоб`;
  const body = `
- ${filterBarHtml(cats, state.filterCategory, authors)}
+ ${filterBarHtml(cats, state.filterCategory, authors, books)}
  ${list.length ? booksAreaHtml(list, catMap)
  : emptyState(ICO.library, 'Бу йўналишда китоб йўқ', 'Фильтрни ўзгартириб кўринг ёки янги китоб қўшинг', emptyAction)}`;
 
