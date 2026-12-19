@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:52:48.540Z",
+  "exportedAt": "2026-12-19T14:53:42.053Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1452,6 +1452,27 @@
       "fileUrl": "files/bmxujdlbust2q.pdf",
       "fileName": "Документ (10).pdf",
       "coverUrl": "covers/bmxujdlbust2q.jpg"
+    },
+    {
+      "pid": "bmxujesufkuv0",
+      "title": "Исломни Бузувчи амаллар",
+      "author": "Мухаммад Ибн Абдулваҳҳоб",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797692016179,
+      "updatedAt": 1797692022053,
+      "fileSize": 84397,
+      "fileUrl": "files/bmxujesufkuv0.pdf",
+      "fileName": "Документ (18).pdf",
+      "coverUrl": "covers/bmxujesufkuv0.jpg"
     }
   ]
 }
