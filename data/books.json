@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:22:39.116Z",
+  "exportedAt": "2026-12-19T01:24:48.302Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -515,6 +515,28 @@
       "fileUrl": "files/bmxtqfhu4eedy.pdf",
       "fileName": "Фарзанд тарбиясидаги 10 асос.pdf",
       "coverUrl": "covers/bmxtqfhu4eedy.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtqiim4yptq",
+      "title": "Раҳмон бандаларининг сифатлари",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797643480688,
+      "updatedAt": 1797643488302,
+      "fileSize": 129890,
+      "fileUrl": "files/bmxtqiim4yptq.pdf",
+      "fileName": "Rahmonning bandalarining sifatlari.pdf",
+      "coverUrl": "covers/bmxtqiim4yptq.jpg",
       "preferPdf": true
     }
   ]
