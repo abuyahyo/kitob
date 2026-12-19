@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T00:10:47.032Z",
+  "exportedAt": "2026-12-19T00:12:16.750Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -272,6 +272,28 @@
       "fileUrl": "files/bmxtnv8e6vdjx.pdf",
       "fileName": "Madina fazilati.pdf",
       "coverUrl": "covers/bmxtnv8e6vdjx.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtnxa8453tj",
+      "title": "Ибодат рисоласи (талхиси)",
+      "author": "Шайхул Ислом Ибн Таймия",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797639130698,
+      "updatedAt": 1797639136750,
+      "fileSize": 108628,
+      "fileUrl": "files/bmxtnxa8453tj.pdf",
+      "fileName": "Ibodat Kirill v3.pdf",
+      "coverUrl": "covers/bmxtnxa8453tj.jpg",
       "preferPdf": true
     }
   ]
