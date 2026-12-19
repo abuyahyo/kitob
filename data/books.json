@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T04:02:50.312Z",
+  "exportedAt": "2026-12-19T04:03:55.735Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1194,6 +1194,28 @@
       "fileUrl": "files/bmxtqhbgny634.pdf",
       "fileName": "Nafs Tarbiyasidagi 10 Asos.pdf",
       "coverUrl": "covers/bmxtqhbgny634.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtqblwnd9da",
+      "title": "Истиғфорлар саййиди",
+      "author": "Шайхул Ислом Ибн Таймия",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "dua-zikr",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797643158408,
+      "updatedAt": 1797653035735,
+      "fileSize": 374915,
+      "fileUrl": "files/bmxtqblwnd9da.pdf",
+      "fileName": "Sayyidul Istigfor sharhi.pdf",
+      "coverUrl": "covers/bmxtqblwnd9da.jpg",
       "preferPdf": true
     }
   ]
