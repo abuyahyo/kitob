@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:36:50.000Z",
+  "exportedAt": "2026-12-19T14:52:48.540Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1431,6 +1431,27 @@
       "fileSize": 11446543,
       "fileUrl": "files/bislomodoblari.pdf",
       "fileName": "Islom_odoblari.pdf"
+    },
+    {
+      "pid": "bmxujdlbust2q",
+      "title": "Тўрт қоида",
+      "author": "Мухаммад Ибн Абдулваҳҳоб",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797691960434,
+      "updatedAt": 1797691968540,
+      "fileSize": 210922,
+      "fileUrl": "files/bmxujdlbust2q.pdf",
+      "fileName": "Документ (10).pdf",
+      "coverUrl": "covers/bmxujdlbust2q.jpg"
     }
   ]
 }
