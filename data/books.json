@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:52:50.922Z",
+  "exportedAt": "2026-12-19T03:53:18.711Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1110,6 +1110,27 @@
       "fileUrl": "files/bmxtsvykfzxvg.pdf",
       "fileName": "Қуръон соҳибларига туҳфа 0.2.pdf",
       "coverUrl": "covers/bmxtsvykfzxvg.jpg"
+    },
+    {
+      "pid": "bmxtsnh0gok4t",
+      "title": "Tashahhud sig'alari",
+      "author": "Dilmurod o'g'li Ismoil",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "fiqh-ibodat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647071191,
+      "updatedAt": 1797652398711,
+      "fileSize": 137841,
+      "fileUrl": "files/bmxtsnh0gok4t.pdf",
+      "fileName": "Tashahhud sig'alari .pdf",
+      "coverUrl": "covers/bmxtsnh0gok4t.jpg"
     }
   ]
 }
