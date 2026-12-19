@@ -755,10 +755,8 @@ function bookCard(book, cat) {
  ? `<div class="author-list">${list.map((rec) => {
    const name = rec.name;
    const shownName = displayPerson(name);
-   const ch = (shownName || name || '?').trim().charAt(0).toUpperCase();
    const roles = PEOPLE_ROLE_ORDER.filter((r) => rec.roles.has(r));
    return `<a class="author-row" href="#/author/${encodeURIComponent(name)}">
-     <span class="ar-avatar" data-no-translit data-person-avatar="${esc(name)}">${esc(ch)}</span>
      <span class="ar-main">
        <span class="ar-name ${isArabic(name) ? 'arabic' : ''}" data-person="${esc(name)}">${esc(shownName)}</span>
        <span class="ar-roles">${roles.map((r) => `<span class="role-chip" data-role="${r}">${PEOPLE_ROLE_LABELS[r]}</span>`).join('')}</span>
@@ -1294,11 +1292,6 @@ function refreshPersonNames() {
     const raw = el.getAttribute('data-person') || '';
     const next = personDisplayForMode(raw, mode);
     if (el.textContent !== next) el.textContent = next;
-  });
-  document.querySelectorAll('[data-person-avatar]').forEach((el) => {
-    const raw = el.getAttribute('data-person-avatar') || '';
-    const ch = (personDisplayForMode(raw, mode) || raw || '?').trim().charAt(0).toUpperCase();
-    if (el.textContent !== ch) el.textContent = ch;
   });
 }
 
