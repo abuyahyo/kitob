@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T00:57:28.118Z",
+  "exportedAt": "2026-12-19T01:05:27.311Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -225,10 +225,10 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797636706483,
-      "updatedAt": 1797638956934,
-      "fileSize": 402956,
+      "updatedAt": 1797642327311,
+      "fileSize": 352885,
       "fileUrl": "files/bmxtmhbl398b0.pdf",
-      "fileName": "makaarim-akhlaq.pdf",
+      "fileName": "مَكارِمُ لأخْلاَقِ.pdf",
       "coverUrl": "covers/bmxtmhbl398b0.jpg",
       "preferPdf": true
     },
