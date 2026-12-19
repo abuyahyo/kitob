@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:55:06.709Z",
+  "exportedAt": "2026-12-19T14:55:41.081Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1489,7 +1489,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797692100578,
-      "updatedAt": 1797692106709,
+      "updatedAt": 1797692141081,
       "fileSize": 661093,
       "fileUrl": "files/bmxujglyxsuha.pdf",
       "fileName": "Doc1.pdf",
