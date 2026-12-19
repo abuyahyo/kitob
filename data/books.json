@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:11:41.627Z",
+  "exportedAt": "2026-12-19T14:15:42.261Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1348,6 +1348,27 @@
       "fileName": "Arafa kunidagi 55 foyda uzbek.pdf",
       "coverUrl": "covers/bmxuhqziew3he.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "bmxufumxumdcj",
+      "title": "Istig'for bilan davolanish",
+      "author": "Ҳасан Ибн Аҳмад Ибн Ҳаммам",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abu Hojar Abdurahmon",
+      "tayyorlovchi": "",
+      "categoryId": "tazkiya",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797686036582,
+      "updatedAt": 1797689742261,
+      "fileSize": 740305,
+      "fileUrl": "files/bmxufumxumdcj.pdf",
+      "fileName": "Itig'for bilan Davolanish..pdf",
+      "coverUrl": "covers/bmxufumxumdcj.jpg"
     }
   ]
 }
