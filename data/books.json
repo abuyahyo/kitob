@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:15:42.261Z",
+  "exportedAt": "2026-12-19T14:16:16.874Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1369,6 +1369,27 @@
       "fileUrl": "files/bmxufumxumdcj.pdf",
       "fileName": "Itig'for bilan Davolanish..pdf",
       "coverUrl": "covers/bmxufumxumdcj.jpg"
+    },
+    {
+      "pid": "bmxufs23wxiew",
+      "title": "Kundalik sunnatlar",
+      "author": "Dilmurod o'g'li Ismoil",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "fiqh-ibodat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797685916747,
+      "updatedAt": 1797689776874,
+      "fileSize": 14899865,
+      "fileUrl": "files/bmxufs23wxiew.pdf",
+      "fileName": "Kundalik_sunnatlar.pdf",
+      "coverUrl": "covers/bmxufs23wxiew.jpg"
     }
   ]
 }
