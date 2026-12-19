@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:11:24.413Z",
+  "exportedAt": "2026-12-19T14:11:41.627Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1325,6 +1325,28 @@
       "fileUrl": "files/bmxuhu9txv48i.pdf",
       "fileName": "Oʻlimdan soʻng davom etadigan 10 ta amal.pdf",
       "coverUrl": "covers/bmxuhu9txv48i.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxuhqziew3he",
+      "title": "Арафа кунидаги 55 фойда",
+      "author": "Солиҳ Мунажжид",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "fiqh-ibodat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797689225773,
+      "updatedAt": 1797689501627,
+      "fileSize": 175502,
+      "fileUrl": "files/bmxuhqziew3he.pdf",
+      "fileName": "Arafa kunidagi 55 foyda uzbek.pdf",
+      "coverUrl": "covers/bmxuhqziew3he.jpg",
       "preferPdf": true
     }
   ]
