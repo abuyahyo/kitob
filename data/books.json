@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:53:36.267Z",
+  "exportedAt": "2026-12-19T04:01:47.839Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1152,6 +1152,27 @@
       "fileUrl": "files/bmxtskfizlqto.pdf",
       "fileName": "Husni xulq.pdf",
       "coverUrl": "covers/bmxtskfizlqto.jpg"
+    },
+    {
+      "pid": "bmxtrtqh1pbyc",
+      "title": "Qanday qilib banda Parvardigoriga shukr qiluvchi bo‘lishi va shukr qiluvchilarning fazliga yetishi mumkin?",
+      "author": "Abdulaziz Al Mutayriy",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Abu Hojar Abdurahmon",
+      "tayyorlovchi": "",
+      "categoryId": "tazkiya",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797645683751,
+      "updatedAt": 1797652907839,
+      "fileSize": 207447,
+      "fileUrl": "files/bmxtrtqh1pbyc.pdf",
+      "fileName": "Banda_qanday_qilib_robbisi_uchun_chukur_qiluchi_bòladi_va_shukur.pdf",
+      "coverUrl": "covers/bmxtrtqh1pbyc.jpg"
     }
   ]
 }
