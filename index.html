@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Golos+Text:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=31">
+  <link rel="stylesheet" href="css/styles.css?v=159">
 </head>
 <body>
   <aside id="sidebar" class="sidebar" aria-label="Ён меню">
@@ -56,7 +56,6 @@
     </header>
 
     <main id="app" class="container"></main>
-
   </div>
 
   <nav class="bottom-nav" aria-label="Пастки меню">
@@ -68,15 +67,31 @@
   <div id="modal-root"></div>
   <div id="toast-root"></div>
 
-  <script src="js/app.js?v=31"></script>
-  <script type="module">
-    import * as pdfjsLib from './js/pdf.mjs';
-    window.pdfjsLib = pdfjsLib;
-    pdfjsLib.GlobalWorkerOptions.workerSrc = './js/pdf.worker.mjs';
+  <script>
+    window.pdfjsReady = new Promise((resolve) => {
+      window.__resolvePdfjs = resolve;
+    });
   </script>
+  <script type="module">
+    try {
+      const pdfjsLib = await import('./js/pdf.mjs');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = './js/pdf.worker.mjs';
+      window.pdfjsLib = pdfjsLib;
+      window.__resolvePdfjs?.(pdfjsLib);
+      window.dispatchEvent(new Event('pdfjs-ready'));
+    } catch (err) {
+      console.error('PDF.js юкланмади:', err);
+      window.__resolvePdfjs?.(null);
+    }
+  </script>
+  <script src="js/app.js?v=159"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js', { updateViaCache: 'none' })
+          .catch((err) => console.warn('Service Worker рўйхатдан ўтмади:', err));
+      });
     }
   </script>
 </body>
