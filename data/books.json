@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:51:00.483Z",
+  "exportedAt": "2026-12-19T03:50:47.440Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -964,6 +964,27 @@
       "fileUrl": "files/bmxttl7o37t5a.pdf",
       "fileName": "Документ (11).pdf",
       "coverUrl": "covers/bmxttl7o37t5a.jpg"
+    },
+    {
+      "pid": "bmxttha9gpmfj",
+      "title": "Ажрумия матни",
+      "author": "Абу Абдуллоҳ Давуд Ибн Давуд Синхажий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "arab-tili",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648462318,
+      "updatedAt": 1797652247440,
+      "fileSize": 323529,
+      "fileUrl": "files/bmxttha9gpmfj.pdf",
+      "fileName": "Документ (9).pdf",
+      "coverUrl": "covers/bmxttha9gpmfj.jpg"
     }
   ]
 }
