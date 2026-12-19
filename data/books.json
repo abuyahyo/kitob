@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T20:08:10.221Z",
+  "exportedAt": "2026-12-19T20:09:16.458Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1540,7 +1540,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797692534530,
-      "updatedAt": 1797708078727,
+      "updatedAt": 1797710956458,
       "fileSize": 775920,
       "fileUrl": "files/bmxujpwkz9545.pdf",
       "fileName": "شرح_الأحاديث_الفضائل_والآداب_من_الكتاب_الأذكار_والآداب_وترجمته.pdf",
