@@ -2076,3 +2076,14 @@ body.in-reader.focus-mode .pdf-viewer{padding-top:calc(env(safe-area-inset-top) 
 @media (max-width: 768px) {
   #app, main.container { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
 }
+
+/* hide header download button */
+header [download],
+header [id*="download" i],
+header [class*="download" i],
+header [aria-label*="юклаб" i],
+header [title*="юклаб" i],
+header [aria-label*="download" i],
+header [title*="download" i] {
+  display: none !important;
+}
