@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:20:41.436Z",
+  "exportedAt": "2026-12-19T01:20:48.758Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -488,7 +488,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797643232257,
-      "updatedAt": 1797643241436,
+      "updatedAt": 1797643248758,
       "fileSize": 125957,
       "fileUrl": "files/bmxtqd6vsxeml.pdf",
       "fileName": "Аҳли Сунна биродарларга насиҳат.pdf",
