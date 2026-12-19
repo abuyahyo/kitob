@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:37:00.498Z",
+  "exportedAt": "2026-12-19T02:37:51.999Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -888,7 +888,7 @@
       "year": "",
       "publisher": "",
       "muhaqqiq": "",
-      "tarjimon": "",
+      "tarjimon": "Anvar Ahmad",
       "tayyorlovchi": "Dilmurod o'g'li Ismoil",
       "categoryId": "hadis-ulum",
       "description": "",
@@ -896,7 +896,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797647786625,
-      "updatedAt": 1797647820498,
+      "updatedAt": 1797647871999,
       "fileSize": 4265274,
       "fileUrl": "files/bmxtt2sw4pt3l.pdf",
       "fileName": "bayquniyya (2).pdf",
