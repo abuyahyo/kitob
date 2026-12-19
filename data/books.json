@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:33:23.689Z",
+  "exportedAt": "2026-12-19T14:36:50.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1411,6 +1411,26 @@
       "fileUrl": "files/bmxufr5p7dchq.pdf",
       "fileName": "Muxtasar Tafsir 30 juz.pdf",
       "coverUrl": "covers/bmxufr5p7dchq.jpg"
+    },
+    {
+      "pid": "bislomodoblari",
+      "title": "Ислом одоблари",
+      "author": "Ваҳид Ибн Абдуссалом Балий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "adab-akhlaq",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797691010631,
+      "updatedAt": 1797691010631,
+      "fileSize": 11446543,
+      "fileUrl": "files/bislomodoblari.pdf",
+      "fileName": "Islom_odoblari.pdf"
     }
   ]
 }
