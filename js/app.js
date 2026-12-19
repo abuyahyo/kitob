@@ -2778,7 +2778,7 @@ function canReadText(book) {
  <div class="pdf-search-row">
  <div class="pdf-search-input-wrap">
  <span class="pdf-search-ico">${ICO.search}</span>
- <input type="search" id="pdf-q" placeholder="Сўз ёки ибора киритинг…" autocomplete="off" enterkeyhint="search" aria-label="Қидирув сўзи">
+ <input type="search" id="pdf-q" placeholder="Сўз ёки ибора киритинг…" autocomplete="off" enterkeyhint="search" aria-label="Қидирув сўзи" spellcheck="false" autocapitalize="none">
  <button class="pdf-search-clear" id="pdf-qclear" type="button" aria-label="Тозалаш" hidden>${ICO.close}</button>
  </div>
  <button class="btn btn-primary pdf-search-go" id="pdf-go" type="button">Топиш</button>
@@ -2992,7 +2992,7 @@ function canReadText(book) {
  setSearchStatus(hintText);
  if (searchResults) searchResults.innerHTML = idleHtml;
  if (searchClear && searchInput) searchClear.hidden = !searchInput.value;
- if (searchInput) { try { searchInput.focus(); searchInput.select(); } catch (err) {} }
+ if (searchInput) { try { searchInput.focus(); } catch (err) {} }
  }
  async function runPdfSearch() {
  if (!searchResults) return;
