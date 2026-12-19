@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T20:06:52.909Z",
+  "exportedAt": "2026-12-19T20:08:10.221Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -832,13 +832,14 @@
       "description": "",
       "sources": "",
       "textQuality": null,
-      "pages": null,
+      "pages": 24,
       "addedAt": 1797647223485,
-      "updatedAt": 1797708078727,
+      "updatedAt": 1797710890221,
       "fileSize": 265781,
       "fileUrl": "files/bmxtsqqdvcvjy.pdf",
       "fileName": "Mustafo ﷺ sahih siyratlaridan tanlab olingan tamoyillar.pdf",
-      "coverUrl": "covers/bmxtsqqdvcvjy.jpg"
+      "coverUrl": "covers/bmxtsqqdvcvjy.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bmxtss9f14jtz",
