@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:54:21.877Z",
+  "exportedAt": "2026-12-19T14:55:06.709Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1473,6 +1473,27 @@
       "fileUrl": "files/bmxujesufkuv0.pdf",
       "fileName": "Документ (18).pdf",
       "coverUrl": "covers/bmxujesufkuv0.jpg"
+    },
+    {
+      "pid": "bmxujglyxsuha",
+      "title": "Aqidada omma xalq uchun muhim darslar",
+      "author": "Ahmad ibn Muhammad ibn as-Sodiq an-Najjar",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797692100578,
+      "updatedAt": 1797692106709,
+      "fileSize": 661093,
+      "fileUrl": "files/bmxujglyxsuha.pdf",
+      "fileName": "Doc1.pdf",
+      "coverUrl": "covers/bmxujglyxsuha.jpg"
     }
   ]
 }
