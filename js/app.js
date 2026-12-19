@@ -1720,20 +1720,21 @@ function startUiScriptObserver() {
 
  const AI_TEXT_PROMPT = [
  'Булар бир китобнинг кетма-кет саҳифаларининг расмлари.',
- 'Расмлардаги матнни тўлиқ чиқариб олинг ва қуйидагича қайта ишланг:',
- '- Имловий хатоларни тўлиқ тузатинг, тиниш белгиларини қўйиб, қаторларни тартибга келтиринг.',
- '- Саҳифа рақамлари, колонтитуллар ва нашриёт штампларини олиб ташланг.',
- '- Асл матнга ўзгартириш киритманг: ҳадислар, арабча иборалар ва номлар айтилганидек сақлансин.',
+ 'Ҳар бир расмдаги матнни БИРМА-БИР, бирорта сўз ёки изоҳни туширмасдан чиқариб олинг:',
+ '- Арабча матн, оят, ҳадис, ҳаракат (ташкил) ва исмларни ҳарфма-ҳарф асл ҳолида сақланг — ўзгартирманг.',
+ '- Асосий матндаги аниқ OCR/босма хатоларини эҳтиёткорлик билан тузатинг, аммо сўз ёки жумла қўшманг/қирқманг.',
+ '- Ҳарф алифбосини сақланг (кириллчани кириллда, лотинчани лотинда қолдиринг).',
+ '- Ҳошия ва пастки изоҳларни (сноска) ўтказиб юборманг; фақат саҳифа рақамлари ва колонтитулларни олиб ташланг.',
  '- Сарлавҳаларни # билан белгиланг.',
- '- Ҳар бир манба саҳифани алоҳида чиқаринг: саҳифа матни олдидан ўз алоҳида қаторида @@SAHIFA@@ белгисини ёзинг (рақамсиз, фақат белги).',
- '- Фақат матнни қайтаринг, изоҳ ёки тушунтириш ёзманг.',
+ '- Ҳар бир манба саҳифа олдидан ўз алоҳида қаторида айнан @@SAHIFA@@ белгисини ёзинг (жами саҳифалар сонига тенг бўлсин).',
+ '- Фақат матнни қайтаринг, ўз изоҳингизни ёзманг.',
  ].join('\n');
 
  async function geminiExtract(pagesJpegB64, onProgress) {
  const key = geminiKey();
  if (!key) throw new Error('Gemini калити йўқ');
  const chunks = [];
- for (let i = 0; i < pagesJpegB64.length; i += 6) chunks.push(pagesJpegB64.slice(i, i + 6));
+ for (let i = 0; i < pagesJpegB64.length; i += 3) chunks.push(pagesJpegB64.slice(i, i + 3));
  const partsOut = [];
  let pgCounter = 1;
  for (let c = 0; c < chunks.length; c++) {
@@ -1746,7 +1747,7 @@ function startUiScriptObserver() {
  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
- body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.1 } }),
+ body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0 } }),
  });
  const j = await res.json().catch(() => null);
  if (!res.ok || !j || j.error) throw new Error('Gemini: ' + ((j && j.error && j.error.message) || 'HTTP ' + res.status));
@@ -2040,18 +2041,22 @@ function canReadText(book) {
  });
  }
  const langs = String(key).split('+').map((x) => x.trim()).filter(Boolean);
- let worker;
+ let worker, usedFallback = false;
  try {
  worker = await window.Tesseract.createWorker(langs.length > 1 ? langs : (langs[0] || 'uzb_cyrl'));
  } catch (err) {
- // Fallback: if mixed-language pack fails, try Arabic-only then Cyrillic-only.
+ usedFallback = true;
  const fallback = langs.includes('ara') ? 'ara' : (langs[0] || 'uzb_cyrl');
  worker = await window.Tesseract.createWorker(fallback);
  }
  try {
- await worker.setParameters({ preserve_interword_spaces: '1' });
+ await worker.setParameters({
+  preserve_interword_spaces: '1',
+  tessedit_pageseg_mode: '3',
+  user_defined_dpi: '300',
+ });
  } catch (err) { }
- ocrWorkers.set(key, worker);
+ if (!usedFallback) ocrWorkers.set(key, worker);
  return worker;
  }
 
@@ -2061,11 +2066,27 @@ function canReadText(book) {
  if (statusEl) statusEl.textContent = 'Бу саҳифа суратдан иборат экан — OCR бошланди (биринчи марта суст бўлиши мумкин)…';
  const worker = await getOcrWorker(lang || 'uzb_cyrl');
  const page = await doc.getPage(pg);
- const viewport = page.getViewport({ scale: 2.2 });
+ const baseVp = page.getViewport({ scale: 1 });
+ const ocrScale = Math.min(2.8, Math.max(2.0, 2200 / Math.max(baseVp.width, 1)));
+ const viewport = page.getViewport({ scale: ocrScale });
  const canvas = document.createElement('canvas');
  canvas.width = Math.round(viewport.width);
  canvas.height = Math.round(viewport.height);
- await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+ const ctx = canvas.getContext('2d', { willReadFrequently: true });
+ ctx.fillStyle = '#ffffff';
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+ await page.render({ canvasContext: ctx, viewport }).promise;
+ // Kontrastni oshirish va kulrang filtr (OCR aniqligini sezilarli oshiradi)
+ try {
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+   const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+   const v = g < 140 ? Math.max(0, (g - 20) * 0.85) : Math.min(255, g * 1.15);
+   d[i] = d[i + 1] = d[i + 2] = v;
+  }
+  ctx.putImageData(img, 0, 0);
+ } catch (e) {}
  const { data } = await worker.recognize(canvas);
  const text = cleanPageText(data.text || '');
  ocrTextCache.set(key, text);
