@@ -118,6 +118,21 @@
  function displayPerson(raw) {
  return personDisplayForMode(raw, getUiScript());
  }
+function displayTitle(raw) {
+  const s = String(raw == null ? '' : raw);
+  if (!s) return '';
+  const mode = getUiScript();
+  if (mode === 'lat') return /[\u0400-\u04FF]/.test(s) ? translitCyr2Lat(s) : s;
+  return /[a-zA-Z]/.test(s) ? translitLat2Cyr(s) : s;
+}
+function displayCatName(name) {
+  const s = String(name == null ? '' : name);
+  if (!s) return '';
+  const mode = getUiScript();
+  if (mode === 'lat') return /[\u0400-\u04FF]/.test(s) ? translitCyr2Lat(s) : s;
+  return /[a-zA-Z]/.test(s) ? translitLat2Cyr(s) : s;
+}
+
  function displayByline(b) {
  return displayPerson(bookByline(b));
  }
@@ -408,18 +423,18 @@
 
  function coverHtml(book, cat) {
  if (book.cover) {
- return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(book.title)}">`;
+ return `<img src="${trackUrl(URL.createObjectURL(book.cover))}" alt="${esc(displayTitle(book.title))}">`;
  }
  const coverUrl = safeUrl(book.coverUrl);
  if (coverUrl) {
- return `<img src="${esc(coverUrl)}" alt="${esc(book.title)}" loading="lazy">`;
+ return `<img src="${esc(coverUrl)}" alt="${esc(displayTitle(book.title))}" loading="lazy">`;
  }
  const catName = cat && cat.name ? cat.name : '';
  return `
  <div class="no-cover typo-cover">
  <div class="tc-frame">
  ${catName ? `<span class="tc-cat">${esc(catName)}</span>` : '<span class="tc-orn">✦</span>'}
- <div class="tc-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</div>
+ <div class="tc-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(displayTitle(book.title))}</div>
  ${book.author ? `<div class="tc-author ${isArabic(book.author) ? 'arabic' : ''}" data-person="${esc(book.author)}">${esc(displayPerson(book.author))}</div>` : ''}
  </div>
  </div>`;
@@ -456,9 +471,9 @@ function bookCard(book, cat) {
  ${incomplete ? '<span class="badge badge-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
  <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
- <div class="book-title">${esc(book.title || 'Номсиз китоб')}</div>
+ <div class="book-title">${esc(displayTitle(book.title) || 'Номсиз китоб')}</div>
  ${bookByline(book) ? `<div class="book-author" data-person="${esc(bookByline(book))}">${esc(displayByline(book))}</div>` : '<div class="book-author missing-text">Муаллиф/таржимон/тайёрловчи йўқ</div>'}
- ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : '<div class="book-cat missing-text">Туркум танланмаган</div>'}
+ ${cat ? `<div class="book-cat">${esc(displayCatName(cat.name))}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : '<div class="book-cat missing-text">Туркум танланмаган</div>'}
  
  </div>
  </a>`;
@@ -595,9 +610,9 @@ function bookCard(book, cat) {
  <a class="row-main" href="${bookDefaultHref(book)}">
  ${incomplete ? '<span class="row-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
  ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
- <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title || 'Номсиз китоб')}</span>
+ <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(displayTitle(book.title) || 'Номсиз китоб')}</span>
  <span class="row-author ${bookByline(book) ? '' : 'missing-text'}"${bookByline(book) ? ` data-person="${esc(bookByline(book))}"` : ''}>${esc(bookByline(book) ? displayByline(book) : 'Муаллиф/таржимон/тайёрловчи йўқ')}</span>
- <span class="row-cat ${cat ? '' : 'missing-text'}">${cat ? esc(cat.name) : 'Туркум танланмаган'}</span>
+ <span class="row-cat ${cat ? '' : 'missing-text'}">${cat ? esc(displayCatName(cat.name)) : 'Туркум танланмаган'}</span>
  ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size hide-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
  </a>
  </div>`;
@@ -663,7 +678,7 @@ function bookCard(book, cat) {
  <div class="page-head">
    <div>
      <p class="page-eyebrow">Туркум</p>
-     <h1 class="page-title">${esc(cat.name)}</h1>
+     <h1 class="page-title">${esc(displayCatName(cat.name))}</h1>
      <p class="page-sub">${list.length} та китоб</p>
    </div>
  </div>
@@ -832,8 +847,8 @@ function bookCard(book, cat) {
  <a href="${esc(bookBackHref(book.id))}" class="back-link">← Орқага</a>
  <div class="detail-card detail-v2">
    <div class="detail-info">
-     ${cat ? `<div class="detail-cat-eyebrow">${esc(cat.name)}</div>` : ''}
-     <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
+     ${cat ? `<div class="detail-cat-eyebrow">${esc(displayCatName(cat.name))}</div>` : ''}
+     <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(displayTitle(book.title))}</h2>
      ${(book.author || book.tarjimon || book.tayyorlovchi) ? `<p class="detail-author ${isArabic(bookByline(book)) ? 'arabic' : ''}" data-person="${esc(bookByline(book))}">${esc(displayByline(book))}</p>` : ''}
      <div class="detail-read-cta">
        ${canReadText(book) ? `<a class="cta-btn cta-primary" href="#/text/${book.id}">${ICO.bookOpen} <span>Матнни ўқиш</span></a>` : ''}
@@ -916,7 +931,7 @@ function bookCard(book, cat) {
  const modal = openModal(`
  <div class="confirm-box">
  <h3>Китобни ўчириш</h3>
- <p>«${esc(book.title)}» китобини чиндан ҳам ўчирасизми? Бу амални қайтариб бўлмайди.</p>
+ <p>«${esc(displayTitle(book.title))}» китобини чиндан ҳам ўчирасизми? Бу амални қайтариб бўлмайди.</p>
  <div class="modal-actions">
  <button class="btn btn-outline" id="c-cancel">Бекор қилиш</button>
  <button class="btn btn-danger" id="c-del">Ўчириш</button>
@@ -1834,7 +1849,7 @@ function startUiScriptObserver() {
  if (!geminiKey()) { toast('Созламаларда Gemini калитини сақланг (aistudio.google.com/apikey)'); return; }
  if (!ghToken()) { toast('Созламаларда GitHub токенини сақланг'); return; }
  const modal = openModal(`
- <h3>AI матн — ${esc(book.title)}</h3>
+ <h3>AI матн — ${esc(displayTitle(book.title))}</h3>
  <p id="ai-status">Саҳифа расмлари тайёрланмоқда…</p>
  <textarea id="ai-text-area" rows="14" style="display:none;width:100%"></textarea>
  <div class="modal-actions">
