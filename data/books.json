@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:14:28.211Z",
+  "exportedAt": "2026-12-19T01:15:25.146Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -407,6 +407,28 @@
       "fileUrl": "files/bmxtq58fmc8xo.pdf",
       "fileName": "Talbiya uzbek.pdf",
       "coverUrl": "covers/bmxtq58fmc8xo.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtq6dss13hp",
+      "title": "Арафа кунининг фазилатлари",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797642914585,
+      "updatedAt": 1797642925146,
+      "fileSize": 209723,
+      "fileUrl": "files/bmxtq6dss13hp.pdf",
+      "fileName": "Arafa-kunining-fazilatlari.pdf",
+      "coverUrl": "covers/bmxtq6dss13hp.jpg",
       "preferPdf": true
     }
   ]
