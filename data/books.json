@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:48:55.520Z",
+  "exportedAt": "2026-12-19T01:49:51.486Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -625,6 +625,28 @@
       "fileUrl": "files/bmxtrda80ogir.pdf",
       "fileName": "Aqida ilmidagi marvarid.pdf",
       "coverUrl": "covers/bmxtrda80ogir.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtrej81qakv",
+      "title": "Истиғфор билан даволанинг",
+      "author": "Ҳасан Ибн Аҳмад Ибн Ҳаммам",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797644974452,
+      "updatedAt": 1797644991486,
+      "fileSize": 378652,
+      "fileUrl": "files/bmxtrej81qakv.pdf",
+      "fileName": "Istigfor bilan davolaning 2.pdf",
+      "coverUrl": "covers/bmxtrej81qakv.jpg",
       "preferPdf": true
     }
   ]
