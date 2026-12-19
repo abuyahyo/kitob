@@ -1,3 +1,4 @@
+(function(){function i(P){if(!P)return;if(typeof P.getOrInsert!=='function'){Object.defineProperty(P,'getOrInsert',{configurable:true,writable:true,value:function(k,v){if(this.has(k))return this.get(k);this.set(k,v);return v;}});}if(typeof P.getOrInsertComputed!=='function'){Object.defineProperty(P,'getOrInsertComputed',{configurable:true,writable:true,value:function(k,fn){if(this.has(k))return this.get(k);var v=fn(k);this.set(k,v);return v;}});}}i(typeof Map!=='undefined'?Map.prototype:null);i(typeof WeakMap!=='undefined'?WeakMap.prototype:null);})();
 /**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
