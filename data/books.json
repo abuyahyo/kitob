@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T13:10:48.969Z",
+  "exportedAt": "2026-12-19T14:08:31.767Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1260,6 +1260,28 @@
       "fileUrl": "files/bmxufqckh6dx1.pdf",
       "fileName": "Muxtasar Tafsir 29 juz.pdf",
       "coverUrl": "covers/bmxufqckh6dx1.jpg"
+    },
+    {
+      "pid": "bmxuhsd55clx8",
+      "title": "Кўзимизни ҳаромдан қандай тиямиз?",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "adab-akhlaq",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797689290002,
+      "updatedAt": 1797689311767,
+      "fileSize": 196900,
+      "fileUrl": "files/bmxuhsd55clx8.pdf",
+      "fileName": "Kozimizni haromdan qanday tiyamiz.pdf",
+      "coverUrl": "covers/bmxuhsd55clx8.jpg",
+      "preferPdf": true
     }
   ]
 }
