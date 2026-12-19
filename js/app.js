@@ -134,6 +134,21 @@
  return [...new Set([(b.author || '').trim(), (b.tarjimon || '').trim(), (b.tayyorlovchi || '').trim()].filter(Boolean))];
  }
 
+ // Author / translator / preparer names are stored as typed (often Latin), so
+ // make them follow the UI script setting when they are displayed.
+ function personDisplayForMode(raw, mode) {
+ const s = String(raw == null ? '' : raw);
+ if (!s) return '';
+ if (mode === 'lat') return /[\u0400-\u04FF]/.test(s) ? translitCyr2Lat(s) : s;
+ return translitLat2Cyr(s);
+ }
+ function displayPerson(raw) {
+ return personDisplayForMode(raw, getUiScript());
+ }
+ function displayByline(b) {
+ return displayPerson(bookByline(b));
+ }
+
  function uniqueAuthors(books) {
  return [...new Set(books.flatMap(bookPeople))]
  .sort((a, b) => a.localeCompare(b, 'uz'));
@@ -432,7 +447,7 @@
  <div class="tc-frame">
  ${catName ? `<span class="tc-cat">${esc(catName)}</span>` : '<span class="tc-orn">✦</span>'}
  <div class="tc-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</div>
- ${book.author ? `<div class="tc-author ${isArabic(book.author) ? 'arabic' : ''}">${esc(book.author)}</div>` : ''}
+ ${book.author ? `<div class="tc-author ${isArabic(book.author) ? 'arabic' : ''}" data-person="${esc(book.author)}">${esc(displayPerson(book.author))}</div>` : ''}
  </div>
  </div>`;
  }
@@ -469,7 +484,7 @@ function bookCard(book, cat) {
  <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
  <div class="book-title">${esc(book.title || 'Номсиз китоб')}</div>
- ${bookByline(book) ? `<div class="book-author">${esc(bookByline(book))}</div>` : '<div class="book-author missing-text">Муаллиф/таржимон/тайёрловчи йўқ</div>'}
+ ${bookByline(book) ? `<div class="book-author" data-person="${esc(bookByline(book))}">${esc(displayByline(book))}</div>` : '<div class="book-author missing-text">Муаллиф/таржимон/тайёрловчи йўқ</div>'}
  ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : '<div class="book-cat missing-text">Туркум танланмаган</div>'}
  
  </div>
@@ -560,7 +575,7 @@ function bookCard(book, cat) {
  <span class="filter-label">Муаллиф</span>
  <select id="f-author">
  <option value="">Барчаси</option>
- ${(authors || []).map((a) => `<option value="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}
+ ${(authors || []).map((a) => `<option value="${esc(a)}" data-person="${esc(a)}" ${state.filterAuthor === a ? 'selected' : ''}>${esc(displayPerson(a))}</option>`).join('')}
  </select>
  </label>
  <div class="filters-end">
@@ -608,7 +623,7 @@ function bookCard(book, cat) {
  ${incomplete ? '<span class="row-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
  ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
  <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title || 'Номсиз китоб')}</span>
- <span class="row-author ${bookByline(book) ? '' : 'missing-text'}">${esc(bookByline(book) || 'Муаллиф/таржимон/тайёрловчи йўқ')}</span>
+ <span class="row-author ${bookByline(book) ? '' : 'missing-text'}"${bookByline(book) ? ` data-person="${esc(bookByline(book))}"` : ''}>${esc(bookByline(book) ? displayByline(book) : 'Муаллиф/таржимон/тайёрловчи йўқ')}</span>
  <span class="row-cat ${cat ? '' : 'missing-text'}">${cat ? esc(cat.name) : 'Туркум танланмаган'}</span>
  ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size hide-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
  </a>
@@ -739,12 +754,13 @@ function bookCard(book, cat) {
  ${list.length
  ? `<div class="author-list">${list.map((rec) => {
    const name = rec.name;
-   const ch = (name || '?').trim().charAt(0).toUpperCase();
+   const shownName = displayPerson(name);
+   const ch = (shownName || name || '?').trim().charAt(0).toUpperCase();
    const roles = PEOPLE_ROLE_ORDER.filter((r) => rec.roles.has(r));
    return `<a class="author-row" href="#/author/${encodeURIComponent(name)}">
-     <span class="ar-avatar" data-no-translit>${esc(ch)}</span>
+     <span class="ar-avatar" data-no-translit data-person-avatar="${esc(name)}">${esc(ch)}</span>
      <span class="ar-main">
-       <span class="ar-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span>
+       <span class="ar-name ${isArabic(name) ? 'arabic' : ''}" data-person="${esc(name)}">${esc(shownName)}</span>
        <span class="ar-roles">${roles.map((r) => `<span class="role-chip" data-role="${r}">${PEOPLE_ROLE_LABELS[r]}</span>`).join('')}</span>
      </span>
      <span class="ar-count">${rec.count} китоб</span>
@@ -772,7 +788,7 @@ function bookCard(book, cat) {
 
  $app.innerHTML = `
  <a href="#/authors" class="back-link">← Муаллифлар</a>
- <h1 class="page-title ${isArabic(decoded) ? 'arabic' : ''}">${esc(decoded)}</h1>
+ <h1 class="page-title ${isArabic(decoded) ? 'arabic' : ''}" data-person="${esc(decoded)}">${esc(displayPerson(decoded))}</h1>
  ${roles.length ? `<div class="ar-roles author-page-roles">${roles.map((r) => `<span class="role-chip" data-role="${r}">${PEOPLE_ROLE_LABELS[r]}</span>`).join('')}</div>` : ''}
  <p class="page-sub">${books.length} китоб</p>
  ${books.length
@@ -847,7 +863,7 @@ function bookCard(book, cat) {
    <div class="detail-info">
      ${cat ? `<div class="detail-cat-eyebrow">${esc(cat.name)}</div>` : ''}
      <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title)}</h2>
-     ${(book.author || book.tarjimon || book.tayyorlovchi) ? `<p class="detail-author ${isArabic(bookByline(book)) ? 'arabic' : ''}">${esc(bookByline(book))}</p>` : ''}
+     ${(book.author || book.tarjimon || book.tayyorlovchi) ? `<p class="detail-author ${isArabic(bookByline(book)) ? 'arabic' : ''}" data-person="${esc(bookByline(book))}">${esc(displayByline(book))}</p>` : ''}
      <div class="detail-read-cta">
        ${canReadText(book) ? `<a class="cta-btn cta-primary" href="#/text/${book.id}">${ICO.bookOpen} <span>Матнни ўқиш</span></a>` : ''}
        ${fileUrl ? `<a class="cta-btn ${canReadText(book) ? 'cta-secondary' : 'cta-primary'}" href="#/read/${book.id}">${ICO.pdf} <span>PDF ўқиш</span></a>` : ''}
@@ -859,8 +875,8 @@ function bookCard(book, cat) {
      </div>
      ${book.description ? `<p class="detail-desc ${isArabic(book.description) ? 'arabic' : ''}">${esc(book.description)}</p>` : ''}
      <div class="detail-meta-grid">
-       ${book.tarjimon ? `<div class="dm-item"><span>Таржимон</span><b class="${isArabic(book.tarjimon) ? 'arabic' : ''}">${esc(book.tarjimon)}</b></div>` : ''}
-       ${book.tayyorlovchi ? `<div class="dm-item"><span>Тайёрловчи</span><b class="${isArabic(book.tayyorlovchi) ? 'arabic' : ''}">${esc(book.tayyorlovchi)}</b></div>` : ''}
+       ${book.tarjimon ? `<div class="dm-item"><span>Таржимон</span><b class="${isArabic(book.tarjimon) ? 'arabic' : ''}" data-person="${esc(book.tarjimon)}">${esc(displayPerson(book.tarjimon))}</b></div>` : ''}
+       ${book.tayyorlovchi ? `<div class="dm-item"><span>Тайёрловчи</span><b class="${isArabic(book.tayyorlovchi) ? 'arabic' : ''}" data-person="${esc(book.tayyorlovchi)}">${esc(displayPerson(book.tayyorlovchi))}</b></div>` : ''}
        ${book.pages ? `<div class="dm-item"><span>Саҳифа</span><b>${esc(String(book.pages))}</b></div>` : ''}
        ${sizeLabel((book.file && book.file.size) || book.fileSize) ? `<div class="dm-item"><span>Ҳажм</span><b>${sizeLabel((book.file && book.file.size) || book.fileSize)}</b></div>` : ''}
        <div class="dm-item"><span>Қўшилган</span><b>${new Date(book.addedAt).toLocaleDateString('uz-UZ')}</b></div>
@@ -1272,10 +1288,25 @@ function applyUiScriptToRoot(root, mode) {
   }
 }
 
+function refreshPersonNames() {
+  const mode = getUiScript();
+  document.querySelectorAll('[data-person]').forEach((el) => {
+    const raw = el.getAttribute('data-person') || '';
+    const next = personDisplayForMode(raw, mode);
+    if (el.textContent !== next) el.textContent = next;
+  });
+  document.querySelectorAll('[data-person-avatar]').forEach((el) => {
+    const raw = el.getAttribute('data-person-avatar') || '';
+    const ch = (personDisplayForMode(raw, mode) || raw || '?').trim().charAt(0).toUpperCase();
+    if (el.textContent !== ch) el.textContent = ch;
+  });
+}
+
 function setUiScript(mode) {
   const next = mode === 'lat' ? 'lat' : 'cyr';
   localStorage.setItem('kitob-ui-script', next);
   applyUiScriptToRoot(document.body, next);
+  try { refreshPersonNames(); } catch (err) {}
   if (!_uiOrigAttrs.has(document.documentElement)) _uiOrigAttrs.set(document.documentElement, { docTitle: document.title });
   const dt = _uiOrigAttrs.get(document.documentElement).docTitle;
   if (dt) document.title = next === 'lat' ? translitCyr2Lat(dt) : dt;
@@ -3204,13 +3235,13 @@ function canReadText(book) {
  parts.push(matchedCmds.map((c) => `<a class="qs-cmd" href="${c.hash}"><span class="qs-title">${esc(c.label)}</span><span class="qs-meta">ўтиш</span></a>`).join(''));
  }
  if (authorHits.length) {
- parts.push(authorHits.map((a) => `<a class="qs-cmd" href="#/author/${encodeURIComponent(a)}"><span class="qs-title ${isArabic(a) ? 'arabic' : ''}">${esc(a)}</span><span class="qs-meta">муаллиф/таржимон</span></a>`).join(''));
+ parts.push(authorHits.map((a) => `<a class="qs-cmd" href="#/author/${encodeURIComponent(a)}"><span class="qs-title ${isArabic(a) ? 'arabic' : ''}" data-person="${esc(a)}">${esc(displayPerson(a))}</span><span class="qs-meta">муаллиф/таржимон/тайёрловчи</span></a>`).join(''));
  }
  if (hits.length) {
  parts.push(hits.map((b) => `
  <a class="qs-item" href="${bookDefaultHref(b)}">
  <span class="qs-title ${isArabic(b.title) ? 'arabic' : ''}">${esc(b.title)}</span>
- <span class="qs-meta">${esc(b.author || '')}</span>
+ <span class="qs-meta"${b.author ? ` data-person="${esc(b.author)}"` : ''}>${esc(b.author ? displayPerson(b.author) : '')}</span>
  </a>`).join(''));
  }
  results.innerHTML = parts.length
