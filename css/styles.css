@@ -2476,3 +2476,8 @@ header .brand, .topbar .brand {
   color: #fbbf24;
   border-color: rgba(251, 191, 36, 0.28);
 }
+
+/* ===== Hide header import/download button v165 ===== */
+#btn-import {
+  display: none !important;
+}
