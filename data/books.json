@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:05:27.311Z",
+  "exportedAt": "2026-12-19T01:06:37.894Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -339,6 +339,28 @@
       "fileUrl": "files/bmxto6w2yhdxi.pdf",
       "fileName": "uch asos.pdf",
       "coverUrl": "covers/bmxto6w2yhdxi.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtpv50alhsm",
+      "title": "Рамазон таълим ва тарбия учун фурсатдир",
+      "author": "Солиҳ Мунажжид",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797642389847,
+      "updatedAt": 1797642397894,
+      "fileSize": 137293,
+      "fileUrl": "files/bmxtpv50alhsm.pdf",
+      "fileName": "Ramazon taʼlim va tarbiya uchun fursatdir.pdf",
+      "coverUrl": "covers/bmxtpv50alhsm.jpg",
       "preferPdf": true
     }
   ]
