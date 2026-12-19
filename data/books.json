@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T15:07:55.048Z",
+  "exportedAt": "2026-12-19T15:24:02.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1536,27 +1536,6 @@
       "fileUrl": "files/bmxujpwkz9545.pdf",
       "fileName": "شرح_الأحاديث_الفضائل_والآداب_من_الكتاب_الأذكار_والآداب_وترجمته.pdf",
       "coverUrl": "covers/bmxujpwkz9545.jpg"
-    },
-    {
-      "pid": "bmxujsf8mkz4p",
-      "title": "Nomozda xushuni jalb qilichi O'ttiz uchta sabab",
-      "author": "Солиҳ Мунажжид",
-      "year": "",
-      "publisher": "",
-      "muhaqqiq": "",
-      "tarjimon": "Abu Hojar Abdurahmon",
-      "tayyorlovchi": "",
-      "categoryId": "fiqh-ibodat",
-      "description": "",
-      "sources": "",
-      "textQuality": null,
-      "pages": null,
-      "addedAt": 1797692652338,
-      "updatedAt": 1797692663960,
-      "fileSize": 156375,
-      "fileUrl": "files/bmxujsf8mkz4p.pdf",
-      "fileName": "٣٣ سببًا للخشوع في الصلاة.pdf",
-      "coverUrl": "covers/bmxujsf8mkz4p.jpg"
     }
   ]
 }
