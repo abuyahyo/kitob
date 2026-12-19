@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T18:54:12.182Z",
+  "exportedAt": "2026-12-19T18:57:04.260Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -981,11 +981,12 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797648462318,
-      "updatedAt": 1797652247440,
+      "updatedAt": 1797706624260,
       "fileSize": 323529,
       "fileUrl": "files/bmxttha9gpmfj.pdf",
       "fileName": "Документ (9).pdf",
-      "coverUrl": "covers/bmxttha9gpmfj.jpg"
+      "coverUrl": "covers/bmxttha9gpmfj.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bmxttg5irb5hv",
