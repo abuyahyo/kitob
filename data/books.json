@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:13:28.171Z",
+  "exportedAt": "2026-12-19T02:19:01.542Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -775,6 +775,27 @@
       "fileUrl": "files/bmxts94ldxtkn.pdf",
       "fileName": "Hasad 2.pdf",
       "coverUrl": "covers/bmxts94ldxtkn.jpg"
+    },
+    {
+      "pid": "bmxtsg07zs3f2",
+      "title": "Istixora",
+      "author": "Dilmurod o'g'li Ismoil",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "fiqh-umumiy",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797646722727,
+      "updatedAt": 1797646741542,
+      "fileSize": 97922,
+      "fileUrl": "files/bmxtsg07zs3f2.pdf",
+      "fileName": "Istixora.pdf",
+      "coverUrl": "covers/bmxtsg07zs3f2.jpg"
     }
   ]
 }
