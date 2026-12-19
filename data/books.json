@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T15:04:23.960Z",
+  "exportedAt": "2026-12-19T15:07:55.048Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1494,27 +1494,6 @@
       "fileUrl": "files/bmxujglyxsuha.pdf",
       "fileName": "Doc1.pdf",
       "coverUrl": "covers/bmxujglyxsuha.jpg"
-    },
-    {
-      "pid": "bmxujim9zan3o",
-      "title": "Fazilatli amallar va odob hadislarini sharhi va tarjimasi",
-      "author": "Abdulmuhsin ibn Muhammad Al Qosim",
-      "year": "",
-      "publisher": "",
-      "muhaqqiq": "",
-      "tarjimon": "Dilmurod o'g'li Ismoil",
-      "tayyorlovchi": "",
-      "categoryId": "hadith",
-      "description": "",
-      "sources": "",
-      "textQuality": null,
-      "pages": null,
-      "addedAt": 1797692194901,
-      "updatedAt": 1797692228468,
-      "fileSize": 775920,
-      "fileUrl": "files/bmxujim9zan3o.pdf",
-      "fileName": "شرح_الأحاديث_الفضائل_والآداب_من_الكتاب_الأذكار_والآداب_وترجمته.pdf",
-      "coverUrl": "covers/bmxujim9zan3o.jpg"
     },
     {
       "pid": "bmxujk2qi8p3a",
