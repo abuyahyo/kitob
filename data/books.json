@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:26:14.801Z",
+  "exportedAt": "2026-12-19T02:27:45.930Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -817,6 +817,27 @@
       "fileUrl": "files/bmxtspdklobex.pdf",
       "fileName": "Мавлуд.pdf",
       "coverUrl": "covers/bmxtspdklobex.jpg"
+    },
+    {
+      "pid": "bmxtsqqdvcvjy",
+      "title": "Mustafo ﷺ sahih siyratlaridan tanlab olingan tamoyillar",
+      "author": "Abu Abdulloh Shukayb ibn Hoil Al Xolidiy",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "sira",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647223485,
+      "updatedAt": 1797647265930,
+      "fileSize": 265781,
+      "fileUrl": "files/bmxtsqqdvcvjy.pdf",
+      "fileName": "Mustafo ﷺ sahih siyratlaridan tanlab olingan tamoyillar.pdf",
+      "coverUrl": "covers/bmxtsqqdvcvjy.jpg"
     }
   ]
 }
