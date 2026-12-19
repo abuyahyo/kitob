@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:11:18.010Z",
+  "exportedAt": "2026-12-19T14:11:24.413Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1320,7 +1320,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797689378817,
-      "updatedAt": 1797689478010,
+      "updatedAt": 1797689484413,
       "fileSize": 126007,
       "fileUrl": "files/bmxuhu9txv48i.pdf",
       "fileName": "Oʻlimdan soʻng davom etadigan 10 ta amal.pdf",
