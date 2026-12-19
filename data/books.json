@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:47:52.284Z",
+  "exportedAt": "2026-12-19T01:48:55.520Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -603,6 +603,28 @@
       "fileUrl": "files/bmxtrc4w4zf1u.pdf",
       "fileName": "Aqida asoslari.pdf",
       "coverUrl": "covers/bmxtrc4w4zf1u.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtrda80ogir",
+      "title": "Ақида илмидаги марварид",
+      "author": "Фаҳд Ибн Абдуллоҳ Ҳубайший",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797644916179,
+      "updatedAt": 1797644935520,
+      "fileSize": 244093,
+      "fileUrl": "files/bmxtrda80ogir.pdf",
+      "fileName": "Aqida ilmidagi marvarid.pdf",
+      "coverUrl": "covers/bmxtrda80ogir.jpg",
       "preferPdf": true
     }
   ]
