@@ -4027,7 +4027,260 @@ document.addEventListener('click', (e) => {
 
 
 
+/* ===== UX FIX v3: smart live search (multi-field + translit norm) ===== */
+(function () {
+  'use strict';
+  if (window.__kitobLiveSearchV3) return;
+  window.__kitobLiveSearchV3 = true;
 
+  function start() {
+    var oldInput = document.getElementById('global-search');
+    if (!oldInput) return setTimeout(start, 250);
+    var wrapper = oldInput.parentElement;
+    if (!wrapper) return;
+
+    var inp = oldInput.cloneNode(true);
+    inp.value = '';
+    inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('spellcheck', 'false');
+    wrapper.replaceChild(inp, oldInput);
+
+    var clearBtn = wrapper.querySelector('.search-clear');
+    if (!clearBtn) {
+      clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'search-clear';
+      clearBtn.setAttribute('aria-label', 'Тозалаш');
+      clearBtn.innerHTML = '&times;';
+      wrapper.appendChild(clearBtn);
+    }
+    clearBtn.hidden = true;
+
+    var liveActive = false;
+    var origNodes = [];
+    var resultsBox = null;
+    var savedScroll = 0;
+    var timer = null;
+    var lastQ = '';
+    var allBooksCache = null;
+    var catMapCache = null;
+
+    inp.addEventListener('input', onInput);
+    inp.addEventListener('keydown', onKeyDown);
+    clearBtn.addEventListener('click', onClear);
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('focus', function () { allBooksCache = null; }, { passive: true });
+
+    function onInput() {
+      var q = inp.value.trim();
+      clearBtn.hidden = !q;
+      clearTimeout(timer);
+      if (!q) {
+        lastQ = '';
+        teardown();
+        return;
+      }
+      timer = setTimeout(function () { runSearch(q); }, 120);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === 'Escape' && inp.value) {
+        e.preventDefault();
+        onClear();
+      }
+    }
+
+    function onClear() {
+      inp.value = '';
+      clearBtn.hidden = true;
+      lastQ = '';
+      teardown();
+      inp.focus();
+    }
+
+    function onHash() {
+      if (liveActive) {
+        teardown(false);
+      }
+      var h = location.hash || '';
+      if (h.indexOf('#/search/') === 0) {
+        try {
+          var q = decodeURIComponent(h.replace('#/search/', ''));
+          if (q && inp.value !== q) {
+            inp.value = q;
+            clearBtn.hidden = false;
+          }
+        } catch (e) {}
+      }
+    }
+
+    function norm(s) {
+      if (s == null) return '';
+      var x = String(s).toLowerCase();
+      var map = {
+        'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z',
+        'и':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','о':'o','п':'p',
+        'р':'r','с':'s','т':'t','у':'u','ў':'o','ф':'f','х':'h','ҳ':'h','ц':'ts',
+        'ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya',
+        'ғ':'g'
+      };
+      x = x.replace(/[а-яёқғҳў]/g, function (ch) { return map[ch] || ch; });
+      x = x.replace(/[‘’`ʻʼ']/g, '');
+      x = x.replace(/w/g, 'v');
+      x = x.replace(/x/g, 'h');
+      x = x.replace(/\s+/g, ' ').trim();
+      return x;
+    }
+
+    function haystack(b, catMap) {
+      var cat = catMap && b.categoryId && catMap[b.categoryId] ? catMap[b.categoryId].name : '';
+      return norm([
+        b.title || '', b.author || '', b.tarjimon || '', b.muhaqqiq || '',
+        b.publisher || '', b.description || '', b.sources || '', cat || ''
+      ].join(' '));
+    }
+
+    function filterBooks(list, catMap, q) {
+      var tokens = norm(q).split(' ').filter(Boolean);
+      if (!tokens.length) return [];
+      return list.filter(function (b) {
+        var h = haystack(b, catMap);
+        for (var i = 0; i < tokens.length; i++) {
+          if (h.indexOf(tokens[i]) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    async function getAllBooks() {
+      if (allBooksCache && catMapCache) {
+        return { list: allBooksCache, catMap: catMapCache };
+      }
+      var res = await renderList({});
+      allBooksCache = (res && res.list) || [];
+      catMapCache = (res && res.catMap) || {};
+      return { list: allBooksCache, catMap: catMapCache };
+    }
+
+    async function runSearch(q) {
+      if (q === lastQ) return;
+      lastQ = q;
+      try {
+        var appEl = document.getElementById('app');
+        if (!appEl) return;
+
+        if (!liveActive) {
+          savedScroll = window.scrollY || window.pageYOffset || 0;
+          origNodes = Array.prototype.slice.call(appEl.children);
+          origNodes.forEach(function (el) { el.style.display = 'none'; });
+          resultsBox = document.createElement('div');
+          resultsBox.id = 'ls-results';
+          resultsBox.className = 'ls-results';
+          appEl.appendChild(resultsBox);
+          liveActive = true;
+          document.body.classList.add('live-search');
+          window.scrollTo(0, 0);
+        }
+
+        var data = await getAllBooks();
+        var filtered = filterBooks(data.list, data.catMap, q);
+
+        var listHtml = '';
+        if (filtered.length > 0) {
+          if (typeof booksAreaHtml === 'function') {
+            try { listHtml = booksAreaHtml(filtered, data.catMap); }
+            catch (e) { listHtml = fallbackList(filtered); }
+          } else {
+            listHtml = fallbackList(filtered);
+          }
+        }
+
+        var emptyHtml =
+          '<div class="ls-empty">' +
+            '<p class="ls-empty-title">«' + escapeHtml(q) + '» бўйича ҳеч нарса топилмади</p>' +
+            '<p class="ls-empty-sub">Бошқа сўз билан излаб кўринг ёки қуйидагилардан бирини танланг:</p>' +
+            '<div class="ls-chips">' +
+              '<button type="button" class="ls-chip" data-q="Ақида">Ақида</button>' +
+              '<button type="button" class="ls-chip" data-q="Уч асос">Уч асос</button>' +
+              '<button type="button" class="ls-chip" data-q="Олти асос">Олти асос</button>' +
+              '<button type="button" class="ls-chip" data-q="Ҳадис">Ҳадис</button>' +
+              '<button type="button" class="ls-chip" data-q="Фиқҳ">Фиқҳ</button>' +
+              '<button type="button" class="ls-chip" data-q="Одоб">Одоб</button>' +
+              '<button type="button" class="ls-chip" data-q="Тафсир">Тафсир</button>' +
+            '</div>' +
+          '</div>';
+
+        resultsBox.innerHTML =
+          '<div class="ls-header">' +
+            '<div class="ls-summary"><span class="ls-q">«' + escapeHtml(q) + '»</span> бўйича <b>' + filtered.length + ' та</b> китоб</div>' +
+            '<button type="button" class="ls-reset">Барчаси</button>' +
+          '</div>' +
+          (filtered.length ? listHtml : emptyHtml);
+
+        var resetBtn = resultsBox.querySelector('.ls-reset');
+        if (resetBtn) resetBtn.addEventListener('click', onClear);
+
+        resultsBox.querySelectorAll('.ls-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            var v = chip.getAttribute('data-q') || '';
+            inp.value = v;
+            clearBtn.hidden = !v;
+            lastQ = '';
+            runSearch(v);
+            inp.focus();
+          });
+        });
+
+        try {
+          if (typeof bindBookRows === 'function') bindBookRows(function () {});
+        } catch (e) {}
+      } catch (err) {
+        console.warn('[liveSearch v3] error', err);
+      }
+    }
+
+    function teardown(restoreScroll) {
+      if (!liveActive) return;
+      var appEl = document.getElementById('app');
+      if (resultsBox && resultsBox.parentNode) resultsBox.parentNode.removeChild(resultsBox);
+      origNodes.forEach(function (el) { el.style.display = ''; });
+      resultsBox = null;
+      origNodes = [];
+      liveActive = false;
+      document.body.classList.remove('live-search');
+      if (restoreScroll !== false && savedScroll) {
+        try { window.scrollTo(0, savedScroll); } catch (e) {}
+      }
+    }
+
+    function fallbackList(list) {
+      var html = '<div class="books-list">';
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        html += '<a class="book-row" href="#/book/' + b.id + '">' +
+          '<div class="book-row-body">' +
+            '<div class="book-row-title">' + escapeHtml(b.title || 'Номсиз') + '</div>' +
+            '<div class="book-row-author">' + escapeHtml(b.author || '') + '</div>' +
+          '</div></a>';
+      }
+      return html + '</div>';
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+
+    console.log('[kitob] live search v3 ready');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 300); });
+  } else {
+    setTimeout(start, 300);
+  }
+})();
 
 /* ===== HERO UX: hide download button (JS fallback) ===== */
 (function() {
@@ -4078,461 +4331,4 @@ document.addEventListener('click', (e) => {
 
   window.addEventListener('hashchange', schedule);
   window.addEventListener('load', schedule);
-})();
-
-/* ===== UX FIX v5: fuzzy + cat chips + snippet + sort ===== */
-(function () {
-  'use strict';
-  if (window.__kitobLiveSearchV5) return;
-  window.__kitobLiveSearchV5 = true;
-
-  var HISTORY_KEY = 'kitob.search.history';
-  var SORT_KEY = 'kitob.search.sort';
-  var MAX_HISTORY = 8;
-  var state = { query: '', category: null, sort: 'score' };
-
-  function loadHistory() {
-    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); }
-    catch (e) { return []; }
-  }
-  function saveHistory(a) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(a)); } catch (e) {} }
-  function pushHistory(q) {
-    q = String(q || '').trim();
-    if (!q || q.length < 2) return;
-    var list = loadHistory().filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); });
-    list.unshift(q);
-    if (list.length > MAX_HISTORY) list = list.slice(0, MAX_HISTORY);
-    saveHistory(list);
-  }
-  function loadSort() { try { return localStorage.getItem(SORT_KEY) || 'score'; } catch (e) { return 'score'; } }
-  function saveSort(v) { try { localStorage.setItem(SORT_KEY, v); } catch (e) {} }
-
-  function lev(a, b, maxDist) {
-    var m = a.length, n = b.length;
-    if (Math.abs(m - n) > maxDist) return maxDist + 1;
-    var prev = new Array(n + 1), curr = new Array(n + 1);
-    for (var j = 0; j <= n; j++) prev[j] = j;
-    for (var i = 1; i <= m; i++) {
-      curr[0] = i;
-      var rowMin = i;
-      for (var j = 1; j <= n; j++) {
-        var cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
-        curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
-        if (curr[j] < rowMin) rowMin = curr[j];
-      }
-      if (rowMin > maxDist) return maxDist + 1;
-      var t = prev; prev = curr; curr = t;
-    }
-    return prev[n];
-  }
-
-  function fuzzyScore(haystack, token) {
-    if (!haystack || !token) return Infinity;
-    if (haystack.indexOf(token) > -1) return 0;
-    var len = token.length;
-    if (len < 4) return Infinity;
-    var maxDist = len <= 6 ? 1 : 2;
-    var wMin = Math.max(1, len - maxDist), wMax = len + maxDist;
-    for (var i = 0; i <= haystack.length - wMin; i++) {
-      for (var w = wMin; w <= wMax && i + w <= haystack.length; w++) {
-        var d = lev(haystack.substr(i, w), token, maxDist);
-        if (d <= maxDist) return d;
-      }
-    }
-    return Infinity;
-  }
-
-  function start() {
-    var oldInput = document.getElementById('global-search');
-    if (!oldInput) return setTimeout(start, 250);
-    var wrapper = oldInput.parentElement;
-    if (!wrapper) return;
-
-    var inp = oldInput.cloneNode(true);
-    inp.value = '';
-    inp.setAttribute('autocomplete', 'off');
-    inp.setAttribute('spellcheck', 'false');
-    wrapper.replaceChild(inp, oldInput);
-
-    var clearBtn = wrapper.querySelector('.search-clear');
-    if (!clearBtn) {
-      clearBtn = document.createElement('button');
-      clearBtn.type = 'button';
-      clearBtn.className = 'search-clear';
-      clearBtn.setAttribute('aria-label', 'Тозалаш');
-      clearBtn.innerHTML = '&times;';
-      wrapper.appendChild(clearBtn);
-    }
-    clearBtn.hidden = true;
-
-    state.sort = loadSort();
-    var liveActive = false, origNodes = [], resultsBox = null;
-    var savedScroll = 0, timer = null;
-    var allBooksCache = null, catMapCache = null;
-
-    inp.addEventListener('input', onInput);
-    inp.addEventListener('keydown', onKeyDown);
-    clearBtn.addEventListener('click', onClear);
-    window.addEventListener('hashchange', onHash);
-    document.addEventListener('keydown', globalShortcut);
-
-    function globalShortcut(e) {
-      if (isEditable(e.target)) return;
-      if (e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) {
-        e.preventDefault(); inp.focus(); inp.select();
-      }
-    }
-    function isEditable(el) {
-      if (!el) return false;
-      var tag = (el.tagName || '').toLowerCase();
-      return tag === 'input' || tag === 'textarea' || el.isContentEditable;
-    }
-    function onInput() {
-      var q = inp.value.trim();
-      clearBtn.hidden = !q;
-      clearTimeout(timer);
-      if (!q) { state.query = ''; state.category = null; teardown(); return; }
-      timer = setTimeout(function () { state.query = q; state.category = null; runSearch(); }, 120);
-    }
-    function onKeyDown(e) {
-      if (e.key === 'Escape' && inp.value) { e.preventDefault(); onClear(); }
-      else if (e.key === 'Enter') { e.preventDefault(); pushHistory(inp.value.trim()); }
-    }
-    function onClear() {
-      inp.value = ''; clearBtn.hidden = true;
-      state.query = ''; state.category = null;
-      teardown(); inp.focus();
-    }
-    function onHash() { if (liveActive) teardown(false); }
-
-    function norm(s) {
-      if (s == null) return '';
-      var x = String(s).toLowerCase();
-      var map = {'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z','и':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ў':'o','ф':'f','х':'h','ҳ':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya','ғ':'g'};
-      x = x.replace(/[а-яёқғҳў]/g, function (c) { return map[c] || c; });
-      x = x.replace(/[‘’`ʻʼ']/g, '').replace(/w/g, 'v').replace(/x/g, 'h');
-      return x.replace(/\s+/g, ' ').trim();
-    }
-
-    function fieldsOf(b, catMap) {
-      var cat = catMap && b.categoryId && catMap[b.categoryId] ? catMap[b.categoryId].name : '';
-      return {
-        title: norm(b.title || ''),
-        author: norm(b.author || ''),
-        translator: norm(b.tarjimon || ''),
-        category: norm(cat),
-        description: norm(b.description || '')
-      };
-    }
-    function scoreBook(b, catMap, tokens) {
-      var f = fieldsOf(b, catMap), total = 0;
-      for (var i = 0; i < tokens.length; i++) {
-        var t = tokens[i]; if (!t) continue;
-        var s = 0, d;
-        d = fuzzyScore(f.title, t);     if (d === 0) s = Math.max(s, 100); else if (d === 1) s = Math.max(s, 60); else if (d === 2) s = Math.max(s, 30);
-        d = fuzzyScore(f.author, t);    if (d === 0) s = Math.max(s, 20);  else if (d <= 2) s = Math.max(s, 10);
-        d = fuzzyScore(f.translator, t); if (d === 0) s = Math.max(s, 15); else if (d <= 2) s = Math.max(s, 7);
-        d = fuzzyScore(f.category, t);  if (d === 0) s = Math.max(s, 10);  else if (d <= 2) s = Math.max(s, 5);
-        if (f.description.indexOf(t) > -1) s = Math.max(s, 5);
-        if (s === 0) return 0;
-        total += s;
-      }
-      return total;
-    }
-    function catName(b, catMap) {
-      var c = catMap && b.categoryId && catMap[b.categoryId] ? catMap[b.categoryId] : null;
-      return c ? c.name : 'Бошқа';
-    }
-    async function getAllBooks() {
-      if (allBooksCache && catMapCache) return { list: allBooksCache, catMap: catMapCache };
-      var res = await renderList({});
-      allBooksCache = (res && res.list) || [];
-      catMapCache = (res && res.catMap) || {};
-      return { list: allBooksCache, catMap: catMapCache };
-    }
-
-    async function runSearch() {
-      try {
-        var appEl = document.getElementById('app');
-        if (!appEl) return;
-        if (!liveActive) {
-          savedScroll = window.scrollY || window.pageYOffset || 0;
-          origNodes = Array.prototype.slice.call(appEl.children);
-          origNodes.forEach(function (el) { el.style.display = 'none'; });
-          resultsBox = document.createElement('div');
-          resultsBox.id = 'ls-results';
-          resultsBox.className = 'ls-results';
-          appEl.appendChild(resultsBox);
-          liveActive = true;
-          document.body.classList.add('live-search');
-          window.scrollTo(0, 0);
-        }
-        var data = await getAllBooks();
-        var tokens = norm(state.query).split(' ').filter(Boolean);
-        var scored = [];
-        for (var i = 0; i < data.list.length; i++) {
-          var sc = scoreBook(data.list[i], data.catMap, tokens);
-          if (sc > 0) scored.push({ book: data.list[i], score: sc });
-        }
-        var catCounts = {};
-        scored.forEach(function (x) {
-          var n = catName(x.book, data.catMap);
-          catCounts[n] = (catCounts[n] || 0) + 1;
-        });
-        var categories = Object.keys(catCounts).map(function (k) { return { name: k, count: catCounts[k] }; })
-          .sort(function (a, b) { return b.count - a.count; });
-        var filtered = scored;
-        if (state.category) {
-          filtered = scored.filter(function (x) { return catName(x.book, data.catMap) === state.category; });
-        }
-        if (state.sort === 'title') {
-          filtered = filtered.slice().sort(function (a, b) { return (a.book.title || '').localeCompare(b.book.title || '', 'uz'); });
-        } else if (state.sort === 'newest') {
-          filtered = filtered.slice().sort(function (a, b) { return (b.book.id || 0) - (a.book.id || 0); });
-        } else {
-          filtered = filtered.slice().sort(function (a, b) { return b.score - a.score; });
-        }
-        var books = filtered.map(function (x) { return x.book; });
-        var listHtml = '';
-        if (books.length > 0) {
-          if (typeof booksAreaHtml === 'function') {
-            try { listHtml = booksAreaHtml(books, data.catMap); }
-            catch (e) { listHtml = fallbackList(books); }
-          } else { listHtml = fallbackList(books); }
-        }
-
-        var catChipsHtml = '';
-        if (categories.length > 1 || state.category) {
-          var chips = '';
-          if (state.category) chips += '<button type="button" class="ls-chip ls-cat-chip" data-cat="">Барчаси</button>';
-          categories.forEach(function (c) {
-            var act = state.category === c.name ? ' ls-active' : '';
-            chips += '<button type="button" class="ls-chip ls-cat-chip' + act + '" data-cat="' + esc(c.name) + '">' + esc(c.name) + ' (' + c.count + ')</button>';
-          });
-          catChipsHtml = '<div class="ls-cats-row">' + chips + '</div>';
-        }
-        var sortOptions = [
-          { v: 'score', l: 'Мослик бўйича' },
-          { v: 'title', l: 'Сарлавҳа (А-Я)' },
-          { v: 'newest', l: 'Янги қўшилган' }
-        ];
-        var sortHtml = '<select class="ls-sort" aria-label="Саралаш">' +
-          sortOptions.map(function (o) {
-            return '<option value="' + o.v + '"' + (o.v === state.sort ? ' selected' : '') + '>' + o.l + '</option>';
-          }).join('') + '</select>';
-        var emptyHtml = '';
-        if (books.length === 0) {
-          var chipsHtml = ['Ақида','Уч асос','Олти асос','Ҳадис','Фиқҳ','Одоб','Тафсир'].map(function (x) {
-            return '<button type="button" class="ls-chip" data-q="' + esc(x) + '">' + esc(x) + '</button>';
-          }).join('');
-          var history = loadHistory();
-          var histHtml = '';
-          if (history.length) {
-            histHtml = '<div class="ls-history"><div class="ls-history-title">Охирги қидирувлар:</div><div class="ls-chips">' +
-              history.map(function (h) { return '<button type="button" class="ls-chip ls-chip-hist" data-q="' + esc(h) + '">' + esc(h) + '</button>'; }).join('') + '</div></div>';
-          }
-          emptyHtml = '<div class="ls-empty">' +
-            '<p class="ls-empty-title">«' + esc(state.query) + '» бўйича ҳеч нарса топилмади</p>' +
-            '<p class="ls-empty-sub">Бошқа сўз билан излаб кўринг:</p>' +
-            '<div class="ls-chips">' + chipsHtml + '</div>' +
-          '</div>' + histHtml;
-        }
-        resultsBox.innerHTML =
-          '<div class="ls-header">' +
-            '<div class="ls-summary"><span class="ls-q">«' + esc(state.query) + '»</span> · <b>' + books.length + ' та</b>' +
-              (state.category ? ' · ' + esc(state.category) : '') +
-            '</div>' +
-            '<div class="ls-controls">' + sortHtml +
-              '<button type="button" class="ls-reset" title="Тозалаш">&times;</button>' +
-            '</div>' +
-          '</div>' +
-          catChipsHtml +
-          (books.length ? listHtml : emptyHtml);
-
-        var rb = resultsBox.querySelector('.ls-reset');
-        if (rb) rb.addEventListener('click', onClear);
-        var sortSel = resultsBox.querySelector('.ls-sort');
-        if (sortSel) sortSel.addEventListener('change', function () { state.sort = sortSel.value; saveSort(state.sort); runSearch(); });
-        resultsBox.querySelectorAll('.ls-cat-chip').forEach(function (ch) {
-          ch.addEventListener('click', function () { state.category = ch.getAttribute('data-cat') || null; runSearch(); });
-        });
-        resultsBox.querySelectorAll('.ls-chip:not(.ls-cat-chip)').forEach(function (ch) {
-          ch.addEventListener('click', function () {
-            var v = ch.getAttribute('data-q') || '';
-            inp.value = v; clearBtn.hidden = !v;
-            state.query = v; state.category = null;
-            runSearch(); inp.focus();
-          });
-        });
-        if (books.length) {
-          var rawTokens = state.query.trim().split(/\s+/).filter(Boolean);
-          if (rawTokens.length) { highlightTitles(resultsBox, rawTokens); injectSnippets(resultsBox, books, rawTokens); }
-        }
-        try { if (typeof bindBookRows === 'function') bindBookRows(function () {}); } catch (e) {}
-      } catch (err) { console.warn('[liveSearch v5] error', err); }
-    }
-
-    function injectSnippets(root, books, rawTokens) {
-      try {
-        var byId = {};
-        books.forEach(function (b) { if (b.id != null) byId[b.id] = b; });
-        root.querySelectorAll('a[href^="#/book/"]').forEach(function (link) {
-          var id = parseInt(link.getAttribute('href').split('/').pop(), 10);
-          var book = byId[id]; if (!book) return;
-          var desc = book.description || '';
-          if (!desc || desc.length < 10) return;
-          var snip = buildSnippet(desc, rawTokens);
-          if (!snip) return;
-          var body = link.querySelector('.book-row-body, .book-card-body, .book-body, .book-meta') || link;
-          if (body.querySelector('.ls-snippet')) return;
-          var div = document.createElement('div');
-          div.className = 'ls-snippet';
-          div.innerHTML = snip;
-          body.appendChild(div);
-        });
-      } catch (e) {}
-    }
-
-    function buildSnippet(text, rawTokens) {
-      var lower = text.toLowerCase(), bestPos = -1, bestLen = 0;
-      for (var i = 0; i < rawTokens.length; i++) {
-        var t = rawTokens[i].toLowerCase();
-        if (t.length < 2) continue;
-        var pos = lower.indexOf(t);
-        if (pos > -1 && (bestPos === -1 || pos < bestPos)) { bestPos = pos; bestLen = t.length; }
-      }
-      if (bestPos === -1) return '';
-      var r = 55, start = Math.max(0, bestPos - r), end = Math.min(text.length, bestPos + bestLen + r);
-      return (start > 0 ? '…' : '') + esc(text.substring(start, bestPos)) +
-        '<mark class="ls-hl">' + esc(text.substring(bestPos, bestPos + bestLen)) + '</mark>' +
-        esc(text.substring(bestPos + bestLen, end)) + (end < text.length ? '…' : '');
-    }
-
-    function highlightTitles(root, rawTokens) {
-      try {
-        var pat = rawTokens.slice().sort(function (a, b) { return b.length - a.length; })
-          .map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
-        if (!pat) return;
-        var re = new RegExp('(' + pat + ')', 'gi');
-        root.querySelectorAll('.book-title, .book-row-title, .book-card-title, .card-title').forEach(function (el) {
-          if (el.querySelector('mark.ls-hl')) return;
-          var wk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
-          var nodes = [], n;
-          while ((n = wk.nextNode())) nodes.push(n);
-          nodes.forEach(function (tn) {
-            var txt = tn.nodeValue; if (!txt) return;
-            var rep = txt.replace(re, '\u0001$1\u0002');
-            if (rep === txt) return;
-            var parts = rep.split(/(\u0001[^\u0002]+\u0002)/);
-            var frag = document.createDocumentFragment();
-            parts.forEach(function (p) {
-              if (!p) return;
-              if (p.charAt(0) === '\u0001' && p.charAt(p.length - 1) === '\u0002') {
-                var m = document.createElement('mark');
-                m.className = 'ls-hl'; m.textContent = p.slice(1, -1);
-                frag.appendChild(m);
-              } else { frag.appendChild(document.createTextNode(p)); }
-            });
-            tn.parentNode.replaceChild(frag, tn);
-          });
-        });
-      } catch (e) {}
-    }
-
-    function teardown(rs) {
-      if (!liveActive) return;
-      if (resultsBox && resultsBox.parentNode) resultsBox.parentNode.removeChild(resultsBox);
-      origNodes.forEach(function (el) { el.style.display = ''; });
-      resultsBox = null; origNodes = []; liveActive = false;
-      document.body.classList.remove('live-search');
-      if (rs !== false && savedScroll) { try { window.scrollTo(0, savedScroll); } catch (e) {} }
-    }
-
-    function fallbackList(list) {
-      var h = '<div class="books-list">';
-      for (var i = 0; i < list.length; i++) {
-        var b = list[i];
-        h += '<a class="book-row" href="#/book/' + b.id + '"><div class="book-row-body">' +
-          '<div class="book-row-title">' + esc(b.title || 'Номсиз') + '</div>' +
-          '<div class="book-row-author">' + esc(b.author || '') + '</div>' +
-          '</div></a>';
-      }
-      return h + '</div>';
-    }
-
-    function esc(s) {
-      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-      });
-    }
-    console.log('[kitob] live search v5 ready');
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 300); });
-  else setTimeout(start, 300);
-})();
-
-    function highlightTitles(root, rawTokens) {
-      try {
-        var pat = rawTokens.slice().sort(function (a, b) { return b.length - a.length; })
-          .map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
-        if (!pat) return;
-        var re = new RegExp('(' + pat + ')', 'gi');
-        root.querySelectorAll('.book-title, .book-row-title, .book-card-title, .card-title').forEach(function (el) {
-
-          if (el.querySelector('mark.ls-hl')) return;
-          var wk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
-          var nodes = [], n;
-          while ((n = wk.nextNode())) nodes.push(n);
-          nodes.forEach(function (tn) {
-            var txt = tn.nodeValue; if (!txt) return;
-            var rep = txt.replace(re, '\u0001$1\u0002');
-            if (rep === txt) return;
-            var parts = rep.split(/(\u0001[^\u0002]+\u0002)/);
-            var frag = document.createDocumentFragment();
-            parts.forEach(function (p) {
-              if (!p) return;
-              if (p.charAt(0) === '\u0001' && p.charAt(p.length - 1) === '\u0002') {
-                var m = document.createElement('mark');
-                m.className = 'ls-hl'; m.textContent = p.slice(1, -1);
-                frag.appendChild(m);
-              } else { frag.appendChild(document.createTextNode(p)); }
-            });
-            tn.parentNode.replaceChild(frag, tn);
-          });
-        });
-      } catch (e) {}
-    }
-
-    function teardown(rs) {
-      if (!liveActive) return;
-      if (resultsBox && resultsBox.parentNode) resultsBox.parentNode.removeChild(resultsBox);
-      origNodes.forEach(function (el) { el.style.display = ''; });
-      resultsBox = null; origNodes = []; liveActive = false;
-      document.body.classList.remove('live-search');
-      if (rs !== false && savedScroll) { try { window.scrollTo(0, savedScroll); } catch (e) {} }
-    }
-
-    function fallbackList(list) {
-      var h = '<div class="books-list">';
-      for (var i = 0; i < list.length; i++) {
-        var b = list[i];
-        h += '<a class="book-row" href="#/book/' + b.id + '"><div class="book-row-body">' +
-          '<div class="book-row-title">' + esc(b.title || 'Номсиз') + '</div>' +
-          '<div class="book-row-author">' + esc(b.author || '') + '</div>' +
-          '</div></a>';
-      }
-      return h + '</div>';
-    }
-
-    function esc(s) {
-      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-      });
-    }
-    console.log('[kitob] live search v5 ready');
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 300); });
-  else setTimeout(start, 300);
 })();
