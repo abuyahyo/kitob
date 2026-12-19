@@ -2001,3 +2001,78 @@ body.in-reader.focus-mode .pdf-viewer{padding-top:calc(env(safe-area-inset-top) 
   .bs-sheet{border-radius:16px;max-height:70vh}
   .bs-handle{display:none}
 }
+
+/* ===== UX FIX: compact hero, search icon, mobile filter grid ===== */
+
+/* Search icon */
+.header-search input {
+  padding-left: 36px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 11px center !important;
+  background-size: 16px 16px !important;
+}
+
+/* Hero: compact */
+.page-head {
+  margin: 2px 0 10px !important;
+  gap: 12px !important;
+}
+.page-eyebrow {
+  font-size: 10.5px !important;
+  letter-spacing: .08em !important;
+  margin: 0 0 4px !important;
+}
+.page-head h1 {
+  font-size: clamp(1.35rem, 5.4vw, 1.7rem) !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+}
+.page-head .count-chip,
+.page-head .muted,
+.page-head .page-sub {
+  font-size: 12.5px !important;
+  padding: 3px 9px !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+}
+
+/* Select chevrons */
+.filters select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding-right: 28px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  background-size: 12px !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Mobile filter bar: 2 selects + view toggle in ONE row */
+@media (max-width: 640px) {
+  .filters {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto !important;
+    gap: 8px !important;
+    padding: 10px !important;
+    align-items: end !important;
+  }
+  .filters-end {
+    grid-column: auto !important;
+    margin-left: 0 !important;
+    width: auto !important;
+    justify-content: flex-end !important;
+  }
+  .filters select, .filters input {
+    height: 42px !important;
+    font-size: 13px !important;
+    min-width: 0 !important;
+  }
+  .filter-field label { font-size: 10px !important; }
+}
+
+/* Bottom nav safe padding */
+@media (max-width: 768px) {
+  #app, main.container { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important; }
+}
