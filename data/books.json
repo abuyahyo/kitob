@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:35:03.157Z",
+  "exportedAt": "2026-12-19T02:37:00.498Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -880,6 +880,27 @@
       "fileUrl": "files/bmxtt0uq27gyz.pdf",
       "fileName": "Новый документ_5.pdf",
       "coverUrl": "covers/bmxtt0uq27gyz.jpg"
+    },
+    {
+      "pid": "bmxtt2sw4pt3l",
+      "title": "Bayquniyya manzumasi",
+      "author": "Umar ibn Muhammad ibn Futuh Al Bayquniy",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "Dilmurod o'g'li Ismoil",
+      "categoryId": "hadis-ulum",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647786625,
+      "updatedAt": 1797647820498,
+      "fileSize": 4265274,
+      "fileUrl": "files/bmxtt2sw4pt3l.pdf",
+      "fileName": "bayquniyya (2).pdf",
+      "coverUrl": "covers/bmxtt2sw4pt3l.jpg"
     }
   ]
 }
