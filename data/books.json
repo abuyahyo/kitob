@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T19:00:06.631Z",
+  "exportedAt": "2026-12-19T19:17:40.000Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -94,14 +94,14 @@
       "year": "1393 ҳ.",
       "publisher": "",
       "muhaqqiq": "",
-      "tarjimon": "Дилмурод ўғли Исмоил",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
       "categoryId": "tazkiya",
       "description": "Қуръони каримдан тақвонинг дунё ва охиратдаги 81 та фойдаси ва далиллари ҳақидаги рисола.",
       "sources": "",
       "textQuality": null,
       "pages": 22,
       "addedAt": 1797627952839,
-      "updatedAt": 1797627952839,
+      "updatedAt": 1797707860479,
       "fileSize": 223260,
       "textUrl": "text/bqurontaqvo1.txt",
       "fileName": "Қуръондан тақвога оид фойдалар.pdf",
