@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T18:57:29.558Z",
+  "exportedAt": "2026-12-19T19:00:06.631Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1025,11 +1025,12 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797648288669,
-      "updatedAt": 1797652307460,
+      "updatedAt": 1797706806631,
       "fileSize": 180998,
       "fileUrl": "files/bmxttdkezo0x5.pdf",
       "fileName": "Bismillahir Rohmanir Rohim.pdf",
-      "coverUrl": "covers/bmxttdkezo0x5.jpg"
+      "coverUrl": "covers/bmxttdkezo0x5.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bmxttc49jupxf",
