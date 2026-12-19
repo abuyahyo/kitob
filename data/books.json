@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:52:11.149Z",
+  "exportedAt": "2026-12-19T03:52:23.919Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1068,6 +1068,27 @@
       "fileSize": 1183233,
       "fileUrl": "files/bmxttf2nch5j9.docx",
       "fileName": "tarjima.docx"
+    },
+    {
+      "pid": "bmxtsyxidc55i",
+      "title": "Alloh nimalarni yaxshi ko’radi? Va nima Uning g’azabini keltiradi?",
+      "author": "Adnan At Torsha",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "boshqa",
+      "description": "Kitob muxtasar holatda tarjima qilingan.",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647605993,
+      "updatedAt": 1797652343919,
+      "fileSize": 413960,
+      "fileUrl": "files/bmxtsyxidc55i.pdf",
+      "fileName": "Новый документ_8.pdf",
+      "coverUrl": "covers/bmxtsyxidc55i.jpg"
     }
   ]
 }
