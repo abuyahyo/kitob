@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T18:57:27.054Z",
+  "exportedAt": "2026-12-19T18:57:29.558Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1256,13 +1256,14 @@
       "description": "",
       "sources": "",
       "textQuality": null,
-      "pages": null,
+      "pages": 149,
       "addedAt": 1797685837099,
-      "updatedAt": 1797685848969,
+      "updatedAt": 1797706649558,
       "fileSize": 920883,
       "fileUrl": "files/bmxufqckh6dx1.pdf",
       "fileName": "Muxtasar Tafsir 29 juz.pdf",
-      "coverUrl": "covers/bmxufqckh6dx1.jpg"
+      "coverUrl": "covers/bmxufqckh6dx1.jpg",
+      "preferPdf": true
     },
     {
       "pid": "bmxuhsd55clx8",
