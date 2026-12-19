@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:06:37.894Z",
+  "exportedAt": "2026-12-19T01:07:44.637Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -361,6 +361,28 @@
       "fileUrl": "files/bmxtpv50alhsm.pdf",
       "fileName": "Ramazon taʼlim va tarbiya uchun fursatdir.pdf",
       "coverUrl": "covers/bmxtpv50alhsm.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtpwlb3unky",
+      "title": "Мабрур Ҳаж сифатлари",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797642457633,
+      "updatedAt": 1797642464636,
+      "fileSize": 200493,
+      "fileUrl": "files/bmxtpwlb3unky.pdf",
+      "fileName": "Mabrur haj sifatlari.pdf",
+      "coverUrl": "covers/bmxtpwlb3unky.jpg",
       "preferPdf": true
     }
   ]
