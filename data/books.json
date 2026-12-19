@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T04:01:47.839Z",
+  "exportedAt": "2026-12-19T04:02:50.312Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1173,6 +1173,28 @@
       "fileUrl": "files/bmxtrtqh1pbyc.pdf",
       "fileName": "Banda_qanday_qilib_robbisi_uchun_chukur_qiluchi_bòladi_va_shukur.pdf",
       "coverUrl": "covers/bmxtrtqh1pbyc.jpg"
+    },
+    {
+      "pid": "bmxtqhbgny634",
+      "title": "Нафс тарбиясидаги 10 Асос",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "tazkiya",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797643424798,
+      "updatedAt": 1797652970312,
+      "fileSize": 166527,
+      "fileUrl": "files/bmxtqhbgny634.pdf",
+      "fileName": "Nafs Tarbiyasidagi 10 Asos.pdf",
+      "coverUrl": "covers/bmxtqhbgny634.jpg",
+      "preferPdf": true
     }
   ]
 }
