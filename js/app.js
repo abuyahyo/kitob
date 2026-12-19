@@ -2675,7 +2675,9 @@ function canReadText(book) {
  let estHeight = 400;
 
  function availWidth() {
- return Math.max(200, (viewerEl.clientWidth || 320) - 20);
+ const cs = getComputedStyle(viewerEl);
+ const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+ return Math.max(200, (viewerEl.clientWidth || 320) - pad);
  }
 
  function pageBlock(p, estH) {
