@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:53:42.053Z",
+  "exportedAt": "2026-12-19T14:54:21.877Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1468,7 +1468,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797692016179,
-      "updatedAt": 1797692022053,
+      "updatedAt": 1797692061877,
       "fileSize": 84397,
       "fileUrl": "files/bmxujesufkuv0.pdf",
       "fileName": "Документ (18).pdf",
