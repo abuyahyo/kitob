@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:26:29.406Z",
+  "exportedAt": "2026-12-19T01:26:42.071Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -554,7 +554,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797643582520,
-      "updatedAt": 1797643589406,
+      "updatedAt": 1797643602071,
       "fileSize": 214519,
       "fileUrl": "files/bmxtqkp6tzocy.pdf",
       "fileName": "Salaflarning yoshlarga vasiyatlari.pdf",
