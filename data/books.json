@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:19:01.542Z",
+  "exportedAt": "2026-12-19T02:26:14.801Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -796,6 +796,27 @@
       "fileUrl": "files/bmxtsg07zs3f2.pdf",
       "fileName": "Istixora.pdf",
       "coverUrl": "covers/bmxtsg07zs3f2.jpg"
+    },
+    {
+      "pid": "bmxtspdklobex",
+      "title": "Пайғамбаримиз ﷺнинг таваллудларини нишонлашга оид шубҳалар ва уларга жавоблар",
+      "author": "Алавий ибн Абдулқодир ас-Саққоф",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "sira",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647159866,
+      "updatedAt": 1797647174801,
+      "fileSize": 156528,
+      "fileUrl": "files/bmxtspdklobex.pdf",
+      "fileName": "Мавлуд.pdf",
+      "coverUrl": "covers/bmxtspdklobex.jpg"
     }
   ]
 }
