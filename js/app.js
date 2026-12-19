@@ -890,10 +890,11 @@ function bookCard(book, cat) {
  `;
 
  document.getElementById('btn-fav').addEventListener('click', async (e) => {
+ const btn = e.currentTarget;
  book.favorite = !book.favorite;
  book.updatedAt = Date.now();
  await dbPut('books', book);
- e.currentTarget.innerHTML = book.favorite
+ if (btn) btn.innerHTML = book.favorite
  ? `${ICO.bookmarkOn} <span>Белгиланган</span>`
  : `${ICO.bookmarkOff} <span>Белгилаш</span>`;
  toast(book.favorite ? 'Белгига қўшилди' : 'Белгидан олиб ташланди');
