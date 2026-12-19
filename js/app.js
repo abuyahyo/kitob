@@ -3854,12 +3854,23 @@ function openSelectSheet(sel) {
   };
   renderOpts('');
 
+  let closed = false;
+  let fromPop = false;
+  let pushed = false;
+
   const close = () => {
+    if (closed) return;
+    closed = true;
     bd.classList.remove('open');
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('popstate', onPop);
+    if (pushed && !fromPop && history.state && history.state.kitobSheet) {
+      try { history.back(); } catch (_) {}
+    }
     setTimeout(() => bd.remove(), 180);
   };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const onPop = () => { fromPop = true; close(); };
 
   bd.addEventListener('click', (e) => {
     if (e.target === bd || e.target.closest('.bs-close')) { close(); return; }
@@ -3877,8 +3888,13 @@ function openSelectSheet(sel) {
   const searchEl = bd.querySelector('.bs-search');
   if (searchEl) searchEl.addEventListener('input', () => renderOpts(searchEl.value));
 
+  try {
+    history.pushState({ kitobSheet: true }, '');
+    pushed = true;
+  } catch (_) {}
   document.body.appendChild(bd);
   document.addEventListener('keydown', onKey);
+  window.addEventListener('popstate', onPop);
   requestAnimationFrame(() => bd.classList.add('open'));
 }
 
