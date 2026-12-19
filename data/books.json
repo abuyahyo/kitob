@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:22:27.455Z",
+  "exportedAt": "2026-12-19T01:22:39.116Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -510,7 +510,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1797643339593,
-      "updatedAt": 1797643347455,
+      "updatedAt": 1797643359115,
       "fileSize": 290022,
       "fileUrl": "files/bmxtqfhu4eedy.pdf",
       "fileName": "Фарзанд тарбиясидаги 10 асос.pdf",
