@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:11:09.335Z",
+  "exportedAt": "2026-12-19T02:13:28.171Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -754,6 +754,27 @@
       "fileUrl": "files/bmxts65piml7w.pdf",
       "fileName": "Hasad.pdf",
       "coverUrl": "covers/bmxts65piml7w.jpg"
+    },
+    {
+      "pid": "bmxts94ldxtkn",
+      "title": "Hasad va uning xavfihaqida risola",
+      "author": "Dilmurod o'g'li Ismoil",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797646401686,
+      "updatedAt": 1797646408171,
+      "fileSize": 127457,
+      "fileUrl": "files/bmxts94ldxtkn.pdf",
+      "fileName": "Hasad 2.pdf",
+      "coverUrl": "covers/bmxts94ldxtkn.jpg"
     }
   ]
 }
