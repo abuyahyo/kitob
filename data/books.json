@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:52:00.389Z",
+  "exportedAt": "2026-12-19T03:52:11.149Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1048,6 +1048,26 @@
       "fileUrl": "files/bmxttc49jupxf.pdf",
       "fileName": "Qiyom ul.pdf",
       "coverUrl": "covers/bmxttc49jupxf.jpg"
+    },
+    {
+      "pid": "bmxttf2nch5j9",
+      "title": "Эътикоф одоблари",
+      "author": "Солиҳ Мунажжид",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абдуллоҳ",
+      "tayyorlovchi": "",
+      "categoryId": "fiqh-ibodat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648358440,
+      "updatedAt": 1797652331149,
+      "fileSize": 1183233,
+      "fileUrl": "files/bmxttf2nch5j9.docx",
+      "fileName": "tarjima.docx"
     }
   ]
 }
