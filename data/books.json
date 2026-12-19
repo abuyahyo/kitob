@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:37:51.999Z",
+  "exportedAt": "2026-12-19T02:40:13.080Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -901,6 +901,27 @@
       "fileUrl": "files/bmxtt2sw4pt3l.pdf",
       "fileName": "bayquniyya (2).pdf",
       "coverUrl": "covers/bmxtt2sw4pt3l.jpg"
+    },
+    {
+      "pid": "bmxtt7h1fb7ed",
+      "title": "Imom Shofe’iy va Mumagammad Shayboniyning munozaralari",
+      "author": "Abu Ishaq Al Huvayni",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "fiqh-masalalar",
+      "description": "Video maruzadan olingan.",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648004274,
+      "updatedAt": 1797648013080,
+      "fileSize": 338371,
+      "fileUrl": "files/bmxtt7h1fb7ed.pdf",
+      "fileName": "Imom Shofe.pdf",
+      "coverUrl": "covers/bmxtt7h1fb7ed.jpg"
     }
   ]
 }
