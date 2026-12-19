@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T00:12:16.750Z",
+  "exportedAt": "2026-12-19T00:14:58.536Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -294,6 +294,28 @@
       "fileUrl": "files/bmxtnxa8453tj.pdf",
       "fileName": "Ibodat Kirill v3.pdf",
       "coverUrl": "covers/bmxtnxa8453tj.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxto0qd2szji",
+      "title": "Зуҳд ва тарғиб ва тарҳиб ҳақида шеър",
+      "author": "Хофиз Хакамий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "nasihat",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797639291665,
+      "updatedAt": 1797639298536,
+      "fileSize": 147819,
+      "fileUrl": "files/bmxto0qd2szji.pdf",
+      "fileName": "Zuhd va Targhib Kirill.pdf",
+      "coverUrl": "covers/bmxto0qd2szji.jpg",
       "preferPdf": true
     }
   ]
