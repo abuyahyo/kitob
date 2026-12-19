@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T03:51:24.764Z",
+  "exportedAt": "2026-12-19T03:51:47.460Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1006,6 +1006,27 @@
       "fileUrl": "files/bmxttg5irb5hv.pdf",
       "fileName": "مشكلات الشباب.pdf",
       "coverUrl": "covers/bmxttg5irb5hv.jpg"
+    },
+    {
+      "pid": "bmxttdkezo0x5",
+      "title": "O’nta odob",
+      "author": "Solih ibn Abdulloh ibn Hamd AlUsoymiy",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Dilmurod o'g'li Ismoil",
+      "tayyorlovchi": "",
+      "categoryId": "adab-akhlaq",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797648288669,
+      "updatedAt": 1797652307460,
+      "fileSize": 180998,
+      "fileUrl": "files/bmxttdkezo0x5.pdf",
+      "fileName": "Bismillahir Rohmanir Rohim.pdf",
+      "coverUrl": "covers/bmxttdkezo0x5.jpg"
     }
   ]
 }
