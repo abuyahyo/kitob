@@ -109,6 +109,7 @@
  route: '#/',
  filterCategory: '',
  filterAuthor: '',
+ authorRole: 'all',
  sortBy: 'newest',
  view: localStorage.getItem('kitob-view') || 'list',
  };
@@ -136,6 +137,31 @@
  function uniqueAuthors(books) {
  return [...new Set(books.flatMap(bookPeople))]
  .sort((a, b) => a.localeCompare(b, 'uz'));
+ }
+
+ const PEOPLE_ROLE_LABELS = { author: 'Муаллиф', tarjimon: 'Таржимон', tayyorlovchi: 'Тайёрловчи' };
+ const PEOPLE_ROLE_ORDER = ['author', 'tarjimon', 'tayyorlovchi'];
+
+ // Groups people (author / translator / preparer) with the roles they appear
+ // in, counting each book once per person.
+ function peopleRoleMap(books) {
+ const map = new Map();
+ books.forEach((b) => {
+ const perBook = new Map();
+ [['author', b.author], ['tarjimon', b.tarjimon], ['tayyorlovchi', b.tayyorlovchi]].forEach(([role, raw]) => {
+ const name = (raw || '').trim();
+ if (!name) return;
+ if (!perBook.has(name)) perBook.set(name, new Set());
+ perBook.get(name).add(role);
+ });
+ perBook.forEach((roles, name) => {
+ let rec = map.get(name);
+ if (!rec) { rec = { name, roles: new Set(), count: 0 }; map.set(name, rec); }
+ roles.forEach((r) => rec.roles.add(r));
+ rec.count += 1;
+ });
+ });
+ return map;
  }
 
  function dbOpen() {
@@ -687,44 +713,67 @@ function bookCard(book, cat) {
  }
 
  async function renderAuthors() {
- const books = await dbGetAll('books');
- const map = new Map();
- books.forEach((b) => {
- bookPeople(b).forEach((a) => map.set(a, (map.get(a) || 0) + 1));
- });
- const authors = [...map.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'uz'));
+ const books = dedupeBooks(await dbGetAll('books'));
+ const roleMap = peopleRoleMap(books);
+ const all = [...roleMap.values()];
+ const activeRole = state.authorRole || 'all';
+ const list = (activeRole === 'all' ? all : all.filter((r) => r.roles.has(activeRole)))
+ .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name, 'uz'));
+ const roleTabs = [['all', 'Барчаси'], ['author', 'Муаллифлар'], ['tarjimon', 'Таржимонлар'], ['tayyorlovchi', 'Тайёрловчилар']];
+ const countFor = (role) => role === 'all' ? all.length : all.filter((r) => r.roles.has(role)).length;
+ const subLabel = activeRole === 'all'
+ ? `${all.length} та шахс · муаллиф, таржимон, тайёрловчи`
+ : `${list.length} та ${PEOPLE_ROLE_LABELS[activeRole].toLowerCase()}`;
 
  $app.innerHTML = `
  <div class="page-head">
    <div>
      <p class="page-eyebrow">Кутубхона</p>
      <h1 class="page-title">Муаллифлар</h1>
-     <p class="page-sub">${authors.length} та муаллиф</p>
+     <p class="page-sub">${subLabel}</p>
    </div>
  </div>
- ${authors.length
- ? `<div class="author-list">${authors.map(([name, count]) => {
+ ${all.length ? `<div class="lib-tabs role-tabs" role="tablist" aria-label="Роль бўйича филтр">
+   ${roleTabs.map(([key, label]) => `<button type="button" class="lib-tab${activeRole === key ? ' active' : ''}" data-role="${key}" role="tab" aria-selected="${activeRole === key}">${label} <b>${countFor(key)}</b></button>`).join('')}
+ </div>` : ''}
+ ${list.length
+ ? `<div class="author-list">${list.map((rec) => {
+   const name = rec.name;
    const ch = (name || '?').trim().charAt(0).toUpperCase();
+   const roles = PEOPLE_ROLE_ORDER.filter((r) => rec.roles.has(r));
    return `<a class="author-row" href="#/author/${encodeURIComponent(name)}">
      <span class="ar-avatar" data-no-translit>${esc(ch)}</span>
-     <span class="ar-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span>
-     <span class="ar-count">${count} китоб</span>
+     <span class="ar-main">
+       <span class="ar-name ${isArabic(name) ? 'arabic' : ''}">${esc(name)}</span>
+       <span class="ar-roles">${roles.map((r) => `<span class="role-chip" data-role="${r}">${PEOPLE_ROLE_LABELS[r]}</span>`).join('')}</span>
+     </span>
+     <span class="ar-count">${rec.count} китоб</span>
      <span class="ar-chev" aria-hidden="true">›</span>
    </a>`;
  }).join('')}</div>`
- : emptyState(ICO.pen, 'Муаллифлар ҳозирча йўқ', 'Китоб қўшганда муаллиф исмини киритсангиз, шу ерда пайдо бўлади')}
+ : emptyState(ICO.pen, all.length ? 'Бу роль бўйича ёзув йўқ' : 'Муаллифлар ҳозирча йўқ', all.length ? 'Бошқа роль ёки «Барчаси»ни танлаб кўринг' : 'Китоб қўшганда муаллиф, таржимон ёки тайёрловчи исмини киритсангиз, шу ерда пайдо бўлади')}
  `;
+ $app.querySelectorAll('.role-tabs .lib-tab').forEach((btn) => {
+ btn.addEventListener('click', () => {
+ state.authorRole = btn.dataset.role || 'all';
+ renderAuthors();
+ });
+ });
  }
 
  async function renderAuthor(name) {
  const decoded = safeDecode(name);
- const books = (await dbGetAll('books')).filter((b) => bookPeople(b).includes(decoded));
+ const allBooks = dedupeBooks(await dbGetAll('books'));
+ const books = allBooks.filter((b) => bookPeople(b).includes(decoded));
  const cats = await getCategories();
  const catMap = new Map(cats.map((c) => [c.id, c]));
+ const rec = peopleRoleMap(allBooks).get(decoded);
+ const roles = rec ? PEOPLE_ROLE_ORDER.filter((r) => rec.roles.has(r)) : [];
 
  $app.innerHTML = `
  <a href="#/authors" class="back-link">← Муаллифлар</a>
  <h1 class="page-title ${isArabic(decoded) ? 'arabic' : ''}">${esc(decoded)}</h1>
+ ${roles.length ? `<div class="ar-roles author-page-roles">${roles.map((r) => `<span class="role-chip" data-role="${r}">${PEOPLE_ROLE_LABELS[r]}</span>`).join('')}</div>` : ''}
  <p class="page-sub">${books.length} китоб</p>
  ${books.length
  ? booksAreaHtml(books, catMap)
