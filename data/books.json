@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T02:27:45.930Z",
+  "exportedAt": "2026-12-19T02:28:32.372Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -838,6 +838,27 @@
       "fileUrl": "files/bmxtsqqdvcvjy.pdf",
       "fileName": "Mustafo ﷺ sahih siyratlaridan tanlab olingan tamoyillar.pdf",
       "coverUrl": "covers/bmxtsqqdvcvjy.jpg"
+    },
+    {
+      "pid": "bmxtss9f14jtz",
+      "title": "Jarh va ta’dil olimlari",
+      "author": "Dilmurod o'g'li Ismoil",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "",
+      "categoryId": "hadis-ulum",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797647294463,
+      "updatedAt": 1797647312372,
+      "fileSize": 73965,
+      "fileUrl": "files/bmxtss9f14jtz.pdf",
+      "fileName": "Jarh va ta’dil.pdf",
+      "coverUrl": "covers/bmxtss9f14jtz.jpg"
     }
   ]
 }
