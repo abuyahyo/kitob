@@ -469,6 +469,7 @@ function bookCard(book, cat) {
  <a class="book-card${incomplete ? ' is-incomplete' : ''}" href="${bookDefaultHref(book)}">
  ${statusBadge(book)}
  ${incomplete ? '<span class="badge badge-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
+ ${isAdmin() && !book.published ? '<span class="draft-badge draft-card" title="Нашр қилинмаган">Қоралама</span>' : ''}
  <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
  <div class="book-title">${esc(displayTitle(book.title) || 'Номсиз китоб')}</div>
@@ -610,6 +611,7 @@ function bookCard(book, cat) {
  <div class="book-row${incomplete ? ' is-incomplete' : ''}">
  <a class="row-main" href="${bookDefaultHref(book)}">
  ${incomplete ? '<span class="row-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
+ ${isAdmin() && !book.published ? '<span class="draft-badge" title="Нашр қилинмаган">Қоралама</span>' : ''}
  ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
  <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(displayTitle(book.title) || 'Номсиз китоб')}</span>
  <span class="row-author ${bookByline(book) ? '' : 'missing-text'}"${bookByline(book) ? ` data-person="${esc(bookByline(book))}"` : ''}>${esc(bookByline(book) ? displayByline(book) : 'Муаллиф/таржимон/тайёрловчи йўқ')}</span>
@@ -848,7 +850,7 @@ function bookCard(book, cat) {
  <a href="${esc(bookBackHref(book.id))}" class="back-link">← Орқага</a>
  <div class="detail-card detail-v2">
    <div class="detail-info">
-     ${cat ? `<div class="detail-cat-eyebrow">${esc(displayCatName(cat.name))}</div>` : ''}
+     ${cat ? `<div class="detail-cat-eyebrow">${esc(displayCatName(cat.name))}${isAdmin() && !book.published ? ' <span class="draft-badge" title="Нашр қилинмаган">Қоралама</span>' : ''}</div>` : (isAdmin() && !book.published ? '<div class="detail-cat-eyebrow"><span class="draft-badge" title="Нашр қилинмаган">Қоралама</span></div>' : '')}
      <h2 class="detail-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(displayTitle(book.title))}</h2>
      ${(book.author || book.tarjimon || book.tayyorlovchi) ? `<p class="detail-author ${isArabic(bookByline(book)) ? 'arabic' : ''}" data-person="${esc(bookByline(book))}">${esc(displayByline(book))}</p>` : ''}
      <div class="detail-read-cta">
