@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T14:11:03.476Z",
+  "exportedAt": "2026-12-19T14:11:18.010Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1303,6 +1303,28 @@
       "fileUrl": "files/bmxuhvgrg1e5e.pdf",
       "fileName": "Allohning gozal ismlari fiqhi.pdf",
       "coverUrl": "covers/bmxuhvgrg1e5e.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxuhu9txv48i",
+      "title": "Ўлимдан сўнг ҳам давом этадиган 10 та савобли амал",
+      "author": "Абдурраззоқ Ал Бадр",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "hadith",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797689378817,
+      "updatedAt": 1797689478010,
+      "fileSize": 126007,
+      "fileUrl": "files/bmxuhu9txv48i.pdf",
+      "fileName": "Oʻlimdan soʻng davom etadigan 10 ta amal.pdf",
+      "coverUrl": "covers/bmxuhu9txv48i.jpg",
       "preferPdf": true
     }
   ]
