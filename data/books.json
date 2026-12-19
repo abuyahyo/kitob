@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T01:49:51.486Z",
+  "exportedAt": "2026-12-19T01:51:36.030Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -647,6 +647,28 @@
       "fileUrl": "files/bmxtrej81qakv.pdf",
       "fileName": "Istigfor bilan davolaning 2.pdf",
       "coverUrl": "covers/bmxtrej81qakv.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmxtrgk5b96tq",
+      "title": "Ақида Восития",
+      "author": "Шайхул Ислом Ибн Таймия",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "aqida",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1797645068862,
+      "updatedAt": 1797645096030,
+      "fileSize": 164213,
+      "fileUrl": "files/bmxtrgk5b96tq.pdf",
+      "fileName": "Shayxulislom Ibn Taymiya.pdf",
+      "coverUrl": "covers/bmxtrgk5b96tq.jpg",
       "preferPdf": true
     }
   ]
