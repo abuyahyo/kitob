@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kitob-v129';
+const CACHE_NAME = 'kitob-v130';
 const ASSETS = [
  './',
  './index.html',

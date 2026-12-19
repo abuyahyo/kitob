@@ -427,7 +427,7 @@
  function bookMissingRequired(book) {
  const missing = [];
  if (!(book.title || '').trim()) missing.push('title');
- if (!(book.author || '').trim()) missing.push('author');
+ if (!bookByline(book)) missing.push('author');
  if (!(book.categoryId || '').trim()) missing.push('categoryId');
  if (!(book.file || book.fileUrl)) missing.push('file');
  return missing;
@@ -443,7 +443,7 @@ function bookCard(book, cat) {
  <div class="book-cover">${coverHtml(book, cat)}</div>
  <div class="book-body">
  <div class="book-title">${esc(book.title || 'Номсиз китоб')}</div>
- ${bookByline(book) ? `<div class="book-author">${esc(bookByline(book))}</div>` : '<div class="book-author missing-text">Муаллиф кўрсатилмаган</div>'}
+ ${bookByline(book) ? `<div class="book-author">${esc(bookByline(book))}</div>` : '<div class="book-author missing-text">Муаллиф/таржимон/тайёрловчи йўқ</div>'}
  ${cat ? `<div class="book-cat">${esc(cat.name)}${book.textQuality === 'verified' ? ' · ✓' : book.textQuality === 'ocr' ? ' · OCR' : ''}</div>` : '<div class="book-cat missing-text">Туркум танланмаган</div>'}
  
  </div>
@@ -582,7 +582,7 @@ function bookCard(book, cat) {
  ${incomplete ? '<span class="row-warn" title="Маълумот тўлиқ эмас">Тўлиқ эмас</span>' : ''}
  ${book.textQuality === 'verified' ? '<span class="row-off" title="Таҳқиқланган матн">✓ таҳқиқланган</span>' : book.textQuality === 'ocr' ? '<span class="row-off" title="OCR (сканерланган) матн">OCR</span>' : ''}
  <span class="row-title ${isArabic(book.title) ? 'arabic' : ''}">${esc(book.title || 'Номсиз китоб')}</span>
- <span class="row-author ${bookByline(book) ? '' : 'missing-text'}">${esc(bookByline(book) || 'Муаллиф кўрсатилмаган')}</span>
+ <span class="row-author ${bookByline(book) ? '' : 'missing-text'}">${esc(bookByline(book) || 'Муаллиф/таржимон/тайёрловчи йўқ')}</span>
  <span class="row-cat ${cat ? '' : 'missing-text'}">${cat ? esc(cat.name) : 'Туркум танланмаган'}</span>
  ${sizeLabel(book.file?.size || book.fileSize) ? `<span class="row-size hide-size">${sizeLabel(book.file?.size || book.fileSize)}</span>` : ''}
  </a>
@@ -942,19 +942,22 @@ function bookCard(book, cat) {
  <input name="title" value="${esc(b.title || '')}" aria-required="true">
  <div class="field-error" id="err-title"></div>
  </div>
- <div class="field" data-field="author">
- <label>Муаллиф <span class="req-star">*</span></label>
- <input name="author" value="${esc(b.author || '')}" aria-required="true">
- <div class="field-error" id="err-author"></div>
+ <div class="field contributor-field" data-field="author">
+ <label>Муаллиф</label>
+ <input name="author" value="${esc(b.author || '')}">
  </div>
 
- <div class="field">
+ <div class="field contributor-field" data-field="tarjimon">
  <label>Таржимон</label>
  <input name="tarjimon" value="${esc(b.tarjimon || '')}">
  </div>
- <div class="field">
+ <div class="field contributor-field" data-field="tayyorlovchi">
  <label>Тайёрловчи</label>
  <input name="tayyorlovchi" value="${esc(b.tayyorlovchi || '')}">
+ </div>
+ <div class="field full contributor-note" data-field="contributor">
+ <p class="field-hint"><span class="req-star">*</span> Муаллиф, таржимон ёки тайёрловчидан камида биттасини киритинг</p>
+ <div class="field-error" id="err-contributor"></div>
  </div>
  <div class="field" data-field="categoryId">
  <label>Туркум <span class="req-star">*</span></label>
@@ -1013,25 +1016,48 @@ function bookCard(book, cat) {
    if (wrap) wrap.classList.add('has-error');
    if (err) err.textContent = msg;
  }
- ['title','author','categoryId','file'].forEach((name) => {
+ function clearContributorError() {
+   ['author','tarjimon','tayyorlovchi'].forEach(clearFieldError);
+   clearFieldError('contributor');
+ }
+ function markContributorError(msg) {
+   ['author','tarjimon','tayyorlovchi'].forEach((name) => {
+     const wrap = form.querySelector(`[data-field="${name}"]`);
+     if (wrap) wrap.classList.add('has-error');
+   });
+   setFieldError('contributor', msg);
+ }
+ ['title','categoryId','file'].forEach((name) => {
    const el = form.elements[name];
    if (!el) return;
    el.addEventListener('input', () => clearFieldError(name));
    el.addEventListener('change', () => clearFieldError(name));
  });
+ ['author','tarjimon','tayyorlovchi'].forEach((name) => {
+   const el = form.elements[name];
+   if (!el) return;
+   el.addEventListener('input', clearContributorError);
+   el.addEventListener('change', clearContributorError);
+ });
 
  form.addEventListener('submit', async (e) => {
  e.preventDefault();
- ['title','author','categoryId','file'].forEach(clearFieldError);
+ ['title','categoryId','file'].forEach(clearFieldError);
+ clearContributorError();
  const fd = new FormData(form);
  const title = (fd.get('title') || '').trim();
  const author = (fd.get('author') || '').trim();
+ const tarjimon = (fd.get('tarjimon') || '').trim();
+ const tayyorlovchi = (fd.get('tayyorlovchi') || '').trim();
  const categoryId = (fd.get('categoryId') || '').trim();
  const file = fd.get('file');
  const hasFileNow = !!(b.file || b.fileUrl || (file && file.size));
  let firstInvalid = null;
  if (!title) { setFieldError('title', 'Китоб номини киритинг'); firstInvalid = firstInvalid || form.elements.title; }
- if (!author) { setFieldError('author', 'Муаллифни киритинг'); firstInvalid = firstInvalid || form.elements.author; }
+ if (!author && !tarjimon && !tayyorlovchi) {
+   markContributorError('Муаллиф, таржимон ёки тайёрловчидан биттасини киритинг');
+   firstInvalid = firstInvalid || form.elements.author;
+ }
  if (!categoryId) { setFieldError('categoryId', 'Туркумни танланг'); firstInvalid = firstInvalid || form.elements.categoryId; }
  if (!hasFileNow) { setFieldError('file', 'Китоб файлини юкланг'); firstInvalid = firstInvalid || form.elements.file; }
  if (firstInvalid) {
