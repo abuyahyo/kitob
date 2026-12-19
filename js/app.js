@@ -1935,7 +1935,7 @@ function canReadText(book) {
 
  async function getPdfDoc(book, onProgress) {
  if (pdfDocCache.has(book.id)) return pdfDocCache.get(book.id);
- const lib = window.pdfjsLib;
+ const lib = window.pdfjsLib || (window.pdfjsReady ? await window.pdfjsReady : null);
  if (!lib) throw new Error('pdf.js юкланмади — саҳифани янгилаб қайтадан киринг');
  const src = book.file ? trackUrl(URL.createObjectURL(book.file)) : safeUrl(book.fileUrl);
  if (!src) throw new Error('Китоб файли топилмади');
