@@ -4,7 +4,15 @@
  const DB_NAME = 'kitob-db';
  const DB_VERSION = 1;
 
- const ADMIN_HASH = '31f2a6b8c864f9ce0f0d787bd06e09ebb2280a2c53dc6343158c84c951ca51bb';
+ // Secrets are deliberately limited to this page's JavaScript memory. They are
+ // never persisted in localStorage, IndexedDB, cookies, or the URL.
+ let githubTokenMemory = '';
+ let geminiKeyMemory = '';
+ try {
+   localStorage.removeItem('kitob-admin');
+   localStorage.removeItem('kitob-gh-token');
+   localStorage.removeItem('kitob-gemini-key');
+ } catch {}
 
  const TEXT_QUALITY = {
  verified: '✓ Таҳқиқланган матн',
@@ -246,7 +254,7 @@ function displayCatName(name) {
  const $toastRoot = document.getElementById('toast-root');
 
  function isAdmin() {
- return localStorage.getItem('kitob-admin') === '1';
+ return Boolean(githubTokenMemory);
  }
 
  function requireAdmin() {
@@ -263,44 +271,60 @@ function displayCatName(name) {
  });
  }
 
- async function sha256Hex(text) {
- const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
- return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+ async function verifyGithubToken(token) {
+ const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, {
+   headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+   cache: 'no-store',
+ });
+ if (!res.ok) {
+   if (res.status === 401 || res.status === 403) throw new Error('GitHub токени нотўғри, муддати ўтган ёки репозиторийга рухсати йўқ');
+   throw new Error('GitHub текшируви HTTP ' + res.status);
+ }
+ return res.json();
  }
 
  function openAdminLogin() {
  const modal = openModal(`
  <div class="confirm-box">
  <h3>Админ режими</h3>
- <p>Китоб қўшиш ва таҳрирлаш учун админ паролини киритинг.</p>
+ <p>Админ асбобларини очиш учун «abuyahyo/kitob» репозиторийига <b>Contents: Read and write</b> рухсатли GitHub fine-grained token киритинг. Токен серверда текширилади ва фақат шу вкладка хотирасида сақланади.</p>
  <div class="field full">
- <label>Админ пароли</label>
- <input type="password" id="admin-pass" autocomplete="off">
+ <label>GitHub fine-grained token</label>
+ <input type="password" id="admin-token" placeholder="github_pat_…" autocomplete="off">
  </div>
  <div class="modal-actions">
  <button type="button" class="btn btn-outline" id="a-cancel">Бекор қилиш</button>
  <button type="button" class="btn btn-primary" id="a-login">Кириш</button>
  </div>
  </div>`);
- const pass = modal.querySelector('#admin-pass');
- pass.focus();
+ const tokenInput = modal.querySelector('#admin-token');
+ tokenInput.focus();
  const tryLogin = async () => {
- const h = await sha256Hex(pass.value);
- if (h === ADMIN_HASH) {
- localStorage.setItem('kitob-admin', '1');
- closeModal();
- updateAdminUi();
- toast('Админ режими ёқилди');
- render();
- } else {
- toast('Парол нотўғри');
- pass.value = '';
- pass.focus();
+ const token = tokenInput.value.trim();
+ if (!token) {
+   toast('GitHub токенини киритинг');
+   return;
+ }
+ const loginButton = modal.querySelector('#a-login');
+ loginButton.disabled = true;
+ try {
+   await verifyGithubToken(token);
+   githubTokenMemory = token;
+   closeModal();
+   updateAdminUi();
+   toast('GitHub токени текширилди — админ асбоблари ёқилди');
+   render();
+ } catch (err) {
+   toast(String((err && err.message) || err));
+   tokenInput.value = '';
+   tokenInput.focus();
+ } finally {
+   loginButton.disabled = false;
  }
  };
  modal.querySelector('#a-cancel').addEventListener('click', closeModal);
  modal.querySelector('#a-login').addEventListener('click', tryLogin);
- pass.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
+ tokenInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
  }
 
  function esc(s) {
@@ -933,8 +957,8 @@ function bookCard(book, cat) {
   statusBox.style.color = isErr ? '#dc2626' : 'var(--text)';
  };
  if (!ghToken()) {
-  setStatus('Созламаларда GitHub токен сақланмаган.', true);
-  toast('Созламаларда GitHub токен сақланг');
+  setStatus('GitHub токени фаол эмас.', true);
+  toast('Админ сифатида кириш ойнасида GitHub токенини киритинг');
   return;
  }
  const origHtml = btnPublish.innerHTML;
@@ -991,7 +1015,7 @@ function bookCard(book, cat) {
  } else {
  await dbDelete('books', book.id);
  toast(book.published && !ghToken()
- ? 'Локал ўчирилди — ҳаммага ўчиши учун GitHub токен сақланг'
+ ? 'Локал ўчирилди — ҳаммага ўчиши учун админ сифатида киринг'
  : 'Китоб ўчирилди');
  }
  closeModal();
@@ -1245,7 +1269,7 @@ async function extractPdfFirstPageCover(pdfFile) {
  try { render(); } catch (err2) {}
  }).catch((err) => toast('Нашр этилмади: ' + err.message));
  } else if (!ghToken()) {
- toast('Ҳаммага очилиши учун Созламаларда GitHub токен сақланг');
+ toast('Ҳаммага очилиши учун админ сифатида киринг');
  }
  }
 
@@ -1381,13 +1405,11 @@ function startUiScriptObserver() {
  
  <div class="settings-block">
  <h3>GitHub нашр</h3>
- <p>Бу токен билан формадан қўшилган ҳар бир китоб автоматик равишда репозиторийга ёзилади: файл <b>files/</b> папкасига, маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Токен олиш: GitHub → Settings → Developer settings → Fine-grained personal access tokens → «abuyahyo/kitob» репозиторийини танлаб, <b>Contents: Read and write</b> рухсатини беринг. Токен фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди.</p>
- <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off">
- <button class="btn btn-primary" id="s-gh-save">${ICO.gear} Токенни сақлаш</button>
+ <p>Текширилган GitHub токени фаол: китоблар <b>files/</b> папкасига, маълумотлар <b>data/books.json</b> каталогига ёзилади ва барча фойдаланувчиларга кўринади. Fine-grained token фақат шу вкладка хотирасида сақланади; браузерга ёки кодга ёзилмайди. Токенни алмаштириш учун админ режимидан чиқиб, қайта киринг.</p>
  </div>
  <div class="settings-block">
  <h3>Gemini AI матн</h3>
- <p>Китоб саҳифаларини AI ёрдамида сифатли матнга айлантириш учун Gemini калити керак: <b>aistudio.google.com/apikey</b> манзилидан бепул олинг («Create API key»). Калит фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди. Шунингдек, китоб аллақачон нашр этилган бўлиши керак.</p>
+ <p>Китоб саҳифаларини AI ёрдамида сифатли матнга айлантириш учун Gemini калити керак: <b>aistudio.google.com/apikey</b> манзилидан бепул олинг («Create API key»). Калит фақат шу вкладка хотирасида сақланади ва URL/браузер хотирасига ёзилмайди. Шунингдек, китоб аллақачон нашр этилган бўлиши керак.</p>
  <input type="password" id="s-gemini-key" placeholder="AIza…" autocomplete="off">
  <button class="btn btn-primary" id="s-gemini-save">${ICO.focus} Калитни сақлаш</button>
  </div>` : '';
@@ -1451,9 +1473,10 @@ function startUiScriptObserver() {
  if (adminLogin) adminLogin.addEventListener('click', openAdminLogin);
  const adminLogout = document.getElementById('s-logout');
  if (adminLogout) adminLogout.addEventListener('click', () => {
- localStorage.removeItem('kitob-admin');
+ githubTokenMemory = '';
+ geminiKeyMemory = '';
  updateAdminUi();
- toast('Админ режими ўчирилди');
+ toast('Админ режими ўчирилди — токенлар хотирадан тозаланди');
  render();
  });
  const sImportBtn = document.getElementById('s-import-btn');
@@ -1463,28 +1486,16 @@ function startUiScriptObserver() {
  const f = e.target.files[0];
  if (f) importData(f);
  });
- const sGhSave = document.getElementById('s-gh-save');
- if (sGhSave) sGhSave.addEventListener('click', () => {
- const val = (document.getElementById('s-gh-token').value || '').trim();
- if (val) {
- localStorage.setItem('kitob-gh-token', val);
- document.getElementById('s-gh-token').value = '';
- toast('Токен сақланди — бундан буён қўшилган китоблар ҳаммага очилади');
- } else {
- localStorage.removeItem('kitob-gh-token');
- toast('Токен ўчирилди');
- }
- });
  const sGeminiSave = document.getElementById('s-gemini-save');
  if (sGeminiSave) sGeminiSave.addEventListener('click', () => {
  const val = (document.getElementById('s-gemini-key').value || '').trim();
  if (val) {
- localStorage.setItem('kitob-gemini-key', val);
+ geminiKeyMemory = val;
  document.getElementById('s-gemini-key').value = '';
- toast('Gemini калити сақланди');
+ toast('Gemini калити шу вкладка хотирасида фаоллашди');
  } else {
- localStorage.removeItem('kitob-gemini-key');
- toast('Gemini калити ўчирилди');
+ geminiKeyMemory = '';
+ toast('Gemini калити хотирадан ўчирилди');
  }
  });
  }
@@ -1567,7 +1578,7 @@ function startUiScriptObserver() {
  const GITHUB_BRANCH = 'main';
 
  function ghToken() {
- return localStorage.getItem('kitob-gh-token') || '';
+ return githubTokenMemory;
  }
 
  function ghPath(path) {
@@ -1754,7 +1765,7 @@ function startUiScriptObserver() {
  const GEMINI_MODEL = 'gemini-3.8-flash';
 
  function geminiKey() {
- return localStorage.getItem('kitob-gemini-key') || '';
+ return geminiKeyMemory;
  }
 
  const AI_TEXT_PROMPT = [
@@ -1783,9 +1794,9 @@ function startUiScriptObserver() {
  let chunkText = '';
  for (let attempt = 1; attempt <= 3; attempt++) {
  try {
- const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+ const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
  method: 'POST',
- headers: { 'Content-Type': 'application/json' },
+ headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
  body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0 } }),
  });
  const j = await res.json().catch(() => null);
@@ -1847,7 +1858,7 @@ function startUiScriptObserver() {
 
  async function aiTextPublish(book, text, statusCb) {
  const say = statusCb || (() => {});
- if (!ghToken()) throw new Error('GitHub токени йўқ — Созламаларда токенни сақланг');
+ if (!ghToken()) throw new Error('GitHub токени йўқ — админ сифатида қайта киринг');
  if (!book.pid) throw new Error('Аввал китобни нашр этинг');
  const paged = Array.isArray(text);
  const path = paged ? `text/${book.pid}.json` : `text/${book.pid}.txt`;
@@ -1887,8 +1898,8 @@ function startUiScriptObserver() {
  if (!requireAdmin()) return;
  if (isWordBook(book)) { toast('DOCX китоблар учун AI матн керак эмас'); return; }
  if (!book.pid) { toast('Аввал китобни нашр этинг (Нашр тугмаси)'); return; }
- if (!geminiKey()) { toast('Созламаларда Gemini калитини сақланг (aistudio.google.com/apikey)'); return; }
- if (!ghToken()) { toast('Созламаларда GitHub токенини сақланг'); return; }
+ if (!geminiKey()) { toast('Созламаларда Gemini калитини шу вкладка учун киритинг (aistudio.google.com/apikey)'); return; }
+ if (!ghToken()) { toast('Админ сифатида қайта киринг'); return; }
  const modal = openModal(`
  <h3>AI матн — ${esc(displayTitle(book.title))}</h3>
  <p id="ai-status">Саҳифа расмлари тайёрланмоқда…</p>
