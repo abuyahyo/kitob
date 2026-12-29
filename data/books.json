@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-19T20:09:16.458Z",
+  "exportedAt": "2026-12-29T19:59:15.884Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1545,6 +1545,28 @@
       "fileUrl": "files/bmxujpwkz9545.pdf",
       "fileName": "شرح_الأحاديث_الفضائل_والآداب_من_الكتاب_الأذكار_والآداب_وترجمته.pdf",
       "coverUrl": "covers/bmxujpwkz9545.jpg",
+      "preferPdf": true
+    },
+    {
+      "pid": "bmy94q7rwx80c",
+      "title": "Қиёмул Лайл осон қиладиган ишлар",
+      "author": "Ваҳид Ибн Абдуссалом Балий",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Абу Марям Хумоюн",
+      "tayyorlovchi": "",
+      "categoryId": "tazkiya",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1798574347064,
+      "updatedAt": 1798574355884,
+      "fileSize": 3622768,
+      "fileUrl": "files/bmy94q7rwx80c.pdf",
+      "fileName": "Qiyomul-layl.pdf",
+      "coverUrl": "covers/bmy94q7rwx80c.jpg",
       "preferPdf": true
     }
   ]
