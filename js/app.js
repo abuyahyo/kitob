@@ -272,7 +272,7 @@ function displayCatName(name) {
  const modal = openModal(`
  <div class="confirm-box">
  <h3>Админ режими</h3>
- <p>Китоб қўшиш ва таҳрирлаш учун админ паролини киритинг.</p>
+ <p>Китоб қўшиш, таҳрирлаш ва нашр этиш учун админ паролини киритинг.</p>
  <div class="field full">
  <label>Админ пароли</label>
  <input type="password" id="admin-pass" autocomplete="off">
@@ -285,17 +285,25 @@ function displayCatName(name) {
  const pass = modal.querySelector('#admin-pass');
  pass.focus();
  const tryLogin = async () => {
- const h = await sha256Hex(pass.value);
- if (h === ADMIN_HASH) {
+ const code = pass.value;
+ const loginBtn = modal.querySelector('#a-login');
+ loginBtn.disabled = true;
+ try {
+ const h = await sha256Hex(code);
+ if (h === ADMIN_HASH || (await verifyAdminCodeViaProxy(code))) {
  localStorage.setItem('kitob-admin', '1');
+ localStorage.setItem('kitob-admin-code', code);
  closeModal();
  updateAdminUi();
- toast('Админ режими ёқилди');
+ toast('Админ режими ёқилди — нашр чиқариш ҳам тайёр');
  render();
  } else {
  toast('Парол нотўғри');
  pass.value = '';
  pass.focus();
+ }
+ } finally {
+ loginBtn.disabled = false;
  }
  };
  modal.querySelector('#a-cancel').addEventListener('click', closeModal);
@@ -933,8 +941,8 @@ function bookCard(book, cat) {
   statusBox.style.color = isErr ? '#dc2626' : 'var(--text)';
  };
  if (!ghToken()) {
-  setStatus('Созламаларда GitHub токен сақланмаган.', true);
-  toast('Созламаларда GitHub токен сақланг');
+  setStatus('Админ коди сақланмаган — админ пароли билан киринг.', true);
+  toast('Нашр учун админ пароли билан киринг');
   return;
  }
  const origHtml = btnPublish.innerHTML;
@@ -991,7 +999,7 @@ function bookCard(book, cat) {
  } else {
  await dbDelete('books', book.id);
  toast(book.published && !ghToken()
- ? 'Локал ўчирилди — ҳаммага ўчиши учун GitHub токен сақланг'
+ ? 'Локал ўчирилди — ҳаммага ўчиши учун админ пароли билан киринг'
  : 'Китоб ўчирилди');
  }
  closeModal();
@@ -1245,7 +1253,7 @@ async function extractPdfFirstPageCover(pdfFile) {
  try { render(); } catch (err2) {}
  }).catch((err) => toast('Нашр этилмади: ' + err.message));
  } else if (!ghToken()) {
- toast('Ҳаммага очилиши учун Созламаларда GitHub токен сақланг');
+ toast('Ҳаммага очилиши учун админ пароли билан киринг');
  }
  }
 
@@ -1380,10 +1388,16 @@ function startUiScriptObserver() {
  const adminTools = isAdmin() ? `
  
  <div class="settings-block">
- <h3>GitHub нашр</h3>
- <p>Бу токен билан формадан қўшилган ҳар бир китоб автоматик равишда репозиторийга ёзилади: файл <b>files/</b> папкасига, маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Токен олиш: GitHub → Settings → Developer settings → Fine-grained personal access tokens → «abuyahyo/kitob» репозиторийини танлаб, <b>Contents: Read and write</b> рухсатини беринг. Токен фақат шу қурилманинг браузерида сақланади, кодга ёзилмайди.</p>
- <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off">
- <button class="btn btn-primary" id="s-gh-save">${ICO.gear} Токенни сақлаш</button>
+ <h3>GitHub нашр (бепул прокси)</h3>
+ <p>Админ пароли билан кирганда нашр учун код автоматик сақланади — GitHub токени киритиш шарт эмас. Қўшилган ҳар бир китоб репозиторийга ёзилади: файл <b>files/</b> папкасига (65 МБ гача), маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Бошқа телефонда ҳам шу админ паролини бир марта кирсангиз кифоя. Код фақат шу қурилманинг браузерида сақланади, репозиторий кодга ёзилмайди.</p>
+ <p>${ghAdminCode() ? '✅ Админ коди сақланган — нашр чиқариш тайёр' : (localStorage.getItem('kitob-gh-token') ? '⚠️ Админ коди сақланмаган (эски GitHub токени ишлатилмоқда)' : '⚠️ Админ коди сақланмаган — нашр учун паролингизни киритинг')}</p>
+ <input type="password" id="s-admin-code" placeholder="Админ пароли / коди" autocomplete="off">
+ <button class="btn btn-primary" id="s-admin-code-save">${ICO.gear} Админ кодини текшириб сақлаш</button>
+ <details style="margin-top:10px">
+ <summary style="cursor:pointer;font-size:13px;opacity:.8">Эски усул: GitHub токени (ихтиёрий)</summary>
+ <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off" style="margin-top:8px">
+ <button class="btn btn-outline" id="s-gh-save">Токенни сақлаш</button>
+ </details>
  </div>
  <div class="settings-block">
  <h3>Gemini AI матн</h3>
@@ -1452,6 +1466,7 @@ function startUiScriptObserver() {
  const adminLogout = document.getElementById('s-logout');
  if (adminLogout) adminLogout.addEventListener('click', () => {
  localStorage.removeItem('kitob-admin');
+ localStorage.removeItem('kitob-admin-code');
  updateAdminUi();
  toast('Админ режими ўчирилди');
  render();
@@ -1462,6 +1477,25 @@ function startUiScriptObserver() {
  if (sImport) sImport.addEventListener('change', (e) => {
  const f = e.target.files[0];
  if (f) importData(f);
+ });
+ const sAdminCodeSave = document.getElementById('s-admin-code-save');
+ if (sAdminCodeSave) sAdminCodeSave.addEventListener('click', async () => {
+ const input = document.getElementById('s-admin-code');
+ const val = (input ? input.value : '').trim();
+ if (!val) { toast('Админ паролини киритинг'); return; }
+ sAdminCodeSave.disabled = true;
+ try {
+ const ok = await verifyAdminCodeViaProxy(val);
+ if (!ok) {
+ toast('Админ коди нотўғри ёки сервер билан алоқа йўқ');
+ return;
+ }
+ localStorage.setItem('kitob-admin-code', val);
+ toast('Админ коди сақланди — нашр чиқариш тайёр');
+ render();
+ } finally {
+ sAdminCodeSave.disabled = false;
+ }
  });
  const sGhSave = document.getElementById('s-gh-save');
  if (sGhSave) sGhSave.addEventListener('click', () => {
@@ -1565,35 +1599,81 @@ function startUiScriptObserver() {
 
  const GITHUB_REPO = 'abuyahyo/kitob';
  const GITHUB_BRANCH = 'main';
+ const KITOB_PROXY_URL = 'https://kitob-proxy.abu-yahyo-ismoil.workers.dev';
 
+ function ghAdminCode() {
+ return localStorage.getItem('kitob-admin-code') || '';
+ }
+
+ // Returns a non-empty value when publishing is possible: either the admin
+ // code for our Cloudflare proxy (preferred) or a legacy GitHub token.
  function ghToken() {
- return localStorage.getItem('kitob-gh-token') || '';
+ return ghAdminCode() || localStorage.getItem('kitob-gh-token') || '';
  }
 
  function ghPath(path) {
  return path.split('/').map(encodeURIComponent).join('/');
  }
 
+ function ghContentsUrl(path, withRef) {
+ const base = ghAdminCode()
+ ? `${KITOB_PROXY_URL}/contents/${ghPath(path)}`
+ : `https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}`;
+ return withRef ? `${base}?ref=${GITHUB_BRANCH}` : base;
+ }
+
+ function ghHeaders(jsonBody) {
+ const h = { Accept: 'application/vnd.github+json' };
+ if (ghAdminCode()) {
+ h['X-Admin-Code'] = ghAdminCode();
+ } else {
+ h.Authorization = `Bearer ${ghToken()}`;
+ }
+ if (jsonBody) h['Content-Type'] = 'application/json';
+ return h;
+ }
+
+ async function verifyAdminCodeViaProxy(code) {
+ if (!code) return false;
+ try {
+ const res = await fetch(`${KITOB_PROXY_URL}/contents/data/books.json?ref=${GITHUB_BRANCH}`, {
+ headers: { 'X-Admin-Code': code, Accept: 'application/vnd.github+json' },
+ cache: 'no-store',
+ });
+ return res.ok;
+ } catch {
+ return false;
+ }
+ }
+
  async function ghGetFile(path) {
- const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}?ref=${GITHUB_BRANCH}`, {
- headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json' },
+ const res = await fetch(ghContentsUrl(path, true), {
+ headers: ghHeaders(false),
  cache: 'no-store',
  });
  if (res.status === 404) return null;
- if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+ if (!res.ok) {
+ const err = new Error(res.status === 401
+ ? (ghAdminCode() ? 'Админ коди нотўғри — админ пароли билан қайта киринг' : 'GitHub токени нотўғри')
+ : 'GitHub HTTP ' + res.status);
+ err.status = res.status;
+ throw err;
+ }
  return await res.json();
  }
 
  async function ghPutFile(path, message, contentB64, sha) {
  const body = { message, content: contentB64, branch: GITHUB_BRANCH };
  if (sha) body.sha = sha;
- const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${ghPath(path)}`, {
+ const res = await fetch(ghContentsUrl(path, false), {
  method: 'PUT',
- headers: { Authorization: `Bearer ${ghToken()}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+ headers: ghHeaders(true),
  body: JSON.stringify(body),
  });
  if (!res.ok) {
- if (res.status === 401) throw new Error('GitHub токени нотўғри ёки муддатидан ўтган');
+ if (res.status === 401) {
+ throw new Error(ghAdminCode() ? 'Админ коди нотўғри — админ пароли билан қайта киринг' : 'GitHub токени нотўғри ёки муддатидан ўтган');
+ }
  const err = new Error('GitHub HTTP ' + res.status);
  err.status = res.status;
  err.conflict = res.status === 409;
@@ -1682,12 +1762,17 @@ function startUiScriptObserver() {
 
  async function publishBook(book, statusCb) {
  const say = statusCb || (() => {});
- if (!ghToken()) throw new Error('GitHub токен йўқ');
+ if (!ghToken()) throw new Error('Админ коди йўқ — админ пароли билан киринг');
  if (!book.file && !book.fileUrl) throw new Error('Китоб файли йўқ');
  const pid = book.pid || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
  const fileUrl = book.fileUrl && /^files\//.test(book.fileUrl) ? book.fileUrl : `files/${pid}${bookFileExt(book)}`;
  if (book.file) {
- if (book.file.size > 95 * 1024 * 1024) throw new Error('Файл 95 МБ дан катта — GitHub веб-сайти орқали юкланг');
+ const maxBytes = ghAdminCode() ? 65 * 1024 * 1024 : 95 * 1024 * 1024;
+ if (book.file.size > maxBytes) {
+ throw new Error(ghAdminCode()
+ ? 'Файл 65 МБ дан катта — бепул прокси лимити сабабли буни GitHub веб-сайти орқали юкланг'
+ : 'Файл 95 МБ дан катта — GitHub веб-сайти орқали юкланг');
+ }
  say('Китоб файли GitHub га юкланмоқда…');
  const b64 = await blobToBase64(book.file);
  await ghPutFileFresh(fileUrl, `Kitob fayli: ${book.title}`, b64);
@@ -1847,7 +1932,7 @@ function startUiScriptObserver() {
 
  async function aiTextPublish(book, text, statusCb) {
  const say = statusCb || (() => {});
- if (!ghToken()) throw new Error('GitHub токени йўқ — Созламаларда токенни сақланг');
+ if (!ghToken()) throw new Error('Админ коди йўқ — админ пароли билан киринг');
  if (!book.pid) throw new Error('Аввал китобни нашр этинг');
  const paged = Array.isArray(text);
  const path = paged ? `text/${book.pid}.json` : `text/${book.pid}.txt`;
@@ -1888,7 +1973,7 @@ function startUiScriptObserver() {
  if (isWordBook(book)) { toast('DOCX китоблар учун AI матн керак эмас'); return; }
  if (!book.pid) { toast('Аввал китобни нашр этинг (Нашр тугмаси)'); return; }
  if (!geminiKey()) { toast('Созламаларда Gemini калитини сақланг (aistudio.google.com/apikey)'); return; }
- if (!ghToken()) { toast('Созламаларда GitHub токенини сақланг'); return; }
+ if (!ghToken()) { toast('Нашр учун админ пароли билан киринг'); return; }
  const modal = openModal(`
  <h3>AI матн — ${esc(displayTitle(book.title))}</h3>
  <p id="ai-status">Саҳифа расмлари тайёрланмоқда…</p>
