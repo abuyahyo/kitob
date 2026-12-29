@@ -1390,14 +1390,9 @@ function startUiScriptObserver() {
  <div class="settings-block">
  <h3>GitHub нашр (бепул прокси)</h3>
  <p>Админ пароли билан кирганда нашр учун код автоматик сақланади — GitHub токени киритиш шарт эмас. Қўшилган ҳар бир китоб репозиторийга ёзилади: файл <b>files/</b> папкасига (65 МБ гача), маълумотлари <b>data/books.json</b> каталогига — ва барча фойдаланувчиларга доимий кўринади. Бошқа телефонда ҳам шу админ паролини бир марта кирсангиз кифоя. Код фақат шу қурилманинг браузерида сақланади, репозиторий кодга ёзилмайди.</p>
- <p>${ghAdminCode() ? '✅ Админ коди сақланган — нашр чиқариш тайёр' : (localStorage.getItem('kitob-gh-token') ? '⚠️ Админ коди сақланмаган (эски GitHub токени ишлатилмоқда)' : '⚠️ Админ коди сақланмаган — нашр учун паролингизни киритинг')}</p>
+ <p>${ghAdminCode() ? '✅ Админ коди сақланган — нашр чиқариш тайёр' : '⚠️ Админ коди сақланмаган — нашр учун паролингизни киритинг'}</p>
  <input type="password" id="s-admin-code" placeholder="Админ пароли / коди" autocomplete="off">
  <button class="btn btn-primary" id="s-admin-code-save">${ICO.gear} Админ кодини текшириб сақлаш</button>
- <details style="margin-top:10px">
- <summary style="cursor:pointer;font-size:13px;opacity:.8">Эски усул: GitHub токени (ихтиёрий)</summary>
- <input type="password" id="s-gh-token" placeholder="github_pat_…" autocomplete="off" style="margin-top:8px">
- <button class="btn btn-outline" id="s-gh-save">Токенни сақлаш</button>
- </details>
  </div>
  <div class="settings-block">
  <h3>Gemini AI матн</h3>
@@ -1495,18 +1490,6 @@ function startUiScriptObserver() {
  render();
  } finally {
  sAdminCodeSave.disabled = false;
- }
- });
- const sGhSave = document.getElementById('s-gh-save');
- if (sGhSave) sGhSave.addEventListener('click', () => {
- const val = (document.getElementById('s-gh-token').value || '').trim();
- if (val) {
- localStorage.setItem('kitob-gh-token', val);
- document.getElementById('s-gh-token').value = '';
- toast('Токен сақланди — бундан буён қўшилган китоблар ҳаммага очилади');
- } else {
- localStorage.removeItem('kitob-gh-token');
- toast('Токен ўчирилди');
  }
  });
  const sGeminiSave = document.getElementById('s-gemini-save');
