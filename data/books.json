@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2027-01-01T12:30:43.327Z",
+  "exportedAt": "2027-01-01T12:33:25.573Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1584,11 +1584,12 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1798806625046,
-      "updatedAt": 1798806643327,
+      "updatedAt": 1798806805572,
       "fileSize": 4499380,
       "fileUrl": "files/bmycz0pyd2vwe.pdf",
       "fileName": "Qalb qattiqligi Ibn Rajab.pdf",
-      "coverUrl": "covers/bmycz0pyd2vwe.jpg"
+      "coverUrl": "covers/bmycz0pyd2vwe.jpg",
+      "preferPdf": true
     }
   ]
 }
