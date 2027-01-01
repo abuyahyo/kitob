@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2026-12-29T19:59:15.884Z",
+  "exportedAt": "2027-01-01T12:30:34.044Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1568,6 +1568,27 @@
       "fileName": "Qiyomul-layl.pdf",
       "coverUrl": "covers/bmy94q7rwx80c.jpg",
       "preferPdf": true
+    },
+    {
+      "pid": "bmycz0pyd2vwe",
+      "title": "Qalb qattiqligi  va uning davosi",
+      "author": "Ibn Rajab Hanbaliy",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "Мирсамат Миркамол",
+      "tayyorlovchi": "",
+      "categoryId": "tazkiya",
+      "description": "",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1798806625046,
+      "updatedAt": 1798806634044,
+      "fileSize": 4499380,
+      "fileUrl": "files/bmycz0pyd2vwe.pdf",
+      "fileName": "Qalb qattiqligi Ibn Rajab.pdf",
+      "coverUrl": "covers/bmycz0pyd2vwe.jpg"
     }
   ]
 }
