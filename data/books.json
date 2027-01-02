@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2027-01-02T13:44:22.186Z",
+  "exportedAt": "2027-01-02T13:45:22.324Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1605,7 +1605,7 @@
       "textQuality": null,
       "pages": null,
       "addedAt": 1798897453392,
-      "updatedAt": 1798897462186,
+      "updatedAt": 1798897522324,
       "fileSize": 293277,
       "fileUrl": "files/bmyeh3hjwt0xu.pdf",
       "fileName": "Ramazon.pdf",
