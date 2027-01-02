@@ -1,7 +1,7 @@
 {
   "app": "kitob-catalog",
   "version": 1,
-  "exportedAt": "2027-01-02T13:37:44.609Z",
+  "exportedAt": "2027-01-02T13:44:22.186Z",
   "books": [
     {
       "pid": "bmxmu3z0wy3w7",
@@ -1589,6 +1589,27 @@
       "fileUrl": "files/bmycz0pyd2vwe.pdf",
       "fileName": "Qalb qattiqligi Ibn Rajab.pdf",
       "coverUrl": "covers/bmycz0pyd2vwe.jpg"
+    },
+    {
+      "pid": "bmyeh3hjwt0xu",
+      "title": "Рамазон оятлари тафсири",
+      "author": "Шайх Абдулвалий қори Ашурали ўғли Андижоний",
+      "year": "",
+      "publisher": "",
+      "muhaqqiq": "",
+      "tarjimon": "",
+      "tayyorlovchi": "Исмоил Дилмурод ўғли",
+      "categoryId": "fiqh-ibodat",
+      "description": "Мавзувий сарлавҳалар тайёрловчи томондан қўйлган",
+      "sources": "",
+      "textQuality": null,
+      "pages": null,
+      "addedAt": 1798897453392,
+      "updatedAt": 1798897462186,
+      "fileSize": 293277,
+      "fileUrl": "files/bmyeh3hjwt0xu.pdf",
+      "fileName": "Ramazon.pdf",
+      "coverUrl": "covers/bmyeh3hjwt0xu.jpg"
     }
   ]
 }
